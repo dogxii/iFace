@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { preloadPath } from '@/lib/routePreload'
-import { Breadcrumb, PageHeader, PageTitle } from '@/ui'
+import { Page, PageTitle } from '@/ui'
 
 interface Tool {
   title: string
@@ -112,29 +112,26 @@ function ToolCard({ tool }: { tool: Tool }) {
 
 export default function ToolsPage() {
   return (
-    <>
-      <PageHeader title={<Breadcrumb items={[{ label: 'AI 工具箱' }]} />} />
-      <div className="mx-auto max-w-[1160px] px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
-        <PageTitle
-          title="AI 工具箱"
-          description="面试前后关键时刻用得上的 AI 辅助。需要先在设置中配置 AI。"
-        />
-        <div className="mt-8 flex flex-col gap-8">
-          {SECTIONS.map((section) => (
-            <section key={section.title}>
-              <div className="mb-3 flex items-baseline gap-2">
-                <h2 className="text-base font-semibold text-fg">{section.title}</h2>
-                <span className="text-sm text-fg-subtle">{section.description}</span>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {section.tools.map((tool) => (
-                  <ToolCard key={tool.href} tool={tool} />
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+    <Page>
+      <PageTitle
+        title="AI 工具箱"
+        description="面试前后关键时刻用得上的 AI 辅助。需要先在设置中配置 AI。"
+      />
+      <div className="mt-8 flex flex-col gap-8">
+        {SECTIONS.map((section) => (
+          <section key={section.title}>
+            <div className="mb-3 flex items-baseline gap-2">
+              <h2 className="text-base font-semibold text-fg">{section.title}</h2>
+              <span className="text-sm text-fg-subtle">{section.description}</span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {section.tools.map((tool) => (
+                <ToolCard key={tool.href} tool={tool} />
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
-    </>
+    </Page>
   )
 }

@@ -10,12 +10,11 @@ import { useStudyState } from '@/store/useStudyStore'
 import { DIFFICULTY_LABELS } from '@/types'
 import {
   Box,
-  Breadcrumb,
   Button,
   Callout,
   cn,
   EmptyState,
-  PageHeader,
+  Page,
   PageTitle,
   Select,
   Skeleton,
@@ -80,159 +79,144 @@ export default function WeakPointsPage() {
     })
   }
 
-  const header = (
-    <PageHeader
-      title={<Breadcrumb items={[{ label: '薄弱点' }]} />}
-      actions={
-        sessionIds.length > 0 ? (
-          <Button variant="primary" size="sm" onClick={() => startSession()}>
-            <Play />
-            集中攻克
-          </Button>
-        ) : null
-      }
-    />
-  )
-
   if (initializing) {
     return (
-      <>
-        {header}
-        <div className="mx-auto max-w-[960px] px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="mt-6 h-[84px] w-full rounded-xl" />
-          <Box className="mt-6 divide-y divide-line">
-            {Array.from({ length: 6 }, (_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder rows
-              <div key={i} className="flex items-center gap-3 px-4 py-4">
-                <Skeleton className="size-6 rounded-md" />
-                <div className="flex-1 space-y-2">
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-3 w-1/3" />
-                </div>
+      <Page>
+        <Skeleton className="h-8 w-40" />
+        <Skeleton className="mt-6 h-[84px] w-full rounded-xl" />
+        <Box className="mt-6 divide-y divide-line">
+          {Array.from({ length: 6 }, (_, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder rows
+            <div key={i} className="flex items-center gap-3 px-4 py-4">
+              <Skeleton className="size-6 rounded-md" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/3" />
               </div>
-            ))}
-          </Box>
-        </div>
-      </>
+            </div>
+          ))}
+        </Box>
+      </Page>
     )
   }
 
   return (
-    <>
-      {header}
-      <div className="mx-auto max-w-[960px] px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
-        <PageTitle
-          title="薄弱点"
-          description="标记为「待复习」的题目会在第二天到期，优先攻克最久没碰的。"
+    <Page>
+      <PageTitle
+        title="薄弱点"
+        description="标记为「待复习」的题目会在第二天到期，优先攻克最久没碰的。"
+        actions={
+          sessionIds.length > 0 ? (
+            <Button variant="primary" onClick={() => startSession()}>
+              <Play />
+              集中攻克
+            </Button>
+          ) : null
+        }
+      />
+
+      {items.length === 0 ? (
+        <EmptyState
+          className="mt-8 py-20"
+          icon={<Target />}
+          title="暂无待复习题目"
+          description="刷题时把没把握的题标为「待复习」，它们会出现在这里。"
+          action={
+            <Button asChild variant="primary" size="sm">
+              <Link to="/questions">
+                去刷题
+                <ArrowRight />
+              </Link>
+            </Button>
+          }
         />
+      ) : (
+        <>
+          <StatGroup className="mt-6 grid-cols-2 divide-y md:grid-cols-4 md:divide-y-0">
+            <Stat
+              label="待复习"
+              indicator={<StatusDot tone="warning" />}
+              value={stats.total}
+              unit="道"
+            />
+            <Stat
+              label="今天到期"
+              indicator={<StatusDot tone={stats.due > 0 ? 'danger' : 'neutral'} />}
+              value={stats.due}
+              unit="道"
+              hint={stats.due > 0 ? '建议今天过一遍' : '明天再来'}
+            />
+            <Stat label="平均复习" value={stats.avgReviewCount.toFixed(1)} unit="次" />
+            <Stat label="最久未复习" value={stats.oldest ? relativeTime(stats.oldest, now) : '—'} />
+          </StatGroup>
 
-        {items.length === 0 ? (
-          <EmptyState
-            className="mt-8 py-20"
-            icon={<Target />}
-            title="暂无待复习题目"
-            description="刷题时把没把握的题标为「待复习」，它们会出现在这里。"
-            action={
-              <Button asChild variant="primary" size="sm">
-                <Link to="/questions">
-                  去刷题
-                  <ArrowRight />
-                </Link>
-              </Button>
-            }
-          />
-        ) : (
-          <>
-            <StatGroup className="mt-6 grid-cols-2 divide-y md:grid-cols-4 md:divide-y-0">
-              <Stat
-                label="待复习"
-                indicator={<StatusDot tone="warning" />}
-                value={stats.total}
-                unit="道"
+          {modules.length > 1 ? (
+            <div
+              role="toolbar"
+              aria-label="按模块筛选"
+              className="-mx-4 mt-6 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+            >
+              <ModuleChip
+                label="全部"
+                count={items.length}
+                active={activeModule === null}
+                onClick={() => setModule(null)}
               />
-              <Stat
-                label="今天到期"
-                indicator={<StatusDot tone={stats.due > 0 ? 'danger' : 'neutral'} />}
-                value={stats.due}
-                unit="道"
-                hint={stats.due > 0 ? '建议今天过一遍' : '明天再来'}
-              />
-              <Stat label="平均复习" value={stats.avgReviewCount.toFixed(1)} unit="次" />
-              <Stat
-                label="最久未复习"
-                value={stats.oldest ? relativeTime(stats.oldest, now) : '—'}
-              />
-            </StatGroup>
-
-            {modules.length > 1 ? (
-              <div
-                role="toolbar"
-                aria-label="按模块筛选"
-                className="-mx-4 mt-6 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
-              >
+              {modules.map((m) => (
                 <ModuleChip
-                  label="全部"
-                  count={items.length}
-                  active={activeModule === null}
-                  onClick={() => setModule(null)}
-                />
-                {modules.map((m) => (
-                  <ModuleChip
-                    key={m.moduleKey}
-                    moduleKey={m.moduleKey}
-                    label={m.module}
-                    count={m.count}
-                    active={activeModule === m.moduleKey}
-                    onClick={() => setModule(activeModule === m.moduleKey ? null : m.moduleKey)}
-                  />
-                ))}
-              </div>
-            ) : null}
-
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <Select
-                  value={sort}
-                  onValueChange={(v) => setSort(v as WeakSort)}
-                  options={WEAK_SORT_OPTIONS}
-                  size="sm"
-                  label="排序"
-                  className="w-36"
-                />
-                <span className="text-sm text-fg-subtle tabular-nums">
-                  {displayItems.length} 道题
-                </span>
-              </div>
-              <Button variant="ghost" size="sm" onClick={() => markMastered(displayItems)}>
-                <CheckCheck />
-                {activeModule ? `本模块全部标为掌握` : '全部标为掌握'}
-              </Button>
-            </div>
-
-            <Box className="mt-3 divide-y divide-line overflow-hidden">
-              {displayItems.map((item, index) => (
-                <WeakRow
-                  key={item.question.id}
-                  item={item}
-                  rank={index + 1}
-                  now={now}
-                  onOpen={() => startSession(item.question.id)}
-                  onMastered={() => markMastered([item])}
+                  key={m.moduleKey}
+                  moduleKey={m.moduleKey}
+                  label={m.module}
+                  count={m.count}
+                  active={activeModule === m.moduleKey}
+                  onClick={() => setModule(activeModule === m.moduleKey ? null : m.moduleKey)}
                 />
               ))}
-            </Box>
+            </div>
+          ) : null}
 
-            {displayItems.length >= 10 ? (
-              <Callout tone="accent" icon={<Lightbulb />} className="mt-6" title="分批攻克更有效">
-                共 {displayItems.length} 道薄弱题，按每天 {dailyGoal} 道的目标，约{' '}
-                {daysToClear(displayItems.length, dailyGoal)} 天可以全部过一遍。
-              </Callout>
-            ) : null}
-          </>
-        )}
-      </div>
-    </>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <Select
+                value={sort}
+                onValueChange={(v) => setSort(v as WeakSort)}
+                options={WEAK_SORT_OPTIONS}
+                size="sm"
+                label="排序"
+                className="w-36"
+              />
+              <span className="text-sm text-fg-subtle tabular-nums">
+                {displayItems.length} 道题
+              </span>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => markMastered(displayItems)}>
+              <CheckCheck />
+              {activeModule ? `本模块全部标为掌握` : '全部标为掌握'}
+            </Button>
+          </div>
+
+          <Box className="mt-3 divide-y divide-line overflow-hidden">
+            {displayItems.map((item, index) => (
+              <WeakRow
+                key={item.question.id}
+                item={item}
+                rank={index + 1}
+                now={now}
+                onOpen={() => startSession(item.question.id)}
+                onMastered={() => markMastered([item])}
+              />
+            ))}
+          </Box>
+
+          {displayItems.length >= 10 ? (
+            <Callout tone="accent" icon={<Lightbulb />} className="mt-6" title="分批攻克更有效">
+              共 {displayItems.length} 道薄弱题，按每天 {dailyGoal} 道的目标，约{' '}
+              {daysToClear(displayItems.length, dailyGoal)} 天可以全部过一遍。
+            </Callout>
+          ) : null}
+        </>
+      )}
+    </Page>
   )
 }
 

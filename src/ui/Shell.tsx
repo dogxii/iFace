@@ -1,5 +1,5 @@
 import { ChevronLeft } from 'lucide-react'
-import type { HTMLAttributes, ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { cn } from './cn'
 
 /**
@@ -59,20 +59,10 @@ export function Breadcrumb({ items }: { items: { label: ReactNode; onClick?: () 
  * Centered page column under the top bar, as in iFace 1.4. Its side padding matches the bar's,
  * so page titles line up with the brand.
  */
-export function Page({
-  width = 'default',
-  className,
-  ...props
-}: HTMLAttributes<HTMLDivElement> & { width?: 'default' | 'wide' | 'narrow' }) {
+export function Page({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
-      className={cn(
-        'mx-auto px-4 pt-6 pb-12 sm:px-8 sm:pt-7 lg:px-12',
-        width === 'default' && 'max-w-[1160px]',
-        width === 'wide' && 'max-w-[1240px]',
-        width === 'narrow' && 'max-w-[860px]',
-        className,
-      )}
+      className={cn('mx-auto max-w-[1160px] px-4 pt-6 pb-12 sm:px-8 sm:pt-7 lg:px-12', className)}
       {...props}
     />
   )
@@ -93,7 +83,7 @@ export function PageTitle({
   className?: string
 }) {
   return (
-    <div className={cn('flex flex-wrap items-end justify-between gap-x-4 gap-y-3', className)}>
+    <div className={cn('flex flex-wrap items-center justify-between gap-x-4 gap-y-3', className)}>
       <div className="min-w-0">
         {back ? (
           <button

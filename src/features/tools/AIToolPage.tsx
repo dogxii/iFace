@@ -9,13 +9,12 @@ import { useAIStore } from '@/store/useAIStore'
 import { useUIState } from '@/store/useUIStore'
 import {
   Box,
-  Breadcrumb,
   Button,
   Callout,
   EmptyState,
   Field,
   Input,
-  PageHeader,
+  Page,
   PageTitle,
   Spinner,
   Tag,
@@ -46,32 +45,19 @@ export default function AIToolPage() {
 }
 
 function UnknownTool() {
-  const navigate = useNavigate()
   return (
-    <>
-      <PageHeader
-        title={
-          <Breadcrumb
-            items={[
-              { label: 'AI 工具箱', onClick: () => navigate('/tools') },
-              { label: '未知工具' },
-            ]}
-          />
+    <div className="mx-auto max-w-[720px] px-4 py-16">
+      <EmptyState
+        icon={<CircleAlert />}
+        title="工具不存在"
+        description="返回工具箱选择一个可用工具。"
+        action={
+          <Button asChild variant="primary" size="sm">
+            <Link to="/tools">返回工具箱</Link>
+          </Button>
         }
       />
-      <div className="mx-auto max-w-[720px] px-4 py-16">
-        <EmptyState
-          icon={<CircleAlert />}
-          title="工具不存在"
-          description="返回工具箱选择一个可用工具。"
-          action={
-            <Button asChild variant="primary" size="sm">
-              <Link to="/tools">返回工具箱</Link>
-            </Button>
-          }
-        />
-      </div>
-    </>
+    </div>
   )
 }
 
@@ -160,144 +146,138 @@ function AIToolView({ tool }: { tool: AIToolConfig }) {
     setDraft(initialDraft)
   }
 
-  const crumbs = [{ label: 'AI 工具箱', onClick: () => navigate('/tools') }, { label: tool.title }]
-
   return (
-    <>
-      <PageHeader
-        title={<Breadcrumb items={crumbs} />}
+    <Page>
+      <PageTitle
+        back={{ label: 'AI 工具箱', onClick: () => navigate('/tools') }}
+        title={tool.title}
+        description={tool.description}
         actions={
           dirty ? (
-            <Button variant="ghost" size="sm" onClick={handleClear}>
+            <Button variant="ghost" onClick={handleClear}>
               <Eraser />
               清空
             </Button>
           ) : null
         }
       />
-      <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
-        <PageTitle title={tool.title} description={tool.description} />
 
-        {!aiReady ? (
-          <Callout tone="warning" icon={<Settings2 />} className="mt-6" title="还没有配置 AI">
-            在设置中填入 API Key 并启用 AI 后才能生成。
-            <Button
-              variant="link"
-              size="sm"
-              className="ml-1 h-auto p-0"
-              onClick={() => openSettings('ai')}
-            >
-              去设置
-            </Button>
-          </Callout>
-        ) : null}
+      {!aiReady ? (
+        <Callout tone="warning" icon={<Settings2 />} className="mt-6" title="还没有配置 AI">
+          在设置中填入 API Key 并启用 AI 后才能生成。
+          <Button
+            variant="link"
+            size="sm"
+            className="ml-1 h-auto p-0"
+            onClick={() => openSettings('ai')}
+          >
+            去设置
+          </Button>
+        </Callout>
+      ) : null}
 
-        <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(320px,400px)_minmax(0,1fr)]">
-          <Box className="flex flex-col">
-            <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-              <h2 className="text-sm font-semibold text-fg">输入材料</h2>
-              {aiReady ? (
-                <Tag variant="soft" className="max-w-40 truncate font-mono text-2xs">
-                  {config.model}
-                </Tag>
-              ) : (
-                <Tag variant="warning">AI 未配置</Tag>
-              )}
-            </div>
-            <div className="flex flex-col gap-4 p-4">
-              {tool.fields.map((field) => {
-                const id = `ai-tool-${field.id}`
-                const label = (
-                  <>
-                    {field.label}
-                    {field.required ? <span className="ml-0.5 text-danger">*</span> : null}
-                  </>
-                )
-                return (
-                  <Field key={field.id} label={label} htmlFor={id}>
-                    {field.type === 'textarea' ? (
-                      <Textarea
-                        id={id}
-                        value={values[field.id] ?? ''}
-                        onChange={(e) => setValue(field.id, e.target.value)}
-                        placeholder={field.placeholder}
-                        rows={field.rows ?? 5}
-                        className="text-sm"
-                      />
-                    ) : (
-                      <Input
-                        id={id}
-                        value={values[field.id] ?? ''}
-                        onChange={(e) => setValue(field.id, e.target.value)}
-                        placeholder={field.placeholder}
-                        className="text-sm"
-                      />
-                    )}
-                  </Field>
-                )
-              })}
-            </div>
-            <div className="flex gap-2 border-t border-line p-4">
-              {generating ? (
-                <Button variant="secondary" className="flex-1" onClick={handleStop}>
-                  <Square />
-                  停止生成
-                </Button>
-              ) : (
-                <Button
-                  variant="primary"
-                  className="flex-1"
-                  onClick={handleGenerate}
-                  disabled={!aiReady}
-                >
-                  <Sparkles />
-                  {tool.actionLabel}
-                </Button>
-              )}
-            </div>
-          </Box>
+      <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(320px,400px)_minmax(0,1fr)]">
+        <Box className="flex flex-col">
+          <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+            <h2 className="text-sm font-semibold text-fg">输入材料</h2>
+            {aiReady ? (
+              <Tag variant="soft" className="max-w-40 truncate font-mono text-2xs">
+                {config.model}
+              </Tag>
+            ) : (
+              <Tag variant="warning">AI 未配置</Tag>
+            )}
+          </div>
+          <div className="flex flex-col gap-4 p-4">
+            {tool.fields.map((field) => {
+              const id = `ai-tool-${field.id}`
+              const label = (
+                <>
+                  {field.label}
+                  {field.required ? <span className="ml-0.5 text-danger">*</span> : null}
+                </>
+              )
+              return (
+                <Field key={field.id} label={label} htmlFor={id}>
+                  {field.type === 'textarea' ? (
+                    <Textarea
+                      id={id}
+                      value={values[field.id] ?? ''}
+                      onChange={(e) => setValue(field.id, e.target.value)}
+                      placeholder={field.placeholder}
+                      rows={field.rows ?? 5}
+                      className="text-sm"
+                    />
+                  ) : (
+                    <Input
+                      id={id}
+                      value={values[field.id] ?? ''}
+                      onChange={(e) => setValue(field.id, e.target.value)}
+                      placeholder={field.placeholder}
+                      className="text-sm"
+                    />
+                  )}
+                </Field>
+              )
+            })}
+          </div>
+          <div className="flex gap-2 border-t border-line p-4">
+            {generating ? (
+              <Button variant="secondary" className="flex-1" onClick={handleStop}>
+                <Square />
+                停止生成
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                className="flex-1"
+                onClick={handleGenerate}
+                disabled={!aiReady}
+              >
+                <Sparkles />
+                {tool.actionLabel}
+              </Button>
+            )}
+          </div>
+        </Box>
 
-          <Box className="min-h-[280px] lg:min-h-[480px]">
-            <div className="flex items-center justify-between gap-2 border-b border-line px-5 py-3">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-fg">
-                生成结果
-                {generating ? <Spinner size="sm" className="text-accent" /> : null}
-              </h2>
-              {displayResult && !generating ? (
-                <Button variant="ghost" size="sm" onClick={handleCopy}>
-                  <Copy />
-                  复制
-                </Button>
-              ) : null}
-            </div>
-            <div className="px-5 py-5">
-              {error ? (
-                <Callout tone="danger" icon={<CircleAlert />} className="mb-4">
-                  {error}
-                </Callout>
-              ) : null}
-              {displayResult ? (
-                <MarkdownRenderer content={displayResult} className="prose text-sm" />
-              ) : generating ? (
-                <p
-                  className="flex items-center gap-2 py-16 text-sm text-fg-muted"
-                  aria-live="polite"
-                >
-                  <Spinner size="sm" />
-                  {tool.loadingText}
-                </p>
-              ) : (
-                <EmptyState
-                  className="border-0 py-20"
-                  icon={<FileText />}
-                  title={tool.emptyTitle}
-                  description={tool.emptyDescription}
-                />
-              )}
-            </div>
-          </Box>
-        </div>
+        <Box className="min-h-[280px] lg:min-h-[480px]">
+          <div className="flex items-center justify-between gap-2 border-b border-line px-5 py-3">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-fg">
+              生成结果
+              {generating ? <Spinner size="sm" className="text-accent" /> : null}
+            </h2>
+            {displayResult && !generating ? (
+              <Button variant="ghost" size="sm" onClick={handleCopy}>
+                <Copy />
+                复制
+              </Button>
+            ) : null}
+          </div>
+          <div className="px-5 py-5">
+            {error ? (
+              <Callout tone="danger" icon={<CircleAlert />} className="mb-4">
+                {error}
+              </Callout>
+            ) : null}
+            {displayResult ? (
+              <MarkdownRenderer content={displayResult} className="prose text-sm" />
+            ) : generating ? (
+              <p className="flex items-center gap-2 py-16 text-sm text-fg-muted" aria-live="polite">
+                <Spinner size="sm" />
+                {tool.loadingText}
+              </p>
+            ) : (
+              <EmptyState
+                className="border-0 py-20"
+                icon={<FileText />}
+                title={tool.emptyTitle}
+                description={tool.emptyDescription}
+              />
+            )}
+          </div>
+        </Box>
       </div>
-    </>
+    </Page>
   )
 }

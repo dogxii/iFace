@@ -21,12 +21,11 @@ import { initLibraryStore, useLibraryState } from '@/store/useLibraryStore'
 import type { InstalledBank } from '@/types'
 import {
   Box,
-  Breadcrumb,
   Button,
   cn,
   Field,
   Input,
-  PageHeader,
+  Page,
   PageTitle,
   SegmentedControl,
   Select,
@@ -160,98 +159,93 @@ export default function ImportPage() {
   const imported = results.reduce((sum, r) => sum + r.added + r.updated, 0)
 
   return (
-    <>
-      <PageHeader
-        title={<Breadcrumb items={[{ label: '导入题库' }]} />}
+    <Page>
+      <PageTitle
+        title="导入题库"
+        description="把 JSON、Markdown 或 iface-bank 题库包导入为本地题库，数据只保存在本地浏览器。"
         actions={
-          <Button asChild variant="secondary" size="sm">
+          <Button asChild>
             <Link to="/prompt">
               <FlaskConical />用 AI 出题
             </Link>
           </Button>
         }
       />
-      <div className="mx-auto max-w-[1160px] px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
-        <PageTitle
-          title="导入题库"
-          description="把 JSON、Markdown 或 iface-bank 题库包导入为本地题库，数据只保存在本地浏览器。"
-        />
 
-        <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="flex min-w-0 flex-col gap-5">
-            <Box>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-                <SegmentedControl
-                  value={mode}
-                  onValueChange={setMode}
-                  label="导入方式"
-                  size="sm"
-                  options={[
-                    { value: 'file', label: '上传文件', icon: <FileUp /> },
-                    { value: 'paste', label: '粘贴内容', icon: <ClipboardPaste /> },
-                  ]}
-                />
-                <Select
-                  size="sm"
-                  label="导入到"
-                  prefix="导入到"
-                  value={target}
-                  onValueChange={setTargetId}
-                  options={[
-                    { value: NEW_BANK, label: '新建本地题库' },
-                    ...localBanks.map((bank) => ({ value: bank.id, label: bank.name })),
-                  ]}
-                />
-              </div>
-              <div className="p-4">
-                {mode === 'file' ? (
-                  <FileDrop busy={busy} onFiles={handleFiles} />
-                ) : (
-                  <PastePanel busy={busy} onImport={handlePaste} />
-                )}
-              </div>
-            </Box>
+      <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <Box>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+              <SegmentedControl
+                value={mode}
+                onValueChange={setMode}
+                label="导入方式"
+                size="sm"
+                options={[
+                  { value: 'file', label: '上传文件', icon: <FileUp /> },
+                  { value: 'paste', label: '粘贴内容', icon: <ClipboardPaste /> },
+                ]}
+              />
+              <Select
+                size="sm"
+                label="导入到"
+                prefix="导入到"
+                value={target}
+                onValueChange={setTargetId}
+                options={[
+                  { value: NEW_BANK, label: '新建本地题库' },
+                  ...localBanks.map((bank) => ({ value: bank.id, label: bank.name })),
+                ]}
+              />
+            </div>
+            <div className="p-4">
+              {mode === 'file' ? (
+                <FileDrop busy={busy} onFiles={handleFiles} />
+              ) : (
+                <PastePanel busy={busy} onImport={handlePaste} />
+              )}
+            </div>
+          </Box>
 
-            {results.length > 0 ? (
-              <section aria-label="导入结果" className="flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-fg">导入结果</h2>
-                  <Button variant="ghost" size="sm" onClick={() => setResults([])}>
-                    清除
+          {results.length > 0 ? (
+            <section aria-label="导入结果" className="flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-fg">导入结果</h2>
+                <Button variant="ghost" size="sm" onClick={() => setResults([])}>
+                  清除
+                </Button>
+              </div>
+              {results.map((result, index) => (
+                <ResultCard
+                  // biome-ignore lint/suspicious/noArrayIndexKey: results are append-only
+                  key={`${result.source}-${results.length - index}`}
+                  result={result}
+                  onDismiss={() => setResults((prev) => prev.filter((_, i) => i !== index))}
+                />
+              ))}
+              {imported > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="primary" size="sm" onClick={() => navigate('/questions')}>
+                    <BookOpen />
+                    查看题库
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => navigate('/practice')}>
+                    <Play />
+                    开始练习
                   </Button>
                 </div>
-                {results.map((result, index) => (
-                  <ResultCard
-                    // biome-ignore lint/suspicious/noArrayIndexKey: results are append-only
-                    key={`${result.source}-${results.length - index}`}
-                    result={result}
-                    onDismiss={() => setResults((prev) => prev.filter((_, i) => i !== index))}
-                  />
-                ))}
-                {imported > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    <Button variant="primary" size="sm" onClick={() => navigate('/questions')}>
-                      <BookOpen />
-                      查看题库
-                    </Button>
-                    <Button variant="secondary" size="sm" onClick={() => navigate('/practice')}>
-                      <Play />
-                      开始练习
-                    </Button>
-                  </div>
-                ) : null}
-              </section>
-            ) : null}
+              ) : null}
+            </section>
+          ) : null}
 
-            <SchemaGuide />
-          </div>
-
-          <aside className="flex min-w-0 flex-col gap-5">
-            <LocalBanksCard banks={localBanks} />
-          </aside>
+          <SchemaGuide />
         </div>
+
+        <aside className="flex min-w-0 flex-col gap-5">
+          <LocalBanksCard banks={localBanks} />
+        </aside>
       </div>
-    </>
+    </Page>
   )
 }
 

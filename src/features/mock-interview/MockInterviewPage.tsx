@@ -36,7 +36,7 @@ import { createPracticeSessionPath } from '@/lib/practiceSession'
 import { useAIStore } from '@/store/useAIStore'
 import { useUIState } from '@/store/useUIStore'
 import type { MockInterviewSession, Question } from '@/types'
-import { Breadcrumb, Button, Callout, Composer, PageHeader, PageTitle, Tag, toast } from '@/ui'
+import { Button, Callout, Composer, Page, PageTitle, Tag, toast } from '@/ui'
 import {
   type BusyState,
   DEFAULT_FORM,
@@ -434,227 +434,207 @@ export default function MockInterviewPage() {
   )
 
   return (
-    <>
-      <PageHeader
-        title={
-          <Breadcrumb
-            items={
-              active
-                ? [
-                    { label: '模拟面试', onClick: isBusy ? undefined : handleNew },
-                    { label: active.title },
-                  ]
-                : [{ label: '模拟面试' }]
-            }
+    <Page ref={topRef} className="scroll-mt-20">
+      {!active ? (
+        <>
+          <PageTitle
+            title="模拟面试"
+            description="AI 扮演面试官，基于岗位 JD 和简历一问一答，结束后给出评分与改进建议。"
           />
-        }
-        actions={
-          active ? (
-            <>
-              {active.status === 'interviewing' && !awaitingReview ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={isBusy || !active.turns.some((t) => t.role === 'candidate')}
-                  onClick={handleFinish}
-                >
-                  <Flag />
-                  结束面试
-                </Button>
-              ) : null}
-              <Button variant="primary" size="sm" disabled={isBusy} onClick={handleNew}>
-                <Plus />
-                新面试
-              </Button>
-            </>
-          ) : null
-        }
-      />
-      <div
-        ref={topRef}
-        className="mx-auto max-w-[1240px] scroll-mt-20 px-4 py-8 sm:px-8 lg:px-12 lg:py-10"
-      >
-        {!active ? (
-          <>
-            <PageTitle
-              title="模拟面试"
-              description="AI 扮演面试官，基于岗位 JD 和简历一问一答，结束后给出评分与改进建议。"
-            />
-            <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-              <div className="flex min-w-0 flex-col gap-4">
-                {aiCallout}
-                {errorCallout}
-                <SetupPanel
-                  form={form}
-                  onChange={(patch) => setForm((prev) => ({ ...prev, ...patch }))}
-                  onError={setError}
-                  footer={
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-xs text-fg-subtle">
-                        {MOCK_TYPE_LABELS[form.interviewType]} · {MOCK_LEVEL_LABELS[form.level]} ·
-                        约 {form.durationMinutes} 分钟 · {form.targetQuestionCount} 道主问题
-                      </p>
-                      <Button
-                        variant="primary"
-                        onClick={handleStart}
-                        disabled={
-                          !aiReady ||
-                          !form.roleTitle.trim() ||
-                          (!form.jdText.trim() && !form.resumeText.trim())
-                        }
-                        className="max-sm:w-full"
-                      >
-                        <Sparkles />
-                        开始面试
-                      </Button>
-                    </div>
-                  }
-                />
-              </div>
-              <aside className="flex min-w-0 flex-col gap-5">
-                <HowItWorks />
-                {history}
-              </aside>
-            </div>
-          </>
-        ) : (
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-            <div className="flex min-w-0 flex-col">
-              <PageTitle
-                title={active.title}
-                description={`${MOCK_TYPE_LABELS[active.interviewType]} · ${MOCK_LEVEL_LABELS[active.level]} · ${formatSessionTime(active.startedAt ?? active.createdAt)}`}
-                actions={
-                  active.status === 'completed' ? (
-                    <Tag variant="success">已完成</Tag>
-                  ) : active.status === 'interviewing' ? (
-                    <Tag variant="accent">进行中</Tag>
-                  ) : null
+          <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="flex min-w-0 flex-col gap-4">
+              {aiCallout}
+              {errorCallout}
+              <SetupPanel
+                form={form}
+                onChange={(patch) => setForm((prev) => ({ ...prev, ...patch }))}
+                onError={setError}
+                footer={
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-xs text-fg-subtle">
+                      {MOCK_TYPE_LABELS[form.interviewType]} · {MOCK_LEVEL_LABELS[form.level]} · 约{' '}
+                      {form.durationMinutes} 分钟 · {form.targetQuestionCount} 道主问题
+                    </p>
+                    <Button
+                      variant="primary"
+                      onClick={handleStart}
+                      disabled={
+                        !aiReady ||
+                        !form.roleTitle.trim() ||
+                        (!form.jdText.trim() && !form.resumeText.trim())
+                      }
+                      className="max-sm:w-full"
+                    >
+                      <Sparkles />
+                      开始面试
+                    </Button>
+                  </div>
                 }
               />
-
-              <div className="mt-8 flex flex-col gap-6">
-                {active.turns.map((turn) => (
-                  <TurnBubble
-                    key={turn.id}
-                    turn={turn}
-                    questionNumber={questionNumbers.get(turn.id)}
-                  />
-                ))}
-                {busy === 'planning' || busy === 'interviewing' ? (
-                  <PendingBubble busy={busy} text={streamingText} />
-                ) : null}
-              </div>
-
-              {errorCallout ? <div className="mt-6">{errorCallout}</div> : null}
-
-              {awaitingReview ? (
-                <Callout
-                  tone="accent"
-                  icon={<Sparkles />}
-                  className="mt-6"
-                  title="面试已结束，复盘报告还没有生成"
-                >
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    className="mt-2"
-                    onClick={() => finishSession(active)}
-                  >
-                    生成复盘报告
-                  </Button>
-                </Callout>
-              ) : null}
-
-              {busy === 'reviewing' || active.report ? (
-                <div className="mt-8">
-                  <ReportView
-                    ref={reportRef}
-                    report={busy === 'reviewing' ? null : (active.report ?? null)}
-                    streamingMarkdown={streamingText}
-                    recommendations={busy === 'reviewing' ? [] : recommendations}
-                    onPractice={startPractice}
-                  />
-                </div>
-              ) : null}
-
-              {active.status === 'interviewing' && !awaitingReview ? (
-                <div className="sticky bottom-0 z-10 -mx-1 mt-6 bg-gradient-to-t from-canvas from-70% to-transparent px-1 pt-4 pb-4">
-                  <Composer
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.nativeEvent.isComposing) return
-                      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-                        e.preventDefault()
-                        handleSubmit()
-                      }
-                    }}
-                    disabled={isBusy}
-                    aria-label="你的回答"
-                    placeholder={
-                      speech.interimTranscript
-                        ? `正在识别：${speech.interimTranscript}`
-                        : '像真实面试一样作答，可以用语音输入…'
-                    }
-                    rows={3}
-                    className="shadow-raised"
-                    textareaClassName="min-h-20 max-h-[40dvh] resize-y"
-                    toolbar={
-                      <>
-                        <SpeechInputButton
-                          supported={speech.supported}
-                          listening={speech.listening}
-                          disabled={isBusy}
-                          showLabel
-                          onToggle={speech.toggle}
-                        />
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          disabled={isBusy}
-                          onClick={handleRepeat}
-                          className="max-sm:px-2"
-                        >
-                          <Repeat2 />
-                          <span className="max-sm:hidden">重复问题</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          disabled={isBusy}
-                          onClick={handleClarify}
-                          className="max-sm:px-2"
-                        >
-                          <CircleHelp />
-                          <span className="max-sm:hidden">澄清题意</span>
-                        </Button>
-                        <Button
-                          variant="primary"
-                          size="sm"
-                          className="ml-auto"
-                          loading={busy === 'interviewing'}
-                          disabled={!draft.trim()}
-                          onClick={handleSubmit}
-                          shortcut={SUBMIT_SHORTCUT}
-                        >
-                          <Send />
-                          回答
-                        </Button>
-                      </>
-                    }
-                  />
-                </div>
-              ) : null}
-              <div ref={endRef} className="scroll-mb-4" />
             </div>
-
-            <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-20">
-              {progress ? <SessionOverview session={active} progress={progress} /> : null}
+            <aside className="flex min-w-0 flex-col gap-5">
+              <HowItWorks />
               {history}
             </aside>
           </div>
-        )}
-      </div>
-    </>
+        </>
+      ) : (
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="flex min-w-0 flex-col">
+            <PageTitle
+              back={isBusy ? undefined : { label: '模拟面试', onClick: handleNew }}
+              title={
+                <span className="flex flex-wrap items-center gap-2.5">
+                  {active.title}
+                  {active.status === 'completed' ? (
+                    <Tag variant="success">已完成</Tag>
+                  ) : active.status === 'interviewing' ? (
+                    <Tag variant="accent">进行中</Tag>
+                  ) : null}
+                </span>
+              }
+              description={`${MOCK_TYPE_LABELS[active.interviewType]} · ${MOCK_LEVEL_LABELS[active.level]} · ${formatSessionTime(active.startedAt ?? active.createdAt)}`}
+              actions={
+                <>
+                  {active.status === 'interviewing' && !awaitingReview ? (
+                    <Button
+                      disabled={isBusy || !active.turns.some((t) => t.role === 'candidate')}
+                      onClick={handleFinish}
+                    >
+                      <Flag />
+                      结束面试
+                    </Button>
+                  ) : null}
+                  <Button variant="primary" disabled={isBusy} onClick={handleNew}>
+                    <Plus />
+                    新面试
+                  </Button>
+                </>
+              }
+            />
+
+            <div className="mt-8 flex flex-col gap-6">
+              {active.turns.map((turn) => (
+                <TurnBubble
+                  key={turn.id}
+                  turn={turn}
+                  questionNumber={questionNumbers.get(turn.id)}
+                />
+              ))}
+              {busy === 'planning' || busy === 'interviewing' ? (
+                <PendingBubble busy={busy} text={streamingText} />
+              ) : null}
+            </div>
+
+            {errorCallout ? <div className="mt-6">{errorCallout}</div> : null}
+
+            {awaitingReview ? (
+              <Callout
+                tone="accent"
+                icon={<Sparkles />}
+                className="mt-6"
+                title="面试已结束，复盘报告还没有生成"
+              >
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="mt-2"
+                  onClick={() => finishSession(active)}
+                >
+                  生成复盘报告
+                </Button>
+              </Callout>
+            ) : null}
+
+            {busy === 'reviewing' || active.report ? (
+              <div className="mt-8">
+                <ReportView
+                  ref={reportRef}
+                  report={busy === 'reviewing' ? null : (active.report ?? null)}
+                  streamingMarkdown={streamingText}
+                  recommendations={busy === 'reviewing' ? [] : recommendations}
+                  onPractice={startPractice}
+                />
+              </div>
+            ) : null}
+
+            {active.status === 'interviewing' && !awaitingReview ? (
+              <div className="sticky bottom-0 z-10 -mx-1 mt-6 bg-gradient-to-t from-canvas from-70% to-transparent px-1 pt-4 pb-4">
+                <Composer
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.nativeEvent.isComposing) return
+                    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                      e.preventDefault()
+                      handleSubmit()
+                    }
+                  }}
+                  disabled={isBusy}
+                  aria-label="你的回答"
+                  placeholder={
+                    speech.interimTranscript
+                      ? `正在识别：${speech.interimTranscript}`
+                      : '像真实面试一样作答，可以用语音输入…'
+                  }
+                  rows={3}
+                  className="shadow-raised"
+                  textareaClassName="min-h-20 max-h-[40dvh] resize-y"
+                  toolbar={
+                    <>
+                      <SpeechInputButton
+                        supported={speech.supported}
+                        listening={speech.listening}
+                        disabled={isBusy}
+                        showLabel
+                        onToggle={speech.toggle}
+                      />
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={isBusy}
+                        onClick={handleRepeat}
+                        className="max-sm:px-2"
+                      >
+                        <Repeat2 />
+                        <span className="max-sm:hidden">重复问题</span>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={isBusy}
+                        onClick={handleClarify}
+                        className="max-sm:px-2"
+                      >
+                        <CircleHelp />
+                        <span className="max-sm:hidden">澄清题意</span>
+                      </Button>
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        className="ml-auto"
+                        loading={busy === 'interviewing'}
+                        disabled={!draft.trim()}
+                        onClick={handleSubmit}
+                        shortcut={SUBMIT_SHORTCUT}
+                      >
+                        <Send />
+                        回答
+                      </Button>
+                    </>
+                  }
+                />
+              </div>
+            ) : null}
+            <div ref={endRef} className="scroll-mb-4" />
+          </div>
+
+          <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-20">
+            {progress ? <SessionOverview session={active} progress={progress} /> : null}
+            {history}
+          </aside>
+        </div>
+      )}
+    </Page>
   )
 }

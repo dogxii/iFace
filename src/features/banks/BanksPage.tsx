@@ -27,7 +27,6 @@ import { initLibraryStore, useLibraryState } from '@/store/useLibraryStore'
 import type { InstalledBank } from '@/types'
 import {
   Box,
-  Breadcrumb,
   Button,
   Callout,
   cn,
@@ -40,7 +39,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   Input,
-  PageHeader,
+  Page,
   PageTitle,
   Switch,
   Tag,
@@ -118,29 +117,26 @@ export default function BanksPage() {
 
   return (
     <>
-      <PageHeader
-        title={<Breadcrumb items={[{ label: '题库管理' }]} />}
-        actions={
-          <>
-            {remoteCount > 0 ? (
-              <Button variant="ghost" size="sm" loading={checking} onClick={checkUpdates}>
-                {checking ? null : <RefreshCw />}
-                检查更新
-              </Button>
-            ) : null}
-            <Button asChild variant="secondary" size="sm">
-              <Link to="/import">
-                <FileUp />
-                导入题目
-              </Link>
-            </Button>
-          </>
-        }
-      />
-      <div className="mx-auto max-w-[1160px] px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
+      <Page>
         <PageTitle
           title="题库管理"
           description="从 GitHub 或链接安装别人分享的题库，管理已安装的题库。题目和学习数据只保存在本地浏览器。"
+          actions={
+            <>
+              {remoteCount > 0 ? (
+                <Button loading={checking} onClick={checkUpdates}>
+                  {checking ? null : <RefreshCw />}
+                  检查更新
+                </Button>
+              ) : null}
+              <Button asChild>
+                <Link to="/import">
+                  <FileUp />
+                  导入题目
+                </Link>
+              </Button>
+            </>
+          }
         />
 
         <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -153,7 +149,7 @@ export default function BanksPage() {
             <RemovedOfficialBanks installedCount={banks.length} />
           </aside>
         </div>
-      </div>
+      </Page>
 
       <InstallDialog plan={plan} onClose={() => setPlan(null)} />
     </>

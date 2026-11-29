@@ -14,11 +14,10 @@ import { useUIState } from '@/store/useUIStore'
 import { DIFFICULTY_LABELS, type Difficulty, type Question } from '@/types'
 import {
   Box,
-  Breadcrumb,
   Button,
   cn,
   EmptyState,
-  PageHeader,
+  Page,
   PageTitle,
   SectionHeader,
   SegmentedControl,
@@ -211,262 +210,257 @@ export default function PracticePage() {
   const preview = sessionIds.slice(0, 5).flatMap((id) => byId.get(id) ?? [])
 
   return (
-    <>
-      <PageHeader title={<Breadcrumb items={[{ label: '练习' }]} />} />
-      <div className="mx-auto max-w-[1160px] px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
-        {initializing ? (
-          <div className="space-y-4">
-            <Skeleton className="h-8 w-48" />
-            <Skeleton className="h-32 w-full rounded-xl" />
-            <Skeleton className="h-72 w-full rounded-xl" />
-          </div>
-        ) : allQuestions.length === 0 && !banks.some((bank) => !bank.enabled) ? (
-          <EmptyState
-            icon={<Download />}
-            title="题库为空"
-            description="导入题库文件后即可开始练习。"
-            action={
-              <Button variant="primary" asChild>
-                <Link to="/import">前往导入</Link>
-              </Button>
-            }
-          />
-        ) : visibleQuestions.length === 0 ? (
-          <EmptyState
-            icon={<EyeOff />}
-            title="所有题库都已隐藏"
-            description="在设置的「偏好 → 题库」中重新启用需要练习的题库。"
-            action={<Button onClick={() => openSettings('study')}>打开设置</Button>}
-          />
-        ) : (
-          <>
-            <PageTitle title="练习" description="选一个快速开始，或自由组合模块、难度和状态。" />
+    <Page>
+      {initializing ? (
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-32 w-full rounded-xl" />
+          <Skeleton className="h-72 w-full rounded-xl" />
+        </div>
+      ) : allQuestions.length === 0 && !banks.some((bank) => !bank.enabled) ? (
+        <EmptyState
+          icon={<Download />}
+          title="题库为空"
+          description="导入题库文件后即可开始练习。"
+          action={
+            <Button variant="primary" asChild>
+              <Link to="/import">前往导入</Link>
+            </Button>
+          }
+        />
+      ) : visibleQuestions.length === 0 ? (
+        <EmptyState
+          icon={<EyeOff />}
+          title="所有题库都已隐藏"
+          description="在设置的「偏好 → 题库」中重新启用需要练习的题库。"
+          action={<Button onClick={() => openSettings('study')}>打开设置</Button>}
+        />
+      ) : (
+        <>
+          <PageTitle title="练习" description="选一个快速开始，或自由组合模块、难度和状态。" />
 
-            <div className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-              <PresetCard
-                icon={<Clock />}
-                hue="rose"
-                title="到期复习"
-                description="按复习间隔到期的题，越久越优先"
-                count={due.length}
-                onStart={() => start(due.slice(0, 30).map((r) => r.questionId))}
-              />
-              <PresetCard
-                icon={<RotateCcw />}
-                hue="amber"
-                title="待复习"
-                description="所有标记为没掌握 / 大概会的题"
-                count={visibleQuestions.filter((q) => records[q.id]?.status === 'review').length}
-                onStart={() =>
-                  start(
-                    buildSession(
-                      sessionPool(
-                        visibleQuestions,
-                        records,
-                        { modules: [], difficulty: 'all', status: 'review' },
-                        now,
-                      ),
+          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+            <PresetCard
+              icon={<Clock />}
+              hue="rose"
+              title="到期复习"
+              description="按复习间隔到期的题，越久越优先"
+              count={due.length}
+              onStart={() => start(due.slice(0, 30).map((r) => r.questionId))}
+            />
+            <PresetCard
+              icon={<RotateCcw />}
+              hue="amber"
+              title="待复习"
+              description="所有标记为没掌握 / 大概会的题"
+              count={visibleQuestions.filter((q) => records[q.id]?.status === 'review').length}
+              onStart={() =>
+                start(
+                  buildSession(
+                    sessionPool(
+                      visibleQuestions,
                       records,
-                      { size: 30, shuffle: false },
+                      { modules: [], difficulty: 'all', status: 'review' },
+                      now,
                     ),
+                    records,
+                    { size: 30, shuffle: false },
+                  ),
+                )
+              }
+            />
+            <PresetCard
+              icon={<Sparkles />}
+              hue="violet"
+              title="学新题"
+              description={`随机 ${dailyGoal} 道还没学过的题`}
+              count={unlearned.length}
+              onStart={() => startRandom(unlearned, dailyGoal)}
+            />
+            <PresetCard
+              icon={<Shuffle />}
+              hue="teal"
+              title="随机抽查"
+              description="从全部题目随机 10 道"
+              count={visibleQuestions.length}
+              onStart={() => startRandom(visibleQuestions, 10)}
+            />
+          </div>
+
+          <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="min-w-0">
+              <SectionHeader
+                title="选择模块"
+                action={
+                  options.modules.length > 0 ? (
+                    <button
+                      type="button"
+                      className="hover:text-fg"
+                      onClick={() => set('modules', [])}
+                    >
+                      清除选择（{options.modules.length}）
+                    </button>
+                  ) : (
+                    '不选则包含全部模块'
                   )
                 }
               />
-              <PresetCard
-                icon={<Sparkles />}
-                hue="violet"
-                title="学新题"
-                description={`随机 ${dailyGoal} 道还没学过的题`}
-                count={unlearned.length}
-                onStart={() => startRandom(unlearned, dailyGoal)}
-              />
-              <PresetCard
-                icon={<Shuffle />}
-                hue="teal"
-                title="随机抽查"
-                description="从全部题目随机 10 道"
-                count={visibleQuestions.length}
-                onStart={() => startRandom(visibleQuestions, 10)}
-              />
-            </div>
-
-            <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-              <div className="min-w-0">
-                <SectionHeader
-                  title="选择模块"
-                  action={
-                    options.modules.length > 0 ? (
-                      <button
-                        type="button"
-                        className="hover:text-fg"
-                        onClick={() => set('modules', [])}
-                      >
-                        清除选择（{options.modules.length}）
-                      </button>
-                    ) : (
-                      '不选则包含全部模块'
-                    )
-                  }
-                />
-                <div className="space-y-6">
-                  {groups.map((group) => {
-                    const allSelected = group.modules.every((m) =>
-                      options.modules.includes(m.moduleKey),
-                    )
-                    return (
-                      <div key={group.bankId}>
-                        <div className="mb-2 flex items-center justify-between text-xs text-fg-subtle">
-                          <span>{group.name}</span>
-                          <button
-                            type="button"
-                            className="hover:text-fg"
-                            onClick={() => toggleGroup(group.modules)}
-                          >
-                            {allSelected ? '取消全选' : '全选'}
-                          </button>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">
-                          {group.modules.map((info) => (
-                            <ModuleToggle
-                              key={info.moduleKey}
-                              info={info}
-                              selected={options.modules.includes(info.moduleKey)}
-                              onToggle={() => toggleModule(info.moduleKey)}
-                            />
-                          ))}
-                        </div>
+              <div className="space-y-6">
+                {groups.map((group) => {
+                  const allSelected = group.modules.every((m) =>
+                    options.modules.includes(m.moduleKey),
+                  )
+                  return (
+                    <div key={group.bankId}>
+                      <div className="mb-2 flex items-center justify-between text-xs text-fg-subtle">
+                        <span>{group.name}</span>
+                        <button
+                          type="button"
+                          className="hover:text-fg"
+                          onClick={() => toggleGroup(group.modules)}
+                        >
+                          {allSelected ? '取消全选' : '全选'}
+                        </button>
                       </div>
-                    )
-                  })}
-                </div>
-              </div>
-
-              <aside className="lg:sticky lg:top-20 lg:self-start">
-                <Box padding="md" className="space-y-5">
-                  <div>
-                    <p className="mb-2 text-xs text-fg-subtle">学习状态</p>
-                    <SegmentedControl<StatusFilter>
-                      label="学习状态"
-                      size="sm"
-                      className="flex w-full [&>*]:flex-1"
-                      value={options.status}
-                      onValueChange={(v) => set('status', v)}
-                      options={[
-                        { value: 'unmastered', label: '未掌握' },
-                        { value: 'unlearned', label: '新题' },
-                        { value: 'review', label: '待复习' },
-                        { value: 'all', label: '全部' },
-                      ]}
-                    />
-                  </div>
-                  <div>
-                    <p className="mb-2 text-xs text-fg-subtle">难度</p>
-                    <SegmentedControl<string>
-                      label="难度"
-                      size="sm"
-                      className="flex w-full [&>*]:flex-1"
-                      value={String(options.difficulty)}
-                      onValueChange={(v) =>
-                        set('difficulty', v === 'all' ? 'all' : (Number(v) as Difficulty))
-                      }
-                      options={[
-                        { value: 'all', label: '全部' },
-                        { value: '1', label: '初级' },
-                        { value: '2', label: '中级' },
-                        { value: '3', label: '高级' },
-                      ]}
-                    />
-                  </div>
-                  <div>
-                    <p className="mb-2 text-xs text-fg-subtle">题量</p>
-                    <SegmentedControl<string>
-                      label="题量"
-                      size="sm"
-                      className="flex w-full [&>*]:flex-1"
-                      value={String(options.size)}
-                      onValueChange={(v) =>
-                        set('size', v === 'all' ? 'all' : (Number(v) as SizeOption))
-                      }
-                      options={[
-                        { value: '10', label: '10' },
-                        { value: '20', label: '20' },
-                        { value: '30', label: '30' },
-                        { value: 'all', label: '全部' },
-                      ]}
-                    />
-                  </div>
-                  <div className="border-y border-line">
-                    <SwitchRow
-                      id="practice-shuffle"
-                      label="随机顺序"
-                      description="关闭时待复习的题排在前面"
-                      checked={options.shuffle}
-                      onCheckedChange={(v) => set('shuffle', v)}
-                    />
-                  </div>
-
-                  <div>
-                    <p className="text-sm text-fg-muted">
-                      符合条件{' '}
-                      <span className="font-semibold text-fg tabular-nums">{pool.length}</span>{' '}
-                      道，本次练习{' '}
-                      <span className="font-semibold text-fg tabular-nums">
-                        {sessionIds.length}
-                      </span>{' '}
-                      道
-                    </p>
-                    {preview.length > 0 ? (
-                      <ul className="mt-3 space-y-1.5">
-                        {preview.map((q) => (
-                          <li key={q.id} className="flex items-center gap-2 text-xs text-fg-muted">
-                            <StatusDot
-                              tone={
-                                records[q.id]?.status === 'review'
-                                  ? 'warning'
-                                  : records[q.id]?.status === 'mastered'
-                                    ? 'success'
-                                    : 'neutral'
-                              }
-                            />
-                            <span className="min-w-0 flex-1 truncate">{q.question}</span>
-                            <span className="shrink-0 text-fg-subtle">
-                              {DIFFICULTY_LABELS[q.difficulty]}
-                            </span>
-                          </li>
+                      <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">
+                        {group.modules.map((info) => (
+                          <ModuleToggle
+                            key={info.moduleKey}
+                            info={info}
+                            selected={options.modules.includes(info.moduleKey)}
+                            onToggle={() => toggleModule(info.moduleKey)}
+                          />
                         ))}
-                      </ul>
-                    ) : null}
-                  </div>
-
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    className="w-full max-lg:hidden"
-                    disabled={pool.length === 0}
-                    onClick={startConfigured}
-                  >
-                    <Play />
-                    开始练习
-                  </Button>
-                </Box>
-              </aside>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
             </div>
 
-            {/* On stacked layouts the start button would sit below every module: keep it in reach. */}
-            <div className="sticky bottom-0 z-10 -mx-4 mt-6 flex items-center gap-3 border-t border-line bg-canvas/90 px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] backdrop-blur-md sm:-mx-8 sm:px-8 lg:hidden">
-              <p className="min-w-0 flex-1 truncate text-xs text-fg-muted">
-                {options.modules.length > 0 ? `${options.modules.length} 个模块 · ` : '全部模块 · '}
-                本次 <span className="font-semibold text-fg tabular-nums">{sessionIds.length}</span>{' '}
-                道
-              </p>
-              <Button variant="primary" disabled={pool.length === 0} onClick={startConfigured}>
-                <Play />
-                开始练习
-              </Button>
-            </div>
-          </>
-        )}
-      </div>
-    </>
+            <aside className="lg:sticky lg:top-20 lg:self-start">
+              <Box padding="md" className="space-y-5">
+                <div>
+                  <p className="mb-2 text-xs text-fg-subtle">学习状态</p>
+                  <SegmentedControl<StatusFilter>
+                    label="学习状态"
+                    size="sm"
+                    className="flex w-full [&>*]:flex-1"
+                    value={options.status}
+                    onValueChange={(v) => set('status', v)}
+                    options={[
+                      { value: 'unmastered', label: '未掌握' },
+                      { value: 'unlearned', label: '新题' },
+                      { value: 'review', label: '待复习' },
+                      { value: 'all', label: '全部' },
+                    ]}
+                  />
+                </div>
+                <div>
+                  <p className="mb-2 text-xs text-fg-subtle">难度</p>
+                  <SegmentedControl<string>
+                    label="难度"
+                    size="sm"
+                    className="flex w-full [&>*]:flex-1"
+                    value={String(options.difficulty)}
+                    onValueChange={(v) =>
+                      set('difficulty', v === 'all' ? 'all' : (Number(v) as Difficulty))
+                    }
+                    options={[
+                      { value: 'all', label: '全部' },
+                      { value: '1', label: '初级' },
+                      { value: '2', label: '中级' },
+                      { value: '3', label: '高级' },
+                    ]}
+                  />
+                </div>
+                <div>
+                  <p className="mb-2 text-xs text-fg-subtle">题量</p>
+                  <SegmentedControl<string>
+                    label="题量"
+                    size="sm"
+                    className="flex w-full [&>*]:flex-1"
+                    value={String(options.size)}
+                    onValueChange={(v) =>
+                      set('size', v === 'all' ? 'all' : (Number(v) as SizeOption))
+                    }
+                    options={[
+                      { value: '10', label: '10' },
+                      { value: '20', label: '20' },
+                      { value: '30', label: '30' },
+                      { value: 'all', label: '全部' },
+                    ]}
+                  />
+                </div>
+                <div className="border-y border-line">
+                  <SwitchRow
+                    id="practice-shuffle"
+                    label="随机顺序"
+                    description="关闭时待复习的题排在前面"
+                    checked={options.shuffle}
+                    onCheckedChange={(v) => set('shuffle', v)}
+                  />
+                </div>
+
+                <div>
+                  <p className="text-sm text-fg-muted">
+                    符合条件{' '}
+                    <span className="font-semibold text-fg tabular-nums">{pool.length}</span>{' '}
+                    道，本次练习{' '}
+                    <span className="font-semibold text-fg tabular-nums">{sessionIds.length}</span>{' '}
+                    道
+                  </p>
+                  {preview.length > 0 ? (
+                    <ul className="mt-3 space-y-1.5">
+                      {preview.map((q) => (
+                        <li key={q.id} className="flex items-center gap-2 text-xs text-fg-muted">
+                          <StatusDot
+                            tone={
+                              records[q.id]?.status === 'review'
+                                ? 'warning'
+                                : records[q.id]?.status === 'mastered'
+                                  ? 'success'
+                                  : 'neutral'
+                            }
+                          />
+                          <span className="min-w-0 flex-1 truncate">{q.question}</span>
+                          <span className="shrink-0 text-fg-subtle">
+                            {DIFFICULTY_LABELS[q.difficulty]}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="w-full max-lg:hidden"
+                  disabled={pool.length === 0}
+                  onClick={startConfigured}
+                >
+                  <Play />
+                  开始练习
+                </Button>
+              </Box>
+            </aside>
+          </div>
+
+          {/* On stacked layouts the start button would sit below every module: keep it in reach. */}
+          <div className="sticky bottom-0 z-10 -mx-4 mt-6 flex items-center gap-3 border-t border-line bg-canvas/90 px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] backdrop-blur-md sm:-mx-8 sm:px-8 lg:hidden">
+            <p className="min-w-0 flex-1 truncate text-xs text-fg-muted">
+              {options.modules.length > 0 ? `${options.modules.length} 个模块 · ` : '全部模块 · '}
+              本次 <span className="font-semibold text-fg tabular-nums">{sessionIds.length}</span>{' '}
+              道
+            </p>
+            <Button variant="primary" disabled={pool.length === 0} onClick={startConfigured}>
+              <Play />
+              开始练习
+            </Button>
+          </div>
+        </>
+      )}
+    </Page>
   )
 }

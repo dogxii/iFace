@@ -15,12 +15,11 @@ import { Link } from 'react-router-dom'
 import { useDraft } from '@/hooks/useDraft'
 import {
   Box,
-  Breadcrumb,
   Button,
   cn,
   Field,
   Input,
-  PageHeader,
+  Page,
   PageTitle,
   SegmentedControl,
   Select,
@@ -147,11 +146,12 @@ export default function PromptPage() {
   }
 
   return (
-    <>
-      <PageHeader
-        title={<Breadcrumb items={[{ label: '出题' }]} />}
+    <Page>
+      <PageTitle
+        title="AI 出题"
+        description="用现成的 Prompt 让任意 AI 批量生成面试题，再导入到 iFace 练习。"
         actions={
-          <Button asChild variant="secondary" size="sm">
+          <Button asChild>
             <Link to="/import">
               <Upload />
               去导入
@@ -159,186 +159,180 @@ export default function PromptPage() {
           </Button>
         }
       />
-      <div className="mx-auto max-w-[1160px] px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
-        <PageTitle
-          title="AI 出题"
-          description="用现成的 Prompt 让任意 AI 批量生成面试题，再导入到 iFace 练习。"
-        />
 
-        <ol className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
-          {STEPS.map((step, index) => (
-            <li
-              key={step.title}
-              className="flex flex-col items-center gap-1.5 rounded-xl border border-line px-2 py-2.5 text-center sm:flex-row sm:items-start sm:gap-3 sm:px-4 sm:py-3 sm:text-left"
-            >
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-fg text-2xs font-semibold text-canvas tabular-nums">
-                {index + 1}
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-fg sm:text-sm">{step.title}</p>
-                <p className="text-xs text-fg-subtle max-sm:hidden">{step.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+      <ol className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+        {STEPS.map((step, index) => (
+          <li
+            key={step.title}
+            className="flex flex-col items-center gap-1.5 rounded-xl border border-line px-2 py-2.5 text-center sm:flex-row sm:items-start sm:gap-3 sm:px-4 sm:py-3 sm:text-left"
+          >
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-fg text-2xs font-semibold text-canvas tabular-nums">
+              {index + 1}
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-fg sm:text-sm">{step.title}</p>
+              <p className="text-xs text-fg-subtle max-sm:hidden">{step.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
 
-        <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
-          <div className="flex min-w-0 flex-col gap-3">
-            <SegmentedControl
-              value={mode}
-              onValueChange={setMode}
-              label="Prompt 来源"
-              className="self-start"
-              options={[
-                { value: 'preset', label: '预设' },
-                { value: 'custom', label: '自定义' },
-              ]}
-            />
+      <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <SegmentedControl
+            value={mode}
+            onValueChange={setMode}
+            label="Prompt 来源"
+            className="self-start"
+            options={[
+              { value: 'preset', label: '预设' },
+              { value: 'custom', label: '自定义' },
+            ]}
+          />
 
-            {mode === 'preset' ? (
-              <div className="flex flex-col gap-2">
-                {PRESETS.map((p) => {
-                  const active = p.id === presetId
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setPresetId(p.id)}
+          {mode === 'preset' ? (
+            <div className="flex flex-col gap-2">
+              {PRESETS.map((p) => {
+                const active = p.id === presetId
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setPresetId(p.id)}
+                    className={cn(
+                      'flex items-start gap-3 rounded-xl border px-4 py-3 text-left transition-colors',
+                      active
+                        ? 'border-accent bg-accent-subtle'
+                        : 'border-line hover:border-line-strong hover:bg-subtle',
+                    )}
+                  >
+                    <span
                       className={cn(
-                        'flex items-start gap-3 rounded-xl border px-4 py-3 text-left transition-colors',
+                        'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border',
                         active
-                          ? 'border-accent bg-accent-subtle'
-                          : 'border-line hover:border-line-strong hover:bg-subtle',
+                          ? 'border-transparent bg-accent text-accent-fg'
+                          : 'border-line bg-canvas text-fg-muted',
                       )}
                     >
-                      <span
-                        className={cn(
-                          'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border',
-                          active
-                            ? 'border-transparent bg-accent text-accent-fg'
-                            : 'border-line bg-canvas text-fg-muted',
-                        )}
-                      >
-                        <p.icon className="size-4" />
+                      <p.icon className="size-4" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium text-fg">{p.title}</span>
+                      <span className="mt-0.5 block text-xs leading-relaxed text-fg-subtle">
+                        {p.description}
                       </span>
-                      <span className="min-w-0">
-                        <span className="block text-sm font-medium text-fg">{p.title}</span>
-                        <span className="mt-0.5 block text-xs leading-relaxed text-fg-subtle">
-                          {p.description}
-                        </span>
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-            ) : (
-              <Box padding="md" className="flex flex-col gap-4">
-                <Field label="模块" htmlFor="prompt-module" hint="可选建议，也可以填任意方向">
-                  <Input
-                    id="prompt-module"
-                    list="prompt-module-options"
-                    value={module}
-                    onChange={(e) => setModule(e.target.value)}
-                    placeholder="例如：Rust、系统设计"
-                    className="text-sm"
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          ) : (
+            <Box padding="md" className="flex flex-col gap-4">
+              <Field label="模块" htmlFor="prompt-module" hint="可选建议，也可以填任意方向">
+                <Input
+                  id="prompt-module"
+                  list="prompt-module-options"
+                  value={module}
+                  onChange={(e) => setModule(e.target.value)}
+                  placeholder="例如：Rust、系统设计"
+                  className="text-sm"
+                />
+                <datalist id="prompt-module-options">
+                  {MODULE_SUGGESTIONS.map((m) => (
+                    <option key={m} value={m} />
+                  ))}
+                </datalist>
+              </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex flex-col gap-2">
+                  <span className="text-sm font-medium text-fg">题量</span>
+                  <Select
+                    value={String(count)}
+                    onValueChange={(v) => setCount(Number(v))}
+                    label="题量"
+                    options={COUNT_OPTIONS.map((n) => ({ value: String(n), label: `${n} 道` }))}
                   />
-                  <datalist id="prompt-module-options">
-                    {MODULE_SUGGESTIONS.map((m) => (
-                      <option key={m} value={m} />
-                    ))}
-                  </datalist>
-                </Field>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="flex flex-col gap-2">
-                    <span className="text-sm font-medium text-fg">题量</span>
-                    <Select
-                      value={String(count)}
-                      onValueChange={(v) => setCount(Number(v))}
-                      label="题量"
-                      options={COUNT_OPTIONS.map((n) => ({ value: String(n), label: `${n} 道` }))}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <span className="text-sm font-medium text-fg">难度</span>
-                    <Select
-                      value={mix}
-                      onValueChange={(v) => setMix(v as DifficultyMix)}
-                      label="难度分布"
-                      options={DIFFICULTY_MIXES.map((m) => ({ value: m.value, label: m.label }))}
-                    />
-                  </div>
                 </div>
-                <DifficultyBar easy={easy} mid={mid} hard={hard} />
-                <Field label="覆盖范围" htmlFor="prompt-extra" hint="列出希望覆盖的子主题，可留空">
-                  <Textarea
-                    id="prompt-extra"
-                    value={extra}
-                    onChange={(e) => setExtra(e.target.value)}
-                    placeholder={'例如：\n- 所有权与借用\n- 生命周期\n- async 运行时'}
-                    rows={5}
-                    className="text-sm"
+                <div className="flex flex-col gap-2">
+                  <span className="text-sm font-medium text-fg">难度</span>
+                  <Select
+                    value={mix}
+                    onValueChange={(v) => setMix(v as DifficultyMix)}
+                    label="难度分布"
+                    options={DIFFICULTY_MIXES.map((m) => ({ value: m.value, label: m.label }))}
                   />
-                </Field>
-              </Box>
-            )}
-          </div>
-
-          <Box className="flex min-w-0 flex-col overflow-hidden lg:sticky lg:top-20">
-            <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-              <div className="min-w-0">
-                <h2 className="truncate text-sm font-semibold text-fg">
-                  {mode === 'preset' ? preset.title : `${module.trim() || 'JS基础'} · ${count} 道`}
-                </h2>
-                <p className="text-xs text-fg-subtle tabular-nums">
-                  {prompt.length.toLocaleString()} 字符
-                </p>
-              </div>
-              <Button variant="primary" size="sm" onClick={copy}>
-                {copied ? <Check /> : <ClipboardCopy />}
-                {copied ? '已复制' : '复制 Prompt'}
-              </Button>
-            </div>
-            <pre className="max-h-[min(640px,70dvh)] overflow-auto bg-subtle/50 px-4 py-3.5 font-mono text-xs leading-relaxed whitespace-pre-wrap text-fg-muted">
-              {prompt}
-            </pre>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3">
-              <p className="text-xs text-fg-subtle">AI 生成后，把完整输出粘贴到导入页即可。</p>
-              <Button asChild variant="ghost" size="sm">
-                <Link to="/import">
-                  <Upload />
-                  去导入
-                </Link>
-              </Button>
-            </div>
-          </Box>
-        </div>
-
-        <div className="sticky bottom-0 z-10 -mx-4 mt-4 border-t border-line bg-canvas/90 px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
-          <Button variant="primary" className="w-full" onClick={copy}>
-            {copied ? <Check /> : <ClipboardCopy />}
-            {copied
-              ? '已复制'
-              : `复制「${mode === 'preset' ? preset.title : `${module.trim() || 'JS基础'}`}」Prompt`}
-          </Button>
-        </div>
-
-        <section className="mt-10">
-          <h2 className="text-base font-semibold text-fg">小技巧</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {TIPS.map((tip) => (
-              <div key={tip.title} className="flex gap-3 rounded-xl border border-line px-4 py-3">
-                <tip.icon className="mt-0.5 size-4 shrink-0 text-fg-subtle" />
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-fg">{tip.title}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-fg-subtle">{tip.body}</p>
                 </div>
               </div>
-            ))}
+              <DifficultyBar easy={easy} mid={mid} hard={hard} />
+              <Field label="覆盖范围" htmlFor="prompt-extra" hint="列出希望覆盖的子主题，可留空">
+                <Textarea
+                  id="prompt-extra"
+                  value={extra}
+                  onChange={(e) => setExtra(e.target.value)}
+                  placeholder={'例如：\n- 所有权与借用\n- 生命周期\n- async 运行时'}
+                  rows={5}
+                  className="text-sm"
+                />
+              </Field>
+            </Box>
+          )}
+        </div>
+
+        <Box className="flex min-w-0 flex-col overflow-hidden lg:sticky lg:top-20">
+          <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-semibold text-fg">
+                {mode === 'preset' ? preset.title : `${module.trim() || 'JS基础'} · ${count} 道`}
+              </h2>
+              <p className="text-xs text-fg-subtle tabular-nums">
+                {prompt.length.toLocaleString()} 字符
+              </p>
+            </div>
+            <Button variant="primary" size="sm" onClick={copy}>
+              {copied ? <Check /> : <ClipboardCopy />}
+              {copied ? '已复制' : '复制 Prompt'}
+            </Button>
           </div>
-        </section>
+          <pre className="max-h-[min(640px,70dvh)] overflow-auto bg-subtle/50 px-4 py-3.5 font-mono text-xs leading-relaxed whitespace-pre-wrap text-fg-muted">
+            {prompt}
+          </pre>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3">
+            <p className="text-xs text-fg-subtle">AI 生成后，把完整输出粘贴到导入页即可。</p>
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/import">
+                <Upload />
+                去导入
+              </Link>
+            </Button>
+          </div>
+        </Box>
       </div>
-    </>
+
+      <div className="sticky bottom-0 z-10 -mx-4 mt-4 border-t border-line bg-canvas/90 px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
+        <Button variant="primary" className="w-full" onClick={copy}>
+          {copied ? <Check /> : <ClipboardCopy />}
+          {copied
+            ? '已复制'
+            : `复制「${mode === 'preset' ? preset.title : `${module.trim() || 'JS基础'}`}」Prompt`}
+        </Button>
+      </div>
+
+      <section className="mt-10">
+        <h2 className="text-base font-semibold text-fg">小技巧</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {TIPS.map((tip) => (
+            <div key={tip.title} className="flex gap-3 rounded-xl border border-line px-4 py-3">
+              <tip.icon className="mt-0.5 size-4 shrink-0 text-fg-subtle" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-fg">{tip.title}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-fg-subtle">{tip.body}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </Page>
   )
 }
 
