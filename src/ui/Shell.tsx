@@ -1,102 +1,27 @@
-import type { HTMLAttributes, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { cn } from './cn'
-import { Tooltip } from './Menu'
 
-/** Sidebar container (desktop). Width is set by the owner (resizable / collapsible). */
-export function Sidebar({ className, ...props }: HTMLAttributes<HTMLElement>) {
-  return (
-    <aside
-      className={cn(
-        'flex h-full shrink-0 flex-col gap-px border-r border-line bg-subtle py-3.5',
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
-export function SidebarGroupLabel({
-  collapsed,
-  className,
-  children,
-  ...props
-}: HTMLAttributes<HTMLDivElement> & { collapsed?: boolean }) {
-  if (collapsed) {
-    return <div aria-hidden className={cn('mx-2 my-3 h-px bg-line', className)} />
-  }
-  return (
-    <div className={cn('px-2 pt-4 pb-1.5 text-xs text-fg-subtle', className)} {...props}>
-      {children}
-    </div>
-  )
-}
-
-export interface SidebarItemProps extends HTMLAttributes<HTMLElement> {
-  icon?: ReactNode
-  active?: boolean
-  count?: ReactNode
-  /** Icon-only rail mode: the label becomes a tooltip and stays available to screen readers. */
-  collapsed?: boolean
-  /** Render the item as the given element (e.g. a router `NavLink`). */
-  as?: React.ElementType
-  [key: string]: unknown
-}
-
-export function SidebarItem({
-  icon,
-  active,
-  count,
-  collapsed = false,
-  as: Comp = 'button',
-  className,
-  children,
-  ...props
-}: SidebarItemProps) {
-  const item = (
-    <Comp
-      aria-current={active ? 'page' : undefined}
-      className={cn(
-        'relative flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-left text-sm text-fg-muted transition-colors outline-none hover:bg-muted/70 hover:text-fg focus-visible:ring-2 focus-visible:ring-ring',
-        '[&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-fg-subtle',
-        active && 'bg-muted font-medium text-fg [&_svg]:text-fg',
-        collapsed && 'justify-center px-0',
-        className,
-      )}
-      {...(Comp === 'button' ? { type: 'button' } : {})}
-      {...props}
-    >
-      {icon}
-      <span className={collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'}>{children}</span>
-      {count !== undefined && !collapsed ? (
-        <span className="text-xs tabular-nums text-fg-subtle">{count}</span>
-      ) : null}
-      {count !== undefined && collapsed ? (
-        <span aria-hidden className="absolute top-1.5 right-2 size-1.5 rounded-full bg-accent" />
-      ) : null}
-    </Comp>
-  )
-  if (!collapsed) return item
-  return (
-    <Tooltip content={children} shortcut={count} side="right">
-      {item}
-    </Tooltip>
-  )
-}
-
-/** Top bar of a page: breadcrumb / title on the left, actions on the right. */
+/**
+ * Toolbar row of a page, right under the app's top bar: breadcrumb / title on the left, actions
+ * on the right. It scrolls away with the page unless `sticky` (desktop only), which a page whose
+ * actions are used while reading (the question detail toolbar) asks for.
+ */
 export function PageHeader({
   title,
   actions,
+  sticky = false,
   className,
 }: {
   title: ReactNode
   actions?: ReactNode
+  sticky?: boolean
   className?: string
 }) {
   return (
     <header
       className={cn(
-        'z-30 flex h-13 shrink-0 items-center gap-2 border-b border-line bg-canvas/85 px-4 backdrop-blur-md sm:px-6 lg:sticky lg:top-0',
+        'z-30 flex h-13 shrink-0 items-center gap-2 border-b border-line bg-canvas/85 px-4 backdrop-blur-md sm:px-6',
+        sticky && 'lg:sticky lg:top-13',
         className,
       )}
     >

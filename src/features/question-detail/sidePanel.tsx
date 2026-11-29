@@ -1,6 +1,6 @@
 import { NotebookPen, Sparkles, X } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { clampSidePanelWidth, resolveDetailPanels, SIDE_PANEL, SIDEBAR } from '@/app/layout'
+import { clampSidePanelWidth, resolveDetailPanels, SIDE_PANEL } from '@/app/layout'
 import { useMediaQuery, useViewportWidth } from '@/hooks/useMediaQuery'
 import { isEditableTarget } from '@/lib/dom'
 import { type SidePanelTab, useUIState } from '@/store/useUIStore'
@@ -19,16 +19,12 @@ const DESKTOP_QUERY = '(min-width: 1024px)'
 export function useDetailLayout() {
   const tab = useUIState((s) => s.sidePanel)
   const storedWidth = useUIState((s) => s.sidePanelWidth)
-  const sidebarCollapsed = useUIState((s) => s.sidebarCollapsed)
-  const sidebarWidth = useUIState((s) => s.sidebarWidth)
   const modulePinned = useUIState((s) => s.modulePanelPinned)
   const storedModuleWidth = useUIState((s) => s.modulePanelWidth)
   const viewportWidth = useViewportWidth()
   const desktop = useMediaQuery(DESKTOP_QUERY)
-  const shownSidebar = sidebarCollapsed ? SIDEBAR.rail : sidebarWidth
   const panels = resolveDetailPanels({
     viewportWidth,
-    sidebarWidth: shownSidebar,
     modulePinned,
     moduleWidth: storedModuleWidth,
     sidePanelOpen: tab !== null,
@@ -41,8 +37,8 @@ export function useDetailLayout() {
     docked: desktop && tab !== null,
     width: panels.sidePanelWidth,
     viewportWidth,
-    /** Width occupied left of the page: app sidebar plus the docked module list. */
-    leftWidth: shownSidebar + (moduleDocked ? panels.moduleWidth : 0),
+    /** Width occupied left of the page by the docked module list. */
+    leftWidth: moduleDocked ? panels.moduleWidth : 0,
     moduleDocked,
     /** Whether pinning the module list would dock it right now. */
     moduleCanDock: desktop && panels.moduleFits,
@@ -205,7 +201,7 @@ export function DetailSidePanel({
       ref={panelRef}
       aria-label="笔记与 AI 助手"
       style={{ width: layout.width }}
-      className="fixed inset-y-0 right-0 z-30 flex flex-col border-l border-line bg-canvas"
+      className="fixed top-13 right-0 bottom-0 z-30 flex flex-col border-l border-line bg-canvas"
     >
       <ResizeHandle
         edge="left"

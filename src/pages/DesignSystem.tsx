@@ -1,24 +1,18 @@
 import {
   ArrowRight,
-  BookOpen,
-  Download,
   Ellipsis,
   Eye,
   FileText,
-  FlaskConical,
-  House,
   Inbox,
   Lightbulb,
   Mic,
   Moon,
-  PenLine,
   Play,
   Search,
   Settings,
   Sparkles,
   Star,
   Sun,
-  Target,
   Trash2,
 } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
@@ -32,6 +26,7 @@ import {
   Button,
   Callout,
   Composer,
+  cn,
   Dialog,
   DialogClose,
   DialogContent,
@@ -60,9 +55,6 @@ import {
   Sheet,
   SheetContent,
   SheetTrigger,
-  Sidebar,
-  SidebarGroupLabel,
-  SidebarItem,
   Skeleton,
   Spinner,
   Stat,
@@ -696,49 +688,36 @@ export default function DesignSystem() {
           </Section>
 
           <Section id="shell" title="应用外壳">
-            <div className="flex h-[420px] overflow-hidden rounded-xl border border-line">
-              <Sidebar>
-                <div className="mb-3 flex h-9 items-center gap-2 px-2 text-md font-semibold tracking-tight">
+            <div className="flex h-[360px] flex-col overflow-hidden rounded-xl border border-line">
+              <div className="flex h-13 shrink-0 items-center gap-1 border-b border-line bg-canvas/85 px-5">
+                <span className="mr-2 flex items-center gap-2 text-md font-semibold tracking-tight">
                   <BrandMark className="size-5.5" />
                   iFace
-                </div>
-                <SidebarItem icon={<House />}>概览</SidebarItem>
-                <SidebarItem icon={<BookOpen />} active count={865}>
-                  题库
-                </SidebarItem>
-                <SidebarItem icon={<PenLine />} count={5}>
-                  练习
-                </SidebarItem>
-                <SidebarItem icon={<Target />}>薄弱点</SidebarItem>
-                <SidebarItem icon={<FileText />}>笔记</SidebarItem>
-                <SidebarItem icon={<Mic />}>模拟面试</SidebarItem>
-                <SidebarGroupLabel>工具</SidebarGroupLabel>
-                <SidebarItem icon={<Sparkles />}>AI 工具箱</SidebarItem>
-                <SidebarItem icon={<FlaskConical />}>出题</SidebarItem>
-                <SidebarItem icon={<Download />}>导入</SidebarItem>
-                <div className="mt-auto border-t border-line px-2 pt-3">
-                  <div className="flex justify-between text-xs text-fg-muted">
-                    <span>今日目标</span>
-                    <span className="font-medium text-fg tabular-nums">6 / 10</span>
-                  </div>
-                  <Progress value={60} size="xs" className="mt-2" label="今日目标" />
-                </div>
-              </Sidebar>
+                </span>
+                {['概览', '题库', '练习', '薄弱点', '模拟面试', '工具'].map((label) => (
+                  <span
+                    key={label}
+                    className={cn(
+                      'flex h-8 items-center rounded-lg px-3 text-sm font-medium',
+                      label === '题库' ? 'bg-accent-subtle text-accent' : 'text-fg-muted',
+                    )}
+                  >
+                    {label}
+                  </span>
+                ))}
+                <Input
+                  size="sm"
+                  className="ml-auto w-44"
+                  placeholder="搜索题目…"
+                  leading={<Search />}
+                  trailing={<Kbd>⌘K</Kbd>}
+                />
+              </div>
               <div className="min-w-0 flex-1">
                 <PageHeader
-                  className="static"
                   title={
                     <Breadcrumb
                       items={[{ label: '题库', onClick: () => {} }, { label: 'Agent 架构' }]}
-                    />
-                  }
-                  actions={
-                    <Input
-                      size="sm"
-                      className="w-52"
-                      placeholder="搜索"
-                      leading={<Search />}
-                      trailing={<Kbd>⌘K</Kbd>}
                     />
                   }
                 />

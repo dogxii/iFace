@@ -1,11 +1,11 @@
-import { Menu, PanelLeftClose, PanelLeftOpen, Search, Settings } from 'lucide-react'
-import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { ChevronDown, Menu, Search, Settings } from 'lucide-react'
+import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { BrandMark } from '@/components/BrandMark'
 import { CommandPalette } from '@/features/command-palette/CommandPalette'
 import { PALETTE_SHORTCUT } from '@/features/command-palette/shortcut'
 import { useGistAutoSync } from '@/features/settings/useGistSync'
-import { isEditableTarget } from '@/lib/dom'
+import { useScrolled } from '@/hooks/useScrolled'
 import { preloadPath } from '@/lib/routePreload'
 import { useAuthState } from '@/store/useAuthStore'
 import { type ThemePreference, useStudyState } from '@/store/useStudyStore'
@@ -15,92 +15,137 @@ import {
   cn,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
   Kbd,
   Progress,
-  ProgressRing,
-  ResizeHandle,
   Sheet,
   SheetContent,
-  Sidebar,
-  SidebarGroupLabel,
-  SidebarItem,
   Tooltip,
 } from '@/ui'
-import { resolveSidebarDrag, SIDEBAR } from './layout'
-import { isNavItemActive, type NavItem, PRIMARY_NAV, TOOL_NAV } from './navigation'
+import { isNavItemActive, PRIMARY_NAV, TOOL_NAV } from './navigation'
 import { THEME_OPTIONS } from './themeOptions'
 
-function Brand({ collapsed = false }: { collapsed?: boolean }) {
+function Brand() {
   return (
     <NavLink
       to="/"
-      aria-label={collapsed ? 'iFace 概览' : undefined}
       onPointerEnter={() => preloadPath('/')}
-      className={cn(
-        'flex h-9 min-w-0 items-center gap-2 rounded-md text-md font-semibold tracking-tight text-fg outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        collapsed ? 'justify-center px-0' : 'px-2',
-      )}
+      className="mr-2 flex h-9 shrink-0 items-center gap-2 rounded-md text-md font-semibold tracking-tight text-fg outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <BrandMark className="size-5.5" />
-      {collapsed ? null : 'iFace'}
+      iFace
     </NavLink>
   )
 }
 
-function NavItems({
-  items,
-  collapsed = false,
-  onNavigate,
-}: {
-  items: NavItem[]
-  collapsed?: boolean
-  onNavigate?: () => void
-}) {
-  const { pathname } = useLocation()
+const navLinkClass = (active: boolean) =>
+  cn(
+    'flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+    active ? 'bg-accent-subtle text-accent' : 'text-fg-muted hover:bg-muted hover:text-fg',
+  )
+
+function ReviewCount() {
   const reviewCount = useStudyState((s) => s.statusCounts.review)
-  return items.map((item) => {
-    const Icon = item.icon
-    return (
-      <SidebarItem
-        key={item.path}
-        as={NavLink}
-        to={item.path}
-        icon={<Icon />}
-        active={isNavItemActive(item, pathname)}
-        count={item.showReviewCount && reviewCount > 0 ? reviewCount : undefined}
-        collapsed={collapsed}
-        onPointerEnter={() => preloadPath(item.path)}
-        onFocus={() => preloadPath(item.path)}
-        onClick={onNavigate}
-      >
-        {item.label}
-      </SidebarItem>
-    )
-  })
+  if (reviewCount <= 0) return null
+  return (
+    <span className="rounded-full bg-warning-subtle px-1.5 text-2xs leading-4 font-medium tabular-nums text-warning">
+      <span className="sr-only">待复习 </span>
+      {reviewCount}
+    </span>
+  )
 }
 
-function TodayGoal({ collapsed = false }: { collapsed?: boolean }) {
+/** Desktop navigation: primary pages as text links, tools behind one menu. */
+function DesktopNav() {
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const toolActive = TOOL_NAV.some((item) => isNavItemActive(item, pathname))
+  return (
+    <nav aria-label="主导航" className="hidden min-w-0 flex-1 items-center gap-0.5 md:flex">
+      {PRIMARY_NAV.map((item) => {
+        const active = isNavItemActive(item, pathname)
+        return (
+          <NavLink
+            key={item.path}
+            to={item.path}
+            aria-current={active ? 'page' : undefined}
+            className={navLinkClass(active)}
+            onPointerEnter={() => preloadPath(item.path)}
+            onFocus={() => preloadPath(item.path)}
+          >
+            {item.label}
+            {item.showReviewCount ? <ReviewCount /> : null}
+          </NavLink>
+        )
+      })}
+      <DropdownMenu>
+        <DropdownMenuTrigger className={cn(navLinkClass(toolActive), 'group')}>
+          工具
+          <ChevronDown className="size-3.5 opacity-60 transition-transform group-data-[state=open]:rotate-180" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="min-w-44">
+          {TOOL_NAV.map((item) => (
+            <DropdownMenuItem
+              key={item.path}
+              onSelect={() => navigate(item.path)}
+              onPointerEnter={() => preloadPath(item.path)}
+              className={cn(isNavItemActive(item, pathname) && 'text-accent [&_svg]:text-accent')}
+            >
+              <item.icon />
+              {item.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </nav>
+  )
+}
+
+/** Phone navigation inside the slide-out sheet. */
+function MobileNav({ onNavigate }: { onNavigate: () => void }) {
+  const { pathname } = useLocation()
+  const groups = [
+    { label: null, items: PRIMARY_NAV },
+    { label: '工具', items: TOOL_NAV },
+  ]
+  return (
+    <nav aria-label="主导航" className="flex flex-col gap-px">
+      {groups.map((group) => (
+        <div key={group.label ?? 'main'} className="flex flex-col gap-px">
+          {group.label ? (
+            <div className="px-3 pt-4 pb-1.5 text-xs text-fg-subtle">{group.label}</div>
+          ) : null}
+          {group.items.map((item) => {
+            const active = isNavItemActive(item, pathname)
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                aria-current={active ? 'page' : undefined}
+                onClick={onNavigate}
+                className={cn(navLinkClass(active), 'h-10 [&_svg]:size-4')}
+              >
+                <item.icon className={active ? '' : 'text-fg-subtle'} />
+                <span className="flex-1">{item.label}</span>
+                {item.showReviewCount ? <ReviewCount /> : null}
+              </NavLink>
+            )
+          })}
+        </div>
+      ))}
+    </nav>
+  )
+}
+
+function TodayGoal() {
   const todayCount = useStudyState((s) => s.streak.todayCount)
   const dailyGoal = useStudyState((s) => s.dailyGoal)
   const done = Math.min(todayCount, dailyGoal)
-  if (collapsed) {
-    return (
-      <Tooltip content={`今日目标 ${done} / ${dailyGoal}`} side="right">
-        <span
-          role="img"
-          aria-label={`今日目标 ${done} / ${dailyGoal}`}
-          className="mx-auto grid size-8 place-items-center"
-        >
-          <ProgressRing value={todayCount} max={dailyGoal} size={18} stroke={3} />
-        </span>
-      </Tooltip>
-    )
-  }
   return (
-    <div className="px-2">
+    <div className="px-3">
       <div className="flex justify-between text-xs text-fg-muted">
         <span>今日目标</span>
         <span className="font-medium tabular-nums text-fg">
@@ -118,20 +163,20 @@ function TodayGoal({ collapsed = false }: { collapsed?: boolean }) {
   )
 }
 
-function ThemeButton({ side = 'top' }: { side?: 'top' | 'right' | 'bottom' }) {
+function ThemeButton() {
   const theme = useStudyState((s) => s.theme)
   const setTheme = useStudyState((s) => s.setTheme)
   const current = THEME_OPTIONS.find((option) => option.value === theme) ?? THEME_OPTIONS[2]
   return (
     <DropdownMenu>
-      <Tooltip content={`主题：${current.label}`} side={side}>
+      <Tooltip content={`主题：${current.label}`} side="bottom">
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon-sm" aria-label={`主题：${current.label}`}>
             <current.icon />
           </Button>
         </DropdownMenuTrigger>
       </Tooltip>
-      <DropdownMenuContent side={side} align="end" className="min-w-36">
+      <DropdownMenuContent align="end" className="min-w-36">
         <DropdownMenuRadioGroup
           value={theme}
           onValueChange={(value) => setTheme(value as ThemePreference)}
@@ -148,198 +193,78 @@ function ThemeButton({ side = 'top' }: { side?: 'top' | 'right' | 'bottom' }) {
   )
 }
 
-function SidebarToggle({ collapsed }: { collapsed: boolean }) {
-  const toggleSidebar = useUIState((s) => s.toggleSidebar)
-  const label = collapsed ? '展开侧栏' : '收起侧栏'
+/** Settings button; shows the GitHub avatar once signed in, so sync state is one glance away. */
+function SettingsButton() {
+  const user = useAuthState((s) => s.user)
+  const openSettings = useUIState((s) => s.openSettings)
+  const label = user ? `设置（${user.name ?? user.login}）` : '设置'
   return (
-    <Tooltip content={label} shortcut="[" side={collapsed ? 'right' : 'bottom'}>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={label}
-        aria-expanded={!collapsed}
-        onClick={toggleSidebar}
-      >
-        {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+    <Tooltip content={label} side="bottom">
+      <Button variant="ghost" size="icon-sm" aria-label={label} onClick={() => openSettings()}>
+        {user ? <img src={user.avatar_url} alt="" className="size-5 rounded-full" /> : <Settings />}
       </Button>
     </Tooltip>
   )
 }
 
-function UserAvatar() {
-  const user = useAuthState((s) => s.user)
-  return user ? (
-    <img src={user.avatar_url} alt="" className="size-5.5 shrink-0 rounded-full" />
-  ) : (
-    <span className="size-5.5 shrink-0 rounded-full bg-gradient-to-br from-accent-subtle to-accent" />
-  )
-}
-
-function UserRow({ collapsed = false }: { collapsed?: boolean }) {
-  const user = useAuthState((s) => s.user)
-  const openSettings = useUIState((s) => s.openSettings)
-  const name = user ? (user.name ?? user.login) : '本地模式'
-  if (collapsed) {
-    return (
-      <div className="flex flex-col items-center gap-1">
-        <ThemeButton side="right" />
-        <Tooltip content="设置" side="right">
-          <Button variant="ghost" size="icon-sm" aria-label="设置" onClick={() => openSettings()}>
-            <Settings />
-          </Button>
-        </Tooltip>
-        <SidebarToggle collapsed />
-        <Tooltip content={name} side="right">
-          <span role="img" aria-label={name} className="grid size-8 place-items-center">
-            <UserAvatar />
-          </span>
-        </Tooltip>
-      </div>
-    )
-  }
-  return (
-    <div className="flex items-center gap-1 pl-2">
-      <UserAvatar />
-      <span className="ml-1.5 min-w-0 flex-1 truncate text-sm text-fg">{name}</span>
-      <ThemeButton />
-      <Tooltip content="设置">
-        <Button variant="ghost" size="icon-sm" aria-label="设置" onClick={() => openSettings()}>
-          <Settings />
-        </Button>
-      </Tooltip>
-    </div>
-  )
-}
-
-function SearchButton({ collapsed = false }: { collapsed?: boolean }) {
+function SearchButton() {
   const setPaletteOpen = useUIState((s) => s.setPaletteOpen)
-  if (collapsed) {
-    return (
-      <Tooltip content="搜索" shortcut={PALETTE_SHORTCUT} side="right">
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setPaletteOpen(true)}
+        className="mr-1 hidden h-8 w-44 items-center gap-2 rounded-lg border border-line bg-subtle px-2.5 text-sm text-fg-subtle transition-colors outline-none hover:border-line-strong hover:text-fg-muted focus-visible:ring-2 focus-visible:ring-ring lg:flex"
+      >
+        <Search className="size-4" />
+        搜索题目…
+        <Kbd className="ml-auto">{PALETTE_SHORTCUT}</Kbd>
+      </button>
+      <Tooltip content="搜索" shortcut={PALETTE_SHORTCUT} side="bottom">
         <Button
           variant="ghost"
           size="icon-sm"
           aria-label="搜索"
-          className="mx-auto mb-2 size-8"
+          className="lg:hidden"
           onClick={() => setPaletteOpen(true)}
         >
           <Search />
         </Button>
       </Tooltip>
-    )
-  }
-  return (
-    <button
-      type="button"
-      onClick={() => setPaletteOpen(true)}
-      className="mb-2 flex h-8 w-full items-center gap-2 rounded-md border border-line bg-canvas px-2.5 text-sm text-fg-subtle transition-colors outline-none hover:border-line-strong hover:text-fg-muted focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <Search className="size-4" />
-      搜索…
-      <Kbd className="ml-auto">{PALETTE_SHORTCUT}</Kbd>
-    </button>
-  )
-}
-
-function SidebarContent({
-  collapsed = false,
-  onNavigate,
-}: {
-  collapsed?: boolean
-  onNavigate?: () => void
-}) {
-  return (
-    <>
-      <SearchButton collapsed={collapsed} />
-      <nav
-        aria-label="主导航"
-        className="-mx-1 flex min-h-0 flex-col gap-px overflow-y-auto overscroll-contain px-1"
-      >
-        <NavItems items={PRIMARY_NAV} collapsed={collapsed} onNavigate={onNavigate} />
-        <SidebarGroupLabel collapsed={collapsed}>工具</SidebarGroupLabel>
-        <NavItems items={TOOL_NAV} collapsed={collapsed} onNavigate={onNavigate} />
-      </nav>
-      <div className="mt-auto flex flex-col gap-3 border-t border-line pt-3">
-        <TodayGoal collapsed={collapsed} />
-        <UserRow collapsed={collapsed} />
-      </div>
     </>
   )
 }
 
-/** Desktop sidebar: drag the right edge to resize, drag it far left (or press `[`) to collapse. */
-function DesktopSidebar({ width, collapsed }: { width: number; collapsed: boolean }) {
-  const setSidebarWidth = useUIState((s) => s.setSidebarWidth)
-  const setSidebarCollapsed = useUIState((s) => s.setSidebarCollapsed)
-  // Width before the current drag, restored when the drag ends in a collapse.
-  const widthBeforeDrag = useRef(width)
-
+/** Sticky top bar, as in iFace 1.4: brand, page links, then search / theme / settings. */
+function TopNav() {
+  const setMobileNavOpen = useUIState((s) => s.setMobileNavOpen)
+  const scrolled = useScrolled()
   return (
-    <Sidebar
-      aria-label="侧栏"
-      style={{ width }}
+    <header
       className={cn(
-        'resize-animated fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-150 ease-out lg:flex',
-        collapsed ? 'px-2' : 'px-2.5',
+        'sticky top-0 z-40 h-13 border-b transition-[background-color,border-color] duration-200',
+        scrolled
+          ? 'border-line bg-canvas/85 backdrop-blur-md backdrop-saturate-150'
+          : 'border-transparent bg-canvas',
       )}
     >
-      <div className={cn('mb-3 flex items-center gap-1', collapsed && 'justify-center')}>
-        <div className="min-w-0 flex-1">
-          <Brand collapsed={collapsed} />
+      <div className="mx-auto flex h-full max-w-[1160px] items-center gap-1 px-4 sm:px-8 lg:px-12">
+        <Brand />
+        <DesktopNav />
+        <div className="ml-auto flex shrink-0 items-center gap-0.5">
+          <SearchButton />
+          <ThemeButton />
+          <SettingsButton />
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="菜单"
+            className="md:hidden"
+            onClick={() => setMobileNavOpen(true)}
+          >
+            <Menu />
+          </Button>
         </div>
-        {collapsed ? null : <SidebarToggle collapsed={false} />}
-      </div>
-      <SidebarContent collapsed={collapsed} />
-      <ResizeHandle
-        edge="right"
-        label="调整侧栏宽度"
-        value={width}
-        min={SIDEBAR.rail}
-        max={SIDEBAR.max}
-        onResizeStart={(start) => {
-          if (!collapsed) widthBeforeDrag.current = start
-        }}
-        onResize={(raw) => {
-          const next = resolveSidebarDrag(raw)
-          setSidebarCollapsed(next.collapsed)
-          setSidebarWidth(next.collapsed ? widthBeforeDrag.current : next.width)
-        }}
-        onReset={() => {
-          setSidebarCollapsed(false)
-          setSidebarWidth(SIDEBAR.default)
-        }}
-      />
-    </Sidebar>
-  )
-}
-
-function MobileTopBar() {
-  const setMobileNavOpen = useUIState((s) => s.setMobileNavOpen)
-  const openSettings = useUIState((s) => s.openSettings)
-  return (
-    <header className="sticky top-0 z-40 flex h-13 items-center gap-1 border-b border-line bg-canvas/85 px-3 backdrop-blur-md lg:hidden">
-      <Brand />
-      <div className="ml-auto flex items-center gap-0.5">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="搜索"
-          onClick={() => useUIState.getState().setPaletteOpen(true)}
-        >
-          <Search />
-        </Button>
-        <ThemeButton side="bottom" />
-        <Button variant="ghost" size="icon-sm" aria-label="设置" onClick={() => openSettings()}>
-          <Settings />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="菜单"
-          onClick={() => setMobileNavOpen(true)}
-        >
-          <Menu />
-        </Button>
       </div>
     </header>
   )
@@ -354,20 +279,6 @@ function usePaletteHotkey() {
       event.preventDefault()
       const { paletteOpen, setPaletteOpen } = useUIState.getState()
       setPaletteOpen(!paletteOpen)
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [])
-}
-
-/** `[` toggles the desktop sidebar, like Linear. Ignored while typing. */
-function useSidebarHotkey() {
-  useEffect(() => {
-    const handler = (event: KeyboardEvent) => {
-      if (event.key !== '[' || event.metaKey || event.ctrlKey || event.altKey) return
-      if (event.repeat || isEditableTarget(event.target)) return
-      event.preventDefault()
-      useUIState.getState().toggleSidebar()
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
@@ -397,39 +308,30 @@ function LazySettingsDialog() {
 }
 
 /**
- * Application frame: sidebar on desktop, top bar + slide-out menu on mobile.
- * Pages render inside `children`. Below `lg` only the top bar sticks; page headers scroll
- * away with the content so reading keeps most of a phone screen.
+ * Application frame: a sticky top bar over the page, with the page links in a slide-out sheet on
+ * phones. Pages render inside `children`; their own headers sit below the bar and scroll away.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   useGistAutoSync()
   usePaletteHotkey()
-  useSidebarHotkey()
   const mobileNavOpen = useUIState((s) => s.mobileNavOpen)
   const setMobileNavOpen = useUIState((s) => s.setMobileNavOpen)
-  const sidebarWidth = useUIState((s) => s.sidebarWidth)
-  const sidebarCollapsed = useUIState((s) => s.sidebarCollapsed)
-  const shownSidebarWidth = sidebarCollapsed ? SIDEBAR.rail : sidebarWidth
 
   return (
-    <div
-      style={{ '--sidebar-w': `${shownSidebarWidth}px` } as React.CSSProperties}
-      className="min-h-dvh bg-canvas text-fg"
-    >
-      <DesktopSidebar width={shownSidebarWidth} collapsed={sidebarCollapsed} />
-
-      <MobileTopBar />
+    <div className="min-h-dvh bg-canvas text-fg">
+      <TopNav />
       <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-        <SheetContent title="iFace" width={280} className={cn('lg:hidden')}>
-          <div className="flex h-full flex-col gap-px p-2.5">
-            <SidebarContent onNavigate={() => setMobileNavOpen(false)} />
+        <SheetContent title="iFace" width={280} className="md:hidden">
+          <div className="flex h-full flex-col p-2.5">
+            <MobileNav onNavigate={() => setMobileNavOpen(false)} />
+            <div className="mt-auto border-t border-line pt-3 pb-1">
+              <TodayGoal />
+            </div>
           </div>
         </SheetContent>
       </Sheet>
 
-      <div className="resize-animated min-w-0 transition-[padding] duration-150 ease-out lg:pl-[var(--sidebar-w)]">
-        {children}
-      </div>
+      {children}
 
       <LazySettingsDialog />
       <CommandPalette />

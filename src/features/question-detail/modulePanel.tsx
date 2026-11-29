@@ -79,7 +79,7 @@ export function ModuleQuestionPanel({
       <aside
         aria-label="本模块题目"
         style={{ width: layout.moduleWidth }}
-        className="fixed inset-y-0 left-[var(--sidebar-w)] z-20 flex flex-col border-r border-line bg-canvas"
+        className="fixed top-13 bottom-0 left-0 z-20 flex flex-col border-r border-line bg-canvas"
         onKeyDown={(event) => {
           if (event.key !== 'Escape' || event.defaultPrevented) return
           // Don't also close the side panel on the right.

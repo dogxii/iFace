@@ -473,6 +473,7 @@ export default function QuestionDetail() {
       )}
     >
       <PageHeader
+        sticky
         title={
           <DetailBreadcrumb
             moduleKey={question.moduleKey}

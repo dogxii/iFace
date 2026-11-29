@@ -60,9 +60,6 @@ export {
   PageHeader,
   PageTitle,
   SectionHeader,
-  Sidebar,
-  SidebarGroupLabel,
-  SidebarItem,
 } from './Shell'
 export { Spinner } from './Spinner'
 export { StatusDot, type StatusTone } from './StatusDot'

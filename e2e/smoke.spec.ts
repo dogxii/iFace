@@ -274,19 +274,27 @@ test('first visit shows the onboarding guide once', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: '欢迎来到 iFace！' })).toBeVisible()
 })
 
-test('the sidebar collapses to an icon rail and remembers it', async ({ page }) => {
+test('the top bar links pages and keeps tools in one menu', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/')
-  const sidebar = page.getByRole('complementary', { name: '侧栏' })
-  await expect(sidebar).toBeVisible({ timeout: 20_000 })
+  const nav = page.getByRole('navigation', { name: '主导航' })
+  await nav.getByRole('link', { name: '题库', exact: true }).click({ timeout: 20_000 })
+  await expect(page).toHaveURL(/\/questions$/)
+  await expect(nav.getByRole('link', { name: '题库', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
 
-  await sidebar.getByRole('button', { name: '收起侧栏' }).click()
-  await expect(sidebar.getByRole('button', { name: '展开侧栏' })).toBeVisible()
-  await expect.poll(async () => (await sidebar.boundingBox())?.width).toBeLessThan(80)
+  await nav.getByRole('button', { name: '工具' }).click()
+  await page.getByRole('menuitem', { name: '题库管理' }).click()
+  await expect(page).toHaveURL(/\/banks$/)
 
-  await page.reload()
-  await expect(sidebar.getByRole('button', { name: '展开侧栏' })).toBeVisible({ timeout: 20_000 })
-  await page.keyboard.press('[')
-  await expect(sidebar.getByRole('button', { name: '收起侧栏' })).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.getByRole('button', { name: '菜单' }).click()
+  const sheet = page.getByRole('dialog', { name: 'iFace' })
+  await sheet.getByRole('link', { name: '薄弱点' }).click()
+  await expect(page).toHaveURL(/\/weak$/)
+  await expect(sheet).toBeHidden()
 })
 
 test('the module question list docks beside the page and stays open', async ({ page }) => {
