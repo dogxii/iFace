@@ -99,3 +99,54 @@ export function Stat({
     </div>
   )
 }
+
+const STAT_ICON_TONE = {
+  neutral: 'bg-muted text-fg-muted',
+  accent: 'bg-accent-subtle text-accent',
+  success: 'bg-success-subtle text-success',
+  warning: 'bg-warning-subtle text-warning',
+  danger: 'bg-danger-subtle text-danger',
+} as const
+
+/** A stat in its own card with a tinted icon, as on the iFace 1.4 dashboard. */
+export function StatCard({
+  icon,
+  tone = 'neutral',
+  label,
+  value,
+  unit,
+  hint,
+  className,
+}: {
+  icon: React.ReactNode
+  tone?: keyof typeof STAT_ICON_TONE
+  label: React.ReactNode
+  value: React.ReactNode
+  unit?: React.ReactNode
+  hint?: React.ReactNode
+  className?: string
+}) {
+  return (
+    <Box padding="md" className={cn('flex items-center gap-3.5', className)}>
+      <span
+        aria-hidden
+        className={cn(
+          'grid size-10 shrink-0 place-items-center rounded-xl [&_svg]:size-[18px]',
+          STAT_ICON_TONE[tone],
+        )}
+      >
+        {icon}
+      </span>
+      <div className="min-w-0">
+        <div className="text-xs text-fg-subtle">{label}</div>
+        <div className="text-xl leading-7 font-bold tracking-tight tabular-nums text-fg">
+          {value}
+          {unit ? (
+            <span className="ml-0.5 text-sm font-semibold tracking-normal">{unit}</span>
+          ) : null}
+        </div>
+        {hint ? <div className="truncate text-2xs text-fg-subtle">{hint}</div> : null}
+      </div>
+    </Box>
+  )
+}

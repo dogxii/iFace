@@ -1,20 +1,21 @@
 import {
   ArrowRight,
   BookOpen,
+  Check,
   Clock,
   Download,
   EyeOff,
   FileText,
+  Hourglass,
   Play,
-  Search,
+  RotateCcw,
   Shuffle,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { DIFFICULTY_TONE } from '@/components/DifficultyBars'
+import { DifficultyTag } from '@/components/DifficultyBars'
 import { ModuleDot, ModuleMark } from '@/components/ModuleMark'
 import { dataSource } from '@/data/source'
-import { PALETTE_SHORTCUT } from '@/features/command-palette/shortcut'
 import { useQuestions } from '@/hooks/useQuestions'
 import { createPracticeSessionPath } from '@/lib/practiceSession'
 import { preloadPath } from '@/lib/routePreload'
@@ -25,18 +26,17 @@ import { useUIState } from '@/store/useUIStore'
 import { DIFFICULTY_LABELS, type Question, type QuestionNote, type StudyStatus } from '@/types'
 import {
   Box,
-  Breadcrumb,
+  BoxHeader,
   Button,
   cn,
   EmptyState,
   Kbd,
-  PageHeader,
+  Page,
   PageTitle,
   Progress,
-  SectionHeader,
+  ProgressRing,
   Skeleton,
-  Stat,
-  StatGroup,
+  StatCard,
   StatusDot,
   type StatusTone,
   StepProgress,
@@ -83,21 +83,6 @@ function useNotes(): QuestionNote[] {
   return notes
 }
 
-function SearchButton() {
-  const setPaletteOpen = useUIState((s) => s.setPaletteOpen)
-  return (
-    <button
-      type="button"
-      onClick={() => setPaletteOpen(true)}
-      className="hidden h-8 w-64 items-center gap-2 rounded-lg border border-line bg-canvas px-2.5 text-sm text-fg-subtle transition-colors hover:border-line-strong sm:flex"
-    >
-      <Search className="size-4" />
-      搜索题目、标签
-      <Kbd className="ml-auto">{PALETTE_SHORTCUT}</Kbd>
-    </button>
-  )
-}
-
 function ContinueCard({
   question,
   status,
@@ -123,7 +108,7 @@ function ContinueCard({
   const remaining = Math.max(0, dailyGoal - todayCount)
 
   return (
-    <Box className="mt-8 grid overflow-hidden md:grid-cols-[1fr_300px]">
+    <Box className="grid overflow-hidden md:grid-cols-[minmax(0,1fr)_240px]">
       <div className="p-6">
         {question ? (
           <>
@@ -139,14 +124,12 @@ function ContinueCard({
                 <ModuleMark moduleKey={question.moduleKey} size="sm" />
                 {question.module}
               </Tag>
-              <Tag dot={DIFFICULTY_TONE[question.difficulty]}>
-                {DIFFICULTY_LABELS[question.difficulty]}
-              </Tag>
+              <DifficultyTag value={question.difficulty} />
               {status !== 'unlearned' ? (
                 <Tag dot={STATUS_TONE[status]}>{STATUS_TEXT[status]}</Tag>
               ) : null}
             </div>
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className="mt-5 flex flex-wrap gap-2">
               <Button variant="primary" asChild>
                 <Link to={`/questions/${question.id}`}>
                   {status === 'unlearned' ? '开始' : '继续'}
@@ -173,7 +156,7 @@ function ContinueCard({
           />
         )}
       </div>
-      <div className="flex flex-col border-t border-line p-6 md:border-t-0 md:border-l">
+      <div className="flex flex-col border-t border-line bg-subtle/60 p-6 md:border-t-0 md:border-l">
         <p className="text-xs text-fg-subtle">今日目标</p>
         <p className="mt-1.5 text-3xl font-semibold tracking-tight tabular-nums">
           {Math.min(todayCount, dailyGoal)}
@@ -207,7 +190,7 @@ function ActivityHeatmap({ days }: { days: ActivityDay[] }) {
   const activeDays = days.filter((d) => d.count > 0).length
   const total = days.reduce((sum, d) => sum + d.count, 0)
   return (
-    <Box padding="sm">
+    <div>
       <div className="grid grid-flow-col grid-rows-7 gap-[3px] [grid-auto-columns:minmax(0,1fr)]">
         {days.map((day) => (
           <span
@@ -229,7 +212,7 @@ function ActivityHeatmap({ days }: { days: ActivityDay[] }) {
           多
         </span>
       </div>
-    </Box>
+    </div>
   )
 }
 
@@ -240,7 +223,7 @@ function ModuleList({ modules }: { modules: ModuleProgress[] }) {
         <Link
           key={m.moduleKey}
           to={`/questions?module=${encodeURIComponent(m.moduleKey)}`}
-          className="-mx-2 grid grid-cols-[132px_1fr_52px] items-center gap-3 rounded-md px-2 py-2 text-sm hover:bg-subtle"
+          className="-mx-2 grid grid-cols-[minmax(0,120px)_1fr_48px] items-center gap-3 rounded-md px-2 py-[7px] text-sm transition-colors hover:bg-subtle"
         >
           <span className="flex min-w-0 items-center gap-2">
             <ModuleMark moduleKey={m.moduleKey} />
@@ -266,14 +249,17 @@ function ModuleList({ modules }: { modules: ModuleProgress[] }) {
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Skeleton className="h-8 w-56" />
       <Skeleton className="h-4 w-80" />
-      <Skeleton className="h-44 w-full rounded-xl" />
-      <Skeleton className="h-24 w-full rounded-xl" />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <Skeleton className="h-72 rounded-xl" />
-        <Skeleton className="h-72 rounded-xl" />
+      <div className="grid grid-cols-2 gap-3 pt-2 md:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-[74px] rounded-card" />
+        ))}
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <Skeleton className="h-80 rounded-card" />
+        <Skeleton className="h-80 rounded-card" />
       </div>
     </div>
   )
@@ -356,111 +342,110 @@ export default function DashboardPage() {
   const allHidden = !loading && allQuestions.length === 0 && hasDisabledBanks
   const hasNoQuestions = !loading && !initializing && allQuestions.length === 0 && !allHidden
 
+  const noteCount = notes.filter((n) => n.content.trim()).length
+  const masteredPct = counts.total > 0 ? Math.round((counts.mastered / counts.total) * 100) : 0
+
   return (
-    <>
-      <PageHeader title={<Breadcrumb items={[{ label: '概览' }]} />} actions={<SearchButton />} />
-      <div className="mx-auto max-w-[1160px] px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
-        {initializing ? (
-          <DashboardSkeleton />
-        ) : hasNoQuestions ? (
-          <EmptyState
-            icon={<Download />}
-            title="题库为空"
-            description="导入题库文件后即可开始练习。"
-            action={
-              <Button variant="primary" asChild>
-                <Link to="/import">前往导入</Link>
-              </Button>
+    <Page>
+      {initializing ? (
+        <DashboardSkeleton />
+      ) : hasNoQuestions ? (
+        <EmptyState
+          icon={<Download />}
+          title="题库为空"
+          description="导入题库文件后即可开始练习。"
+          action={
+            <Button variant="primary" asChild>
+              <Link to="/import">前往导入</Link>
+            </Button>
+          }
+        />
+      ) : allHidden ? (
+        <EmptyState
+          icon={<EyeOff />}
+          title="所有题库都已隐藏"
+          description="在设置的「偏好 → 题库」中重新启用需要练习的题库。"
+          action={<Button onClick={() => openSettings('study')}>打开设置</Button>}
+        />
+      ) : (
+        <>
+          <PageTitle
+            title={title}
+            description={description}
+            actions={
+              <>
+                <Button onClick={randomQuestion}>
+                  <Shuffle />
+                  随机一题
+                </Button>
+                <Button variant="primary" asChild>
+                  <Link to={dailyPath} onPointerEnter={() => preloadPath(dailyPath)}>
+                    <Play />
+                    开始今日练习
+                  </Link>
+                </Button>
+              </>
             }
           />
-        ) : allHidden ? (
-          <EmptyState
-            icon={<EyeOff />}
-            title="所有题库都已隐藏"
-            description="在设置的「偏好 → 题库」中重新启用需要练习的题库。"
-            action={<Button onClick={() => openSettings('study')}>打开设置</Button>}
-          />
-        ) : (
-          <>
-            <PageTitle
-              title={title}
-              description={description}
-              actions={
-                <>
-                  <Button size="lg" onClick={randomQuestion}>
-                    <Shuffle />
-                    随机一题
-                  </Button>
-                  <Button size="lg" variant="primary" asChild>
-                    <Link to={dailyPath} onPointerEnter={() => preloadPath(dailyPath)}>
-                      <Play />
-                      开始今日练习
-                    </Link>
-                  </Button>
-                </>
-              }
-            />
 
-            <ContinueCard
-              question={lastStudied}
-              status={lastStudied ? (records[lastStudied.id]?.status ?? 'unlearned') : 'unlearned'}
-              dailyPath={dailyPath}
-              todayCount={todayCount}
-              dailyGoal={dailyGoal}
-              masteredThisWeek={counts.masteredThisWeek}
+          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <StatCard icon={<BookOpen />} label="题目总数" value={counts.total} />
+            <StatCard
+              icon={<Check />}
+              tone="success"
+              label="已掌握"
+              value={counts.mastered}
+              hint={counts.total > 0 ? `占比 ${masteredPct}%` : undefined}
             />
+            <StatCard
+              icon={<RotateCcw />}
+              tone="warning"
+              label="待复习"
+              value={counts.review}
+              hint={counts.review > 0 ? '优先复习这些题' : '暂无堆积'}
+            />
+            <StatCard
+              icon={<Hourglass />}
+              tone="accent"
+              label="预计完成"
+              value={Math.ceil((counts.total - counts.mastered) / Math.max(1, dailyGoal))}
+              unit="天"
+              hint={`每天 ${dailyGoal} 题`}
+            />
+          </div>
 
-            <StatGroup className="mt-4 grid-cols-2 divide-y md:grid-cols-4 md:divide-y-0">
-              <Stat
-                label="已掌握"
-                indicator={<StatusDot tone="success" />}
-                value={counts.mastered}
-                unit={`/ ${counts.total}`}
-                hint={
-                  counts.total > 0
-                    ? `${Math.round((counts.mastered / counts.total) * 100)}%`
-                    : undefined
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <div className="flex min-w-0 flex-col gap-4">
+              <ContinueCard
+                question={lastStudied}
+                status={
+                  lastStudied ? (records[lastStudied.id]?.status ?? 'unlearned') : 'unlearned'
                 }
+                dailyPath={dailyPath}
+                todayCount={todayCount}
+                dailyGoal={dailyGoal}
+                masteredThisWeek={counts.masteredThisWeek}
               />
-              <Stat
-                label="待复习"
-                indicator={<StatusDot tone="warning" />}
-                value={counts.review}
-                hint={counts.review > 0 ? '优先复习这些题' : '暂无堆积'}
-              />
-              <Stat
-                label="笔记"
-                indicator={<StatusDot />}
-                value={notes.filter((n) => n.content.trim()).length}
-              />
-              <Stat
-                label="预计完成"
-                indicator={<StatusDot tone="accent" />}
-                value={Math.ceil((counts.total - counts.mastered) / Math.max(1, dailyGoal))}
-                unit="天"
-                hint={`每天 ${dailyGoal} 题`}
-              />
-            </StatGroup>
 
-            <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
-              <div className="min-w-0">
-                <SectionHeader
+              <Box className="overflow-hidden">
+                <BoxHeader
+                  className="px-5 pt-5 pb-3"
                   title="今日推荐"
-                  action={<span>优先待复习，其次未学的高频题</span>}
+                  description="优先待复习，其次未学的高频题"
                 />
-                <Box className="divide-y divide-line overflow-hidden">
-                  {dailyQuestions.length === 0 ? (
-                    <div className="px-4 py-10 text-center text-sm text-fg-subtle">
-                      今天没有推荐的题目了。
-                    </div>
-                  ) : (
-                    dailyQuestions.map((question) => {
+                {dailyQuestions.length === 0 ? (
+                  <div className="px-5 pt-4 pb-10 text-center text-sm text-fg-subtle">
+                    今天没有推荐的题目了。
+                  </div>
+                ) : (
+                  <div className="divide-y divide-line border-t border-line">
+                    {dailyQuestions.map((question) => {
                       const status = records[question.id]?.status ?? 'unlearned'
                       return (
                         <Link
                           key={question.id}
                           to={createPracticeSessionPath(question.id, dailyIds)}
-                          className="grid grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-subtle/70 sm:grid-cols-[auto_1fr_120px_56px]"
+                          className="grid grid-cols-[auto_1fr_auto] items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-subtle sm:grid-cols-[auto_1fr_120px_56px]"
                         >
                           <StatusDot tone={STATUS_TONE[status]} />
                           <span className="truncate text-fg">{question.question}</span>
@@ -475,59 +460,110 @@ export default function DashboardPage() {
                           </span>
                         </Link>
                       )
-                    })
-                  )}
-                </Box>
+                    })}
+                  </div>
+                )}
+              </Box>
 
+              <Box padding="md">
+                <BoxHeader
+                  title="最近笔记"
+                  description={noteCount > 0 ? `共 ${noteCount} 条` : '记录后的题目会在这里出现'}
+                />
                 {recentNotes.length > 0 ? (
-                  <div className="mt-10">
-                    <SectionHeader title="最近笔记" />
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      {recentNotes.map((note) => {
-                        const question = questionById.get(note.questionId)
-                        return (
-                          <Link key={note.questionId} to={`/questions/${note.questionId}`}>
-                            <Box padding="sm" interactive className="h-full">
-                              <p className="line-clamp-2 text-sm font-medium text-fg">
-                                {question?.question}
-                              </p>
-                              <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-fg-muted">
-                                {note.content.replace(/[#>*`_-]/g, '').slice(0, 120)}
-                              </p>
-                            </Box>
-                          </Link>
-                        )
-                      })}
+                  <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                    {recentNotes.map((note) => {
+                      const question = questionById.get(note.questionId)
+                      return (
+                        <Link
+                          key={note.questionId}
+                          to={`/questions/${note.questionId}`}
+                          className="rounded-xl border border-line bg-subtle/60 p-3.5 transition-colors hover:border-line-strong hover:bg-subtle"
+                        >
+                          <p className="line-clamp-2 text-sm font-medium text-fg">
+                            {question?.question}
+                          </p>
+                          <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-fg-muted">
+                            {note.content.replace(/[#>*`_-]/g, '').slice(0, 120)}
+                          </p>
+                        </Link>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <p className="mt-4 flex items-center gap-1.5 rounded-xl border border-dashed border-line bg-subtle/60 px-4 py-3.5 text-xs text-fg-subtle">
+                    <FileText className="size-3.5" />
+                    在题目页按 <Kbd>N</Kbd> 打开笔记，复盘内容会汇总到这里。
+                  </p>
+                )}
+              </Box>
+            </div>
+
+            <div className="flex min-w-0 flex-col gap-4">
+              <Box padding="md">
+                <BoxHeader title="总体进度" />
+                <div className="mt-4 flex items-center gap-6">
+                  <div className="relative grid shrink-0 place-items-center">
+                    <ProgressRing
+                      value={counts.mastered}
+                      max={Math.max(1, counts.total)}
+                      size={104}
+                      stroke={10}
+                      indicatorClassName="stroke-success"
+                    />
+                    <div className="absolute text-center">
+                      <div className="text-xl leading-6 font-bold tabular-nums">{masteredPct}%</div>
+                      <div className="text-2xs text-fg-subtle">已掌握</div>
                     </div>
                   </div>
-                ) : null}
-              </div>
+                  <dl className="flex flex-1 flex-col gap-2.5 text-sm">
+                    {(
+                      [
+                        ['已掌握', counts.mastered, 'success'],
+                        ['待复习', counts.review, 'warning'],
+                        ['未学习', counts.unlearned, 'neutral'],
+                      ] as const
+                    ).map(([label, value, tone]) => (
+                      <div key={label} className="flex items-center gap-2">
+                        <StatusDot tone={tone} />
+                        <dt className="text-fg-muted">{label}</dt>
+                        <dd className="ml-auto font-semibold tabular-nums">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </Box>
 
-              <div className="min-w-0">
-                <SectionHeader title="活跃度" action="近 6 个月" />
-                <ActivityHeatmap days={activity} />
-                <SectionHeader
-                  className="mt-8"
-                  title="模块"
+              <Box padding="md">
+                <BoxHeader
+                  title="模块进度"
                   action={
-                    <Link to="/questions" className="inline-flex items-center gap-1 hover:text-fg">
-                      <BookOpen className="size-3.5" />
-                      全部 {modules.length} 个
+                    <Link
+                      to="/questions"
+                      className="text-sm text-accent transition-colors hover:text-accent-hover"
+                    >
+                      查看全部
                     </Link>
                   }
                 />
-                <ModuleList modules={modules.slice(0, 8)} />
-                {notes.length === 0 ? (
-                  <p className="mt-6 flex items-center gap-1.5 text-xs text-fg-subtle">
-                    <FileText className="size-3.5" />
-                    在题目页按 <Kbd>N</Kbd> 记笔记，会出现在这里。
-                  </p>
-                ) : null}
-              </div>
+                <div className="mt-3">
+                  <ModuleList modules={modules.slice(0, 8)} />
+                </div>
+              </Box>
+
+              <Box padding="md">
+                <BoxHeader
+                  title="活跃度"
+                  action={<span className="text-xs text-fg-subtle">近 6 个月</span>}
+                />
+                <div className="mt-4">
+                  <ActivityHeatmap days={activity} />
+                </div>
+              </Box>
             </div>
-          </>
-        )}
-      </div>
-    </>
+          </div>
+        </>
+      )}
+    </Page>
   )
 }

@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { ChevronLeft } from 'lucide-react'
+import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from './cn'
 
 /**
@@ -54,25 +55,60 @@ export function Breadcrumb({ items }: { items: { label: ReactNode; onClick?: () 
   )
 }
 
-/** Page title block with optional actions, used at the top of page content. */
+/**
+ * Centered page column under the top bar, as in iFace 1.4. Its side padding matches the bar's,
+ * so page titles line up with the brand.
+ */
+export function Page({
+  width = 'default',
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement> & { width?: 'default' | 'wide' | 'narrow' }) {
+  return (
+    <div
+      className={cn(
+        'mx-auto px-4 pt-6 pb-12 sm:px-8 sm:pt-7 lg:px-12',
+        width === 'default' && 'max-w-[1160px]',
+        width === 'wide' && 'max-w-[1240px]',
+        width === 'narrow' && 'max-w-[860px]',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+/** Page title row with optional actions; `back` adds a small parent link above the title. */
 export function PageTitle({
   title,
   description,
   actions,
+  back,
   className,
 }: {
   title: ReactNode
   description?: ReactNode
   actions?: ReactNode
+  back?: { label: string; onClick: () => void }
   className?: string
 }) {
   return (
-    <div className={cn('flex flex-wrap items-end justify-between gap-4', className)}>
+    <div className={cn('flex flex-wrap items-end justify-between gap-x-4 gap-y-3', className)}>
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-fg">{title}</h1>
-        {description ? <p className="mt-1 text-base text-fg-muted">{description}</p> : null}
+        {back ? (
+          <button
+            type="button"
+            onClick={back.onClick}
+            className="-ml-0.5 mb-1.5 flex items-center gap-0.5 rounded text-sm text-fg-subtle transition-colors outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <ChevronLeft className="size-4" />
+            {back.label}
+          </button>
+        ) : null}
+        <h1 className="text-[22px] leading-8 font-bold tracking-tight text-fg">{title}</h1>
+        {description ? <p className="mt-1 text-sm text-fg-subtle">{description}</p> : null}
       </div>
-      {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
   )
 }

@@ -1,4 +1,4 @@
-export { Box, BoxHeader, Stat, StatGroup } from './Box'
+export { Box, BoxHeader, Stat, StatCard, StatGroup } from './Box'
 export { Button, type ButtonProps, buttonVariants } from './Button'
 export {
   SegmentedControl,
@@ -55,12 +55,7 @@ export {
   type StepState,
 } from './Progress'
 export { ResizeHandle, type ResizeHandleProps } from './ResizeHandle'
-export {
-  Breadcrumb,
-  PageHeader,
-  PageTitle,
-  SectionHeader,
-} from './Shell'
+export { Breadcrumb, Page, PageHeader, PageTitle, SectionHeader } from './Shell'
 export { Spinner } from './Spinner'
 export { StatusDot, type StatusTone } from './StatusDot'
 export { Tag, type TagProps } from './Tag'
