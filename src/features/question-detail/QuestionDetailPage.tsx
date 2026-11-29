@@ -545,7 +545,7 @@ export default function QuestionDetail() {
       <div className="@container/detail">
         <div
           className={cn(
-            'question-detail-page mx-auto flex w-full max-w-[760px] flex-col gap-4 px-4 pt-6 pb-16 sm:px-6 lg:pt-10',
+            'question-detail-page mx-auto flex w-full max-w-[760px] flex-col gap-4 px-4 pt-6 pb-16 sm:px-6 sm:pt-7',
             showMobileQuestionNav && 'max-sm:pb-[calc(80px+env(safe-area-inset-bottom))]',
           )}
         >
@@ -580,7 +580,7 @@ export default function QuestionDetail() {
 
           {answerVisible && (
             // On phones the answer drops its card chrome so text and code get the full width.
-            <div className="relative flex flex-col gap-5 sm:rounded-2xl sm:border sm:border-line sm:bg-canvas sm:p-6">
+            <div className="relative flex flex-col gap-5 sm:rounded-card sm:border sm:border-line sm:bg-canvas sm:p-6 sm:shadow-card">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3.5">
                 <div className="flex min-w-0 flex-auto flex-wrap items-center gap-2.5">
                   {hasLearningCheck ? (

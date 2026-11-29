@@ -340,7 +340,7 @@ export function MyAnswerInput({
 
   const wrapperClass = compact
     ? 'mt-1 border-t border-line pt-3.5'
-    : 'overflow-hidden rounded-2xl border border-line bg-canvas'
+    : 'overflow-hidden rounded-card border border-line bg-canvas shadow-card'
 
   if (collapsed) {
     return (

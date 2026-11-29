@@ -1,8 +1,8 @@
 import { ChevronDown, ChevronRight, Eye, NotebookPen, RotateCcw, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { DIFFICULTY_TONE } from '@/components/DifficultyBars'
+import { DifficultyTag } from '@/components/DifficultyBars'
 import { ModuleMark } from '@/components/ModuleMark'
-import { DIFFICULTY_LABELS, type Question, type StudyStatus } from '@/types'
+import type { Question, StudyStatus } from '@/types'
 import { Kbd, Tag, Tooltip, Button as UIButton } from '@/ui'
 
 export function DetailBreadcrumb({
@@ -44,7 +44,7 @@ export function DetailBreadcrumb({
   )
 }
 
-/** Tags, title, review count and the reveal button above the answer. */
+/** The question card: tags, title, review count and the reveal button above the answer. */
 export function QuestionIntro({
   question,
   status,
@@ -69,21 +69,19 @@ export function QuestionIntro({
   const noteLabel = hasNote ? '打开题目笔记' : '添加题目笔记'
   const starLabel = starred ? '取消重点题' : '标记为重点题'
   return (
-    <header className="flex flex-col gap-4">
+    <header className="flex flex-col gap-3.5 rounded-card border border-line bg-canvas p-5 shadow-card sm:p-6">
       <div className="flex flex-wrap items-center gap-1.5">
-        <Tag className="pl-1">
+        <Tag variant="soft" className="pl-1">
           <ModuleMark moduleKey={question.moduleKey} size="sm" />
           {question.module}
         </Tag>
-        <Tag dot={DIFFICULTY_TONE[question.difficulty]}>
-          {DIFFICULTY_LABELS[question.difficulty]}
-        </Tag>
+        <DifficultyTag value={question.difficulty} />
         {status !== 'unlearned' && (
           <Tag variant={status === 'mastered' ? 'success' : 'warning'}>
             {status === 'mastered' ? '已掌握' : '待复习'}
           </Tag>
         )}
-        <div className="ml-auto flex items-center gap-0.5">
+        <div className="-my-1 -mr-1.5 ml-auto flex items-center gap-0.5">
           <Tooltip content={starLabel}>
             <UIButton
               variant="ghost"
@@ -112,21 +110,21 @@ export function QuestionIntro({
         </div>
       </div>
 
-      <h1 className="text-2xl leading-[1.45] font-semibold tracking-tight text-fg sm:text-3xl sm:leading-[1.45]">
+      <h1 className="text-lg leading-relaxed font-semibold tracking-tight text-fg sm:text-[19px]">
         {question.question}
       </h1>
 
       {(question.tags.length > 0 || reviewCount > 0) && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-subtle">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs text-fg-subtle">
+          {question.tags.map((tag) => (
+            <Tag key={tag}>#{tag}</Tag>
+          ))}
           {reviewCount > 0 && (
-            <span className="inline-flex items-center gap-1">
+            <span className="ml-1 inline-flex items-center gap-1">
               <RotateCcw className="size-3.5" />
               复习 {reviewCount} 次
             </span>
           )}
-          {question.tags.map((tag) => (
-            <span key={tag}>#{tag}</span>
-          ))}
         </div>
       )}
 
@@ -134,7 +132,7 @@ export function QuestionIntro({
         <button
           type="button"
           onClick={onReveal}
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong py-5 text-sm font-medium text-fg-muted transition-colors hover:border-accent hover:bg-accent-subtle hover:text-accent"
+          className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed border-line-strong py-4 text-md font-medium text-fg-muted transition-colors hover:border-accent hover:bg-accent-subtle hover:text-accent"
         >
           <Eye className="size-4" />
           查看参考答案
