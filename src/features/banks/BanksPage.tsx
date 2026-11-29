@@ -4,13 +4,13 @@ import {
   Download,
   ExternalLink,
   FileUp,
+  MoreHorizontal,
   RefreshCw,
   RotateCcw,
-  Search,
   Trash2,
   TriangleAlert,
 } from 'lucide-react'
-import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { REPO_URL } from '@/features/settings/about'
 import {
@@ -30,10 +30,15 @@ import {
   Breadcrumb,
   Button,
   Callout,
+  cn,
   Dialog,
   DialogClose,
   DialogContent,
-  Field,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
   Input,
   PageHeader,
   PageTitle,
@@ -41,7 +46,14 @@ import {
   Tag,
   toast,
 } from '@/ui'
-import { bankHomepage, diffSummary, issueText, ORIGIN_LABEL, sampleQuestions } from './bankPage'
+import {
+  bankHomepage,
+  bankSourceLine,
+  diffSummary,
+  issueText,
+  ORIGIN_LABEL,
+  sampleQuestions,
+} from './bankPage'
 
 const DIFFICULTY = ['', '初级', '中级', '高级']
 
@@ -173,37 +185,37 @@ function AddBank({
 
   return (
     <Box>
-      <form onSubmit={submit} className="flex flex-col gap-3 p-4">
-        <Field
-          label="添加题库"
-          htmlFor="bank-source"
-          hint="输入 GitHub 仓库（owner/repo 或仓库链接），或 iface-bank.json 的 https 链接"
-        >
-          <div className="flex gap-2">
-            <Input
-              id="bank-source"
-              value={value}
-              onChange={(e) => {
-                setValue(e.target.value)
-                setError(null)
-              }}
-              placeholder="例如 dogxi/go-interview"
-              autoComplete="off"
-              spellCheck={false}
-              className="text-sm"
-            />
-            <Button type="submit" variant="primary" loading={busy} disabled={!value.trim()}>
-              {busy ? null : <Search />}
-              读取
-            </Button>
-          </div>
-        </Field>
+      <div className="border-b border-line px-4 py-3">
+        <h2 className="text-sm font-semibold text-fg">
+          <label htmlFor="bank-source">添加题库</label>
+        </h2>
+      </div>
+      <form onSubmit={submit} className="flex flex-col gap-2 p-4">
+        <div className="flex gap-2">
+          <Input
+            id="bank-source"
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value)
+              setError(null)
+            }}
+            placeholder="owner/repo、GitHub 链接或 iface-bank.json 链接"
+            autoComplete="off"
+            spellCheck={false}
+            className="text-sm"
+          />
+          <Button type="submit" variant="secondary" loading={busy} disabled={!value.trim()}>
+            读取
+          </Button>
+        </div>
         {error ? (
           <p className="flex items-start gap-1.5 text-xs text-danger">
             <CircleAlert className="mt-px size-3.5 shrink-0" />
             {error}
           </p>
-        ) : null}
+        ) : (
+          <p className="text-xs text-fg-subtle">读取后会先预览题目，确认后再安装。</p>
+        )}
       </form>
     </Box>
   )
@@ -250,89 +262,92 @@ function InstalledBanks({
   return (
     <Box>
       <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-        <h2 className="text-sm font-semibold text-fg">已安装的题库</h2>
+        <h2 className="text-sm font-semibold text-fg">已安装</h2>
         <span className="text-xs text-fg-subtle tabular-nums">{banks.length}</span>
       </div>
       {banks.length === 0 ? (
-        <p className="px-4 py-8 text-center text-sm text-fg-subtle">还没有安装题库</p>
+        <p className="px-4 py-6 text-center text-sm text-fg-subtle">还没有安装题库</p>
       ) : (
-        <ul aria-label="已安装的题库" className="divide-y divide-line">
+        <ul aria-label="已安装的题库" className="flex flex-col divide-y divide-line">
           {banks.map((bank) => {
             const source = sourceOfBank(bank)
             const homepage = bankHomepage(bank)
-            const switchId = `bank-enabled-${bank.id}`
+            const sourceLine = bankSourceLine(bank)
+            const updating = source !== null && loadingSource === describeSource(source)
             return (
-              <li key={bank.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
-                <Switch
-                  id={switchId}
-                  checked={bank.enabled}
-                  aria-label={`启用 ${bank.name}`}
-                  onCheckedChange={(enabled) => void setBankEnabled(bank.id, enabled)}
-                />
-                <label htmlFor={switchId} className="min-w-0 flex-1 cursor-pointer">
-                  <span className="flex items-center gap-1.5">
+              <li key={bank.id} className="group flex items-start gap-3 px-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
                     <span
-                      className={
-                        bank.enabled
-                          ? 'truncate text-sm font-medium text-fg'
-                          : 'truncate text-sm font-medium text-fg-subtle'
-                      }
+                      className={cn(
+                        'truncate text-sm font-medium',
+                        bank.enabled ? 'text-fg' : 'text-fg-subtle',
+                      )}
                     >
                       {bank.name}
                     </span>
-                    <Tag variant="soft" className="shrink-0">
+                    <Tag variant={bank.origin.kind === 'bundled' ? 'outline' : 'accent'}>
                       {ORIGIN_LABEL[bank.origin.kind]}
                     </Tag>
-                  </span>
-                  <span className="block truncate text-xs text-fg-subtle tabular-nums">
-                    v{bank.version} · {bank.modules.length} 个模块 · {bank.questionCount} 题
-                    {bank.authors.length > 0 ? ` · ${bank.authors.join('、')}` : ''}
-                    {bank.enabled ? '' : ' · 已停用'}
-                  </span>
-                </label>
-                <div className="flex shrink-0 items-center gap-0.5">
+                    {bank.enabled ? null : <Tag variant="soft">已停用</Tag>}
+                    <span className="ml-auto shrink-0 text-xs text-fg-subtle tabular-nums">
+                      {bank.questionCount} 题
+                    </span>
+                  </div>
+                  <p className="mt-1 line-clamp-2 text-xs text-fg-subtle">
+                    {sourceLine ? `${sourceLine} · ` : ''}
+                    {bank.modules.map((mod) => mod.name).join('、')}
+                  </p>
                   {source && bank.latest ? (
                     <Button
                       variant="secondary"
                       size="sm"
-                      loading={loadingSource === describeSource(source)}
+                      className="mt-2"
+                      loading={updating}
                       onClick={() => void onUpdate(source)}
                     >
-                      {loadingSource === describeSource(source) ? null : <ArrowUpCircle />}
+                      {updating ? null : <ArrowUpCircle />}
                       更新到 v{bank.latest.version}
                     </Button>
                   ) : null}
-                  {homepage ? (
-                    <Button asChild variant="ghost" size="icon-sm">
-                      <a
-                        href={homepage}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`打开 ${bank.name} 的主页`}
-                        title="打开主页"
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`${bank.name} 的更多操作`}
+                        className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 max-sm:opacity-100"
                       >
-                        <ExternalLink />
-                      </a>
-                    </Button>
-                  ) : null}
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`导出 ${bank.name}`}
-                    title="导出为题库包"
-                    onClick={() => void exportBank(bank)}
-                  >
-                    <Download />
-                  </Button>
-                  <Button
-                    variant="danger-ghost"
-                    size="icon-sm"
-                    aria-label={`移除 ${bank.name}`}
-                    title="移除"
-                    onClick={() => setPending(bank)}
-                  >
-                    <Trash2 />
-                  </Button>
+                        <MoreHorizontal />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-44">
+                      {homepage ? (
+                        <DropdownMenuItem asChild>
+                          <a href={homepage} target="_blank" rel="noreferrer">
+                            <ExternalLink />
+                            打开主页
+                          </a>
+                        </DropdownMenuItem>
+                      ) : null}
+                      <DropdownMenuItem onSelect={() => void exportBank(bank)}>
+                        <Download />
+                        导出为题库包
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem destructive onSelect={() => setPending(bank)}>
+                        <Trash2 />
+                        移除
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  <Switch
+                    checked={bank.enabled}
+                    aria-label={`启用 ${bank.name}`}
+                    onCheckedChange={(enabled) => void setBankEnabled(bank.id, enabled)}
+                  />
                 </div>
               </li>
             )
@@ -397,15 +412,30 @@ function InstallDialog({ plan, onClose }: { plan: InstallPlan | null; onClose: (
   }
 
   const name = bank?.name ?? (plan ? describeSource(plan.remote.source) : '')
+  const version = bank
+    ? previous && previous.version !== bank.version
+      ? `v${previous.version} → v${bank.version}`
+      : `v${bank.version}`
+    : ''
+  const meta = plan
+    ? [describeSource(plan.remote.source), version, bank?.authors.join('、')]
+        .filter(Boolean)
+        .join(' · ')
+    : undefined
 
   return (
     <Dialog open={plan !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
-        size="lg"
+        size="md"
         title={previous ? `更新「${name}」` : `安装「${name}」`}
-        description={plan ? describeSource(plan.remote.source) : undefined}
+        description={meta}
         footer={
           <>
+            {plan && !previous ? (
+              <p className="mr-auto self-center text-xs text-fg-subtle">
+                社区题库由作者维护，iFace 不做审核
+              </p>
+            ) : null}
             <DialogClose asChild>
               <Button variant="secondary" size="sm">
                 取消
@@ -424,21 +454,9 @@ function InstallDialog({ plan, onClose }: { plan: InstallPlan | null; onClose: (
         }
       >
         {plan ? (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-5">
             {bank ? (
               <>
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
-                  <Meta label="版本">
-                    {previous && previous.version !== bank.version
-                      ? `v${previous.version} → v${bank.version}`
-                      : `v${bank.version}`}
-                  </Meta>
-                  <Meta label="题目">
-                    {bank.questionCount} 题 · {bank.modules.length} 个模块
-                  </Meta>
-                  <Meta label="作者">{bank.authors.join('、') || '未填写'}</Meta>
-                  <Meta label="协议">{bank.license}</Meta>
-                </dl>
                 {bank.description ? (
                   <p className="text-sm leading-relaxed text-fg-muted">{bank.description}</p>
                 ) : null}
@@ -452,32 +470,32 @@ function InstallDialog({ plan, onClose }: { plan: InstallPlan | null; onClose: (
                       ? `移除的题目里有 ${plan.removedWithData} 道有学习记录或笔记。这些数据会保留，但题目不再显示。`
                       : '学习记录、笔记和标注都会保留。'}
                   </Callout>
-                ) : (
-                  <Callout tone="neutral" title="社区题库">
-                    内容由作者维护，iFace 不做审核。安装后可以随时停用或移除。
-                  </Callout>
-                )}
+                ) : null}
 
                 <section className="flex flex-col gap-2">
-                  <h3 className="text-xs font-medium text-fg-subtle">模块</h3>
-                  <div className="flex flex-wrap gap-1.5">
-                    {bank.modules.map((mod) => (
-                      <Tag key={mod.id} variant="soft">
-                        {mod.name} · {mod.questions.length}
-                      </Tag>
-                    ))}
-                  </div>
+                  <h3 className="flex items-baseline justify-between text-xs text-fg-subtle">
+                    <span className="font-medium">{bank.modules.length} 个模块</span>
+                    <span className="tabular-nums">
+                      {bank.questionCount} 道题 · {bank.license}
+                    </span>
+                  </h3>
+                  <p className="text-sm leading-relaxed text-fg">
+                    {bank.modules.map((mod) => mod.name).join('、')}
+                  </p>
                 </section>
 
                 <section className="flex flex-col gap-2">
                   <h3 className="text-xs font-medium text-fg-subtle">题目示例</h3>
-                  <ul className="flex flex-col divide-y divide-line rounded-lg border border-line">
+                  <ul className="flex flex-col gap-2.5">
                     {sampleQuestions(bank).map((item) => (
-                      <li key={`${item.module}-${item.question}`} className="px-3 py-2">
-                        <p className="line-clamp-2 text-sm text-fg">{item.question}</p>
-                        <p className="text-xs text-fg-subtle">
-                          {item.module} · {DIFFICULTY[item.difficulty]}
-                        </p>
+                      <li key={`${item.module}-${item.question}`} className="flex gap-2.5">
+                        <span className="mt-2 size-1 shrink-0 rounded-full bg-fg-subtle" />
+                        <div className="min-w-0">
+                          <p className="line-clamp-2 text-sm text-fg">{item.question}</p>
+                          <p className="text-xs text-fg-subtle">
+                            {item.module} · {DIFFICULTY[item.difficulty]}
+                          </p>
+                        </div>
                       </li>
                     ))}
                   </ul>
@@ -487,10 +505,15 @@ function InstallDialog({ plan, onClose }: { plan: InstallPlan | null; onClose: (
 
             <IssueList
               tone="danger"
-              title={bank ? '会跳过的内容' : '无法安装'}
+              title={bank ? `${plan.errors.length} 处内容会被跳过` : '无法安装'}
               items={plan.errors.map(issueText)}
+              open={!bank}
             />
-            <IssueList tone="warning" title="提醒" items={plan.warnings.map(issueText)} />
+            <IssueList
+              tone="warning"
+              title={`${plan.warnings.length} 条提醒`}
+              items={plan.warnings.map(issueText)}
+            />
           </div>
         ) : null}
       </DialogContent>
@@ -498,44 +521,39 @@ function InstallDialog({ plan, onClose }: { plan: InstallPlan | null; onClose: (
   )
 }
 
-function Meta({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-xs text-fg-subtle">{label}</dt>
-      <dd className="truncate text-fg">{children}</dd>
-    </div>
-  )
-}
-
 function IssueList({
   tone,
   title,
   items,
+  open = false,
 }: {
   tone: 'warning' | 'danger'
   title: string
   items: string[]
+  open?: boolean
 }) {
   if (items.length === 0) return null
   return (
-    <section className="flex flex-col gap-1.5">
-      <h3
-        className={
-          tone === 'danger'
-            ? 'flex items-center gap-1.5 text-xs font-medium text-danger'
-            : 'flex items-center gap-1.5 text-xs font-medium text-warning'
-        }
+    <details className="group -mt-2 rounded-lg border border-line" open={open}>
+      <summary
+        className={cn(
+          'flex cursor-pointer list-none items-center gap-1.5 px-3 py-2 text-xs font-medium select-none',
+          tone === 'warning' ? 'text-warning' : 'text-danger',
+        )}
       >
         <TriangleAlert className="size-3.5" />
-        {title}（{items.length}）
-      </h3>
-      <ul className="max-h-40 overflow-y-auto text-xs leading-relaxed text-fg-muted">
+        {title}
+        <span className="ml-auto font-normal text-fg-subtle group-open:hidden">展开</span>
+      </summary>
+      <ul className="max-h-40 overflow-y-auto border-t border-line px-3 py-2 text-xs leading-relaxed text-fg-muted">
         {items.map((item, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: messages may repeat
-          <li key={index}>{item}</li>
+          <li key={index} className="py-0.5">
+            {item}
+          </li>
         ))}
       </ul>
-    </section>
+    </details>
   )
 }
 

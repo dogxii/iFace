@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ResolvedBank } from '@/data/bank/validate'
-import { bankHomepage, diffSummary, issueText, sampleQuestions } from './bankPage'
+import { bankHomepage, bankSourceLine, diffSummary, issueText, sampleQuestions } from './bankPage'
 
 const q = (id: string) => ({ id, difficulty: 1 as const, question: id, answer: 'a', tags: [] })
 
@@ -44,5 +44,18 @@ describe('bank page helpers', () => {
       issueText({ level: 'error', code: 'x', message: '缺少答案', file: 'q.md', line: 3 }),
     ).toBe('q.md 第 3 行：缺少答案')
     expect(issueText({ level: 'warning', code: 'x', message: '没有协议' })).toBe('没有协议')
+  })
+
+  it('names the source of community banks only', () => {
+    const sha = 'a'.repeat(40)
+    expect(
+      bankSourceLine({ origin: { kind: 'github', owner: 'o', repo: 'r', sha }, version: '1.2.0' }),
+    ).toBe('o/r · v1.2.0')
+    expect(
+      bankSourceLine({ origin: { kind: 'url', url: 'https://x.dev/b.json' }, version: '1.0.0' }),
+    ).toBe('x.dev · v1.0.0')
+    expect(
+      bankSourceLine({ origin: { kind: 'bundled', file: 'f', hash: 'h' }, version: '1.0.0' }),
+    ).toBe('')
   })
 })

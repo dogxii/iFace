@@ -59,3 +59,14 @@ export function issueText(issue: BankIssue): string {
     .join(' ')
   return where ? `${where}：${issue.message}` : issue.message
 }
+
+/** Where a community bank comes from and its version; empty for official and local banks. */
+export function bankSourceLine(bank: Pick<InstalledBank, 'origin' | 'version'>): string {
+  const { origin } = bank
+  if (origin.kind === 'github') {
+    const repo = [origin.owner, origin.repo, origin.path].filter(Boolean).join('/')
+    return `${repo} · v${bank.version}`
+  }
+  if (origin.kind === 'url') return `${new URL(origin.url).host} · v${bank.version}`
+  return ''
+}
