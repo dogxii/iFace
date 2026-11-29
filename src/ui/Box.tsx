@@ -2,21 +2,22 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import type { ComponentProps, HTMLAttributes } from 'react'
 import { cn } from './cn'
 
-const boxVariants = cva('rounded-xl border border-line bg-canvas', {
+const boxVariants = cva('rounded-card border border-line bg-canvas', {
   variants: {
     padding: { none: '', sm: 'p-4', md: 'p-5', lg: 'p-6' },
-    elevation: { flat: '', raised: 'shadow-raised' },
+    /** `card` is the default soft shadow; `flat` for boxes nested inside another card. */
+    elevation: { card: 'shadow-card', flat: '', raised: 'shadow-raised' },
     interactive: {
-      true: 'transition-colors hover:border-line-strong hover:bg-subtle/60 cursor-pointer',
+      true: 'cursor-pointer transition-[box-shadow,border-color,translate] duration-200 hover:-translate-y-px hover:border-line-strong hover:shadow-card-hover active:translate-y-0',
       false: '',
     },
   },
-  defaultVariants: { padding: 'none', elevation: 'flat', interactive: false },
+  defaultVariants: { padding: 'none', elevation: 'card', interactive: false },
 })
 
 export interface BoxProps extends ComponentProps<'div'>, VariantProps<typeof boxVariants> {}
 
-/** Bordered container — the base surface for cards, tables and panels. */
+/** Card — the base surface for content blocks, lists and panels. */
 export function Box({ className, padding, elevation, interactive, ...props }: BoxProps) {
   return (
     <div className={cn(boxVariants({ padding, elevation, interactive }), className)} {...props} />
@@ -50,7 +51,7 @@ export function StatGroup({ className, ...props }: HTMLAttributes<HTMLDivElement
   return (
     <div
       className={cn(
-        'grid divide-x divide-line rounded-xl border border-line bg-canvas [grid-template-columns:repeat(auto-fit,minmax(0,1fr))]',
+        'grid divide-x divide-line rounded-card border border-line bg-canvas shadow-card [grid-template-columns:repeat(auto-fit,minmax(0,1fr))]',
         className,
       )}
       {...props}

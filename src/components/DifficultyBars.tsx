@@ -1,5 +1,5 @@
-import type { Difficulty } from '@/types'
-import { cn } from '@/ui'
+import { DIFFICULTY_LABELS, type Difficulty } from '@/types'
+import { cn, Tag } from '@/ui'
 
 /** Semantic tone per difficulty, usable as a `Tag` variant. */
 export const DIFFICULTY_TONE = {
@@ -22,5 +22,14 @@ export function DifficultyBars({ value, className }: { value: Difficulty; classN
         />
       ))}
     </span>
+  )
+}
+
+/** Coloured 初级 / 中级 / 高级 pill, as in iFace 1.4. */
+export function DifficultyTag({ value, className }: { value: Difficulty; className?: string }) {
+  return (
+    <Tag variant={DIFFICULTY_TONE[value]} className={className}>
+      {DIFFICULTY_LABELS[value]}
+    </Tag>
   )
 }

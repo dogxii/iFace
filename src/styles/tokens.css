@@ -1,38 +1,29 @@
 /*
- * iFace design tokens (v1.5).
+ * iFace design tokens.
+ *
+ * The look follows iFace 1.4: system fonts, white surfaces with soft card shadows, indigo accent
+ * and a slightly blue-tinted dark theme.
  *
  * Raw values live in `--ds-*` custom properties so light / dark themes can swap them,
  * and `@theme inline` exposes them to Tailwind as utilities (`bg-canvas`, `text-fg-muted`, …).
  * The pre-v1.5 aliases (`--primary`, `--surface`, …) have been removed; use these tokens.
  */
 
-@font-face {
-  font-family: "Inter Variable";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
-    format("woff2-variations");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --ds-canvas: #ffffff;
-  --ds-subtle: #fafafa;
-  --ds-muted: #f4f4f5;
+  --ds-subtle: #f8f8fa;
+  --ds-muted: #f1f1f5;
   --ds-elevated: #ffffff;
-  --ds-border: #ebebeb;
-  --ds-border-strong: #dcdcdf;
-  --ds-fg: #0a0a0a;
-  --ds-fg-muted: #52525b;
-  --ds-fg-subtle: #8b8b94;
-  --ds-accent: #5e5ce6;
-  --ds-accent-hover: #4f4dd8;
-  --ds-accent-subtle: #f1f0fe;
+  --ds-border: #ececf1;
+  --ds-border-strong: #dedee5;
+  --ds-fg: #111118;
+  --ds-fg-muted: #52525e;
+  --ds-fg-subtle: #8b8b99;
+  --ds-accent: #6366f1;
+  --ds-accent-hover: #4f46e5;
+  --ds-accent-subtle: #eef0fe;
   --ds-accent-fg: #ffffff;
   --ds-success: #16a34a;
   --ds-success-subtle: #ecfdf3;
@@ -42,14 +33,16 @@
   --ds-danger-subtle: #fef2f2;
   --ds-highlight: #fef3c7;
   --ds-overlay: rgb(10 10 10 / 0.32);
-  --ds-ring: rgb(94 92 230 / 0.45);
+  --ds-ring: rgb(99 102 241 / 0.45);
   --ds-shadow-popover: 0 0 0 1px rgb(0 0 0 / 0.04), 0 8px 24px -4px rgb(0 0 0 / 0.1);
+  --ds-shadow-card: 0 1px 3px rgb(0 0 0 / 0.05), 0 1px 2px rgb(0 0 0 / 0.04);
+  --ds-shadow-card-hover: 0 4px 12px rgb(0 0 0 / 0.06), 0 2px 4px rgb(0 0 0 / 0.04);
   --ds-shadow-raised: 0 1px 2px rgb(0 0 0 / 0.03), 0 12px 32px -12px rgb(0 0 0 / 0.08);
   --ds-heat-0: #f1f1f3;
-  --ds-heat-1: #dcdbfb;
-  --ds-heat-2: #b4b2f5;
-  --ds-heat-3: #8785ee;
-  --ds-heat-4: #5e5ce6;
+  --ds-heat-1: #dcdcfc;
+  --ds-heat-2: #b5b7f8;
+  --ds-heat-3: #8b8ef5;
+  --ds-heat-4: #6366f1;
   /* Categorical hues for modules: text/icon colour + a soft background. */
   --ds-hue-blue: #2563eb;
   --ds-hue-blue-subtle: #eef4ff;
@@ -72,18 +65,18 @@
 }
 
 .dark {
-  --ds-canvas: #0a0a0b;
-  --ds-subtle: #111113;
-  --ds-muted: #1a1a1d;
-  --ds-elevated: #151517;
-  --ds-border: #232326;
-  --ds-border-strong: #313136;
-  --ds-fg: #fafafa;
-  --ds-fg-muted: #a1a1aa;
-  --ds-fg-subtle: #6b6b74;
-  --ds-accent: #7c7aff;
-  --ds-accent-hover: #918fff;
-  --ds-accent-subtle: rgb(124 122 255 / 0.13);
+  --ds-canvas: #0f0f13;
+  --ds-subtle: #16161d;
+  --ds-muted: #1e1e27;
+  --ds-elevated: #16161d;
+  --ds-border: #24242f;
+  --ds-border-strong: #30303d;
+  --ds-fg: #f0f0f5;
+  --ds-fg-muted: #9b9bae;
+  --ds-fg-subtle: #6b6b80;
+  --ds-accent: #818cf8;
+  --ds-accent-hover: #959ffa;
+  --ds-accent-subtle: rgb(129 140 248 / 0.12);
   --ds-accent-fg: #ffffff;
   --ds-success: #22c55e;
   --ds-success-subtle: rgb(34 197 94 / 0.12);
@@ -93,14 +86,16 @@
   --ds-danger-subtle: rgb(239 68 68 / 0.12);
   --ds-highlight: rgb(250 204 21 / 0.2);
   --ds-overlay: rgb(0 0 0 / 0.6);
-  --ds-ring: rgb(124 122 255 / 0.55);
+  --ds-ring: rgb(129 140 248 / 0.55);
   --ds-shadow-popover: 0 0 0 1px rgb(255 255 255 / 0.06), 0 12px 32px -4px rgb(0 0 0 / 0.6);
+  --ds-shadow-card: 0 1px 3px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(255 255 255 / 0.02);
+  --ds-shadow-card-hover: 0 4px 12px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(255 255 255 / 0.04);
   --ds-shadow-raised: 0 0 0 1px rgb(255 255 255 / 0.03), 0 16px 40px -12px rgb(0 0 0 / 0.6);
-  --ds-heat-0: #1a1a1d;
-  --ds-heat-1: #2b2a55;
-  --ds-heat-2: #43418f;
-  --ds-heat-3: #615fd0;
-  --ds-heat-4: #7c7aff;
+  --ds-heat-0: #1e1e27;
+  --ds-heat-1: #2d2e66;
+  --ds-heat-2: #4648a8;
+  --ds-heat-3: #6366f1;
+  --ds-heat-4: #818cf8;
   --ds-hue-blue: #6aa5ff;
   --ds-hue-blue-subtle: rgb(96 165 250 / 0.14);
   --ds-hue-violet: #a78bfa;
@@ -123,8 +118,8 @@
 
 @theme inline {
   --font-sans:
-    "Inter Variable", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB",
+    "Helvetica Neue", "Microsoft YaHei", "Noto Sans SC", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, monospace;
 
   --color-canvas: var(--ds-canvas);
@@ -168,6 +163,8 @@
   --color-hue-cyan: var(--ds-hue-cyan);
   --color-hue-cyan-subtle: var(--ds-hue-cyan-subtle);
 
+  --shadow-card: var(--ds-shadow-card);
+  --shadow-card-hover: var(--ds-shadow-card-hover);
   --shadow-popover: var(--ds-shadow-popover);
   --shadow-raised: var(--ds-shadow-raised);
 
@@ -189,6 +186,8 @@
   --text-2xl--line-height: 32px;
   --text-3xl: 28px;
   --text-3xl--line-height: 38px;
+
+  --radius-card: 14px;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 

@@ -4,16 +4,16 @@ import { cn } from './cn'
 import { StatusDot, type StatusTone } from './StatusDot'
 
 const tagVariants = cva(
-  'inline-flex h-[22px] shrink-0 items-center gap-1.5 rounded-md px-2 text-xs whitespace-nowrap [&_svg]:size-3',
+  'inline-flex h-[22px] shrink-0 items-center gap-1.5 rounded-md border px-2 text-xs font-medium whitespace-nowrap [&_svg]:size-3',
   {
     variants: {
       variant: {
-        outline: 'border border-line text-fg-muted',
-        soft: 'bg-muted text-fg-muted',
-        accent: 'bg-accent-subtle text-accent',
-        success: 'bg-success-subtle text-success',
-        warning: 'bg-warning-subtle text-warning',
-        danger: 'bg-danger-subtle text-danger',
+        outline: 'border-line text-fg-muted',
+        soft: 'border-line bg-muted text-fg-muted',
+        accent: 'border-accent/20 bg-accent-subtle text-accent',
+        success: 'border-success/20 bg-success-subtle text-success',
+        warning: 'border-warning/20 bg-warning-subtle text-warning',
+        danger: 'border-danger/20 bg-danger-subtle text-danger',
       },
     },
     defaultVariants: { variant: 'outline' },
