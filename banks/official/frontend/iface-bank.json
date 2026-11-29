@@ -50,20 +50,20 @@
       "checks": "checks/typescript.md"
     },
     {
-      "id": "network",
-      "name": "网络",
-      "icon": "globe",
-      "color": "teal",
-      "questions": "questions/network.md",
-      "checks": "checks/network.md"
-    },
-    {
       "id": "performance",
       "name": "性能优化",
       "icon": "gauge",
       "color": "orange",
       "questions": "questions/performance.md",
       "checks": "checks/performance.md"
+    },
+    {
+      "id": "network",
+      "name": "网络",
+      "icon": "globe",
+      "color": "teal",
+      "questions": "questions/network.md",
+      "checks": "checks/network.md"
     },
     {
       "id": "algorithm",
