@@ -253,7 +253,7 @@ interface Question {
 
 ## 界面
 
-- 侧栏新增「题库市场」。题库页左侧分组从「分类」改为「题库 → 模块」。
+- 顶部导航的「工具」菜单新增「题库市场」。题库页左侧分组从「分类」改为「题库 → 模块」。
 - `/market`：
   - **发现**：搜索、按 Star / 最近更新排序、精选置顶、官方分组
   - **已安装**：拖动排序、启用 / 停用、检查更新、更新、卸载、查看来源
@@ -273,7 +273,8 @@ interface Question {
 | P2 安装 ✅ | 「题库管理」页（`/banks`）：从 GitHub / URL 安装、每日检查更新、更新差异、备份里的 GitHub / URL 题库自动重装 | 单元测试 + e2e（用 Playwright 拦截网络模拟仓库） |
 | P3 市场 | `api/market.js`、`curation.json`、市场页、详情页、分享链接、外链图片拦截 | 函数单元测试；e2e 模拟接口 |
 | P4 Agent 工具 | `templates/bank/`、`iface-bank` CLI、发布页 Agent 提示词、AI 出题「交给 Agent」 | CLI 测试；用模板生成一个示例题库跑通校验 |
-| P5 收尾 | 文档、发布说明、截图、smoke 清单 | `check:all` |
+| 视觉 ✅ | 外观回到 1.4（顶部导航栏、居中卡片布局、系统字体），见 `REFACTOR_PLAN.md`「设计方向」 | e2e；亮 / 暗 / 手机截图 |
+| P5 收尾 | 文档、发布说明（写明 `iface_sidebar_width` / `iface_sidebar_collapsed` 不再使用，遗留值无影响）、截图、smoke 清单 | `check:all` |
 
 ## 需要维护者在仓库外操作的事
 

@@ -1,13 +1,17 @@
 import {
   ArrowRight,
+  BookOpen,
+  Check,
   Ellipsis,
   Eye,
   FileText,
+  Hourglass,
   Inbox,
   Lightbulb,
   Mic,
   Moon,
   Play,
+  RotateCcw,
   Search,
   Settings,
   Sparkles,
@@ -58,6 +62,7 @@ import {
   Skeleton,
   Spinner,
   Stat,
+  StatCard,
   StatGroup,
   StatusDot,
   StepProgress,
@@ -501,6 +506,24 @@ export default function DesignSystem() {
                 hint="最长 14 天"
               />
             </StatGroup>
+            <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+              <StatCard icon={<BookOpen />} label="题目总数" value="1222" />
+              <StatCard
+                icon={<Check />}
+                tone="success"
+                label="已掌握"
+                value="128"
+                hint="占比 10%"
+              />
+              <StatCard
+                icon={<RotateCcw />}
+                tone="warning"
+                label="待复习"
+                value="17"
+                hint="今日到期 5"
+              />
+              <StatCard icon={<Hourglass />} tone="accent" label="预计完成" value="110" unit="天" />
+            </div>
             <div className="grid gap-4 md:grid-cols-2">
               <Box padding="md">
                 <BoxHeader

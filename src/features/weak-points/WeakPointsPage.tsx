@@ -1,4 +1,14 @@
-import { ArrowRight, Check, CheckCheck, Lightbulb, Play, Target } from 'lucide-react'
+import {
+  ArrowRight,
+  CalendarClock,
+  Check,
+  CheckCheck,
+  History,
+  Lightbulb,
+  Play,
+  RotateCcw,
+  Target,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { DifficultyBars } from '@/components/DifficultyBars'
@@ -18,9 +28,7 @@ import {
   PageTitle,
   Select,
   Skeleton,
-  Stat,
-  StatGroup,
-  StatusDot,
+  StatCard,
   Tooltip,
   toast,
 } from '@/ui'
@@ -132,23 +140,35 @@ export default function WeakPointsPage() {
         />
       ) : (
         <>
-          <StatGroup className="mt-6 grid-cols-2 divide-y md:grid-cols-4 md:divide-y-0">
-            <Stat
+          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <StatCard
+              icon={<Target />}
+              tone="warning"
               label="待复习"
-              indicator={<StatusDot tone="warning" />}
               value={stats.total}
               unit="道"
             />
-            <Stat
+            <StatCard
+              icon={<CalendarClock />}
+              tone={stats.due > 0 ? 'danger' : 'neutral'}
               label="今天到期"
-              indicator={<StatusDot tone={stats.due > 0 ? 'danger' : 'neutral'} />}
               value={stats.due}
               unit="道"
               hint={stats.due > 0 ? '建议今天过一遍' : '明天再来'}
             />
-            <Stat label="平均复习" value={stats.avgReviewCount.toFixed(1)} unit="次" />
-            <Stat label="最久未复习" value={stats.oldest ? relativeTime(stats.oldest, now) : '—'} />
-          </StatGroup>
+            <StatCard
+              icon={<RotateCcw />}
+              tone="accent"
+              label="平均复习"
+              value={stats.avgReviewCount.toFixed(1)}
+              unit="次"
+            />
+            <StatCard
+              icon={<History />}
+              label="最久未复习"
+              value={stats.oldest ? relativeTime(stats.oldest, now) : '—'}
+            />
+          </div>
 
           {modules.length > 1 ? (
             <div
