@@ -1,17 +1,7 @@
-import {
-  ArrowUpDown,
-  Download,
-  FileText,
-  LayoutGrid,
-  Play,
-  Search,
-  SearchX,
-  Star,
-  X,
-} from 'lucide-react'
+import { ArrowUpDown, FileText, LayoutGrid, Play, Search, SearchX, Star, X } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { DifficultyBars } from '@/components/DifficultyBars'
+import { DifficultyTag } from '@/components/DifficultyBars'
 import { ModuleDot, ModuleMark } from '@/components/ModuleMark'
 import { dataSource } from '@/data/source'
 import { useQuestions } from '@/hooks/useQuestions'
@@ -27,19 +17,18 @@ import {
   type StudyStatus,
 } from '@/types'
 import {
-  Box,
-  Breadcrumb,
   Button,
   cn,
   EmptyState,
   Input,
   Kbd,
-  PageHeader,
+  Page,
   PageTitle,
   Select,
   Skeleton,
   StatusDot,
   type StatusTone,
+  Tag,
   Tooltip,
 } from '@/ui'
 import {
@@ -55,11 +44,6 @@ import {
 } from './listQuery'
 
 const PAGE_SIZE = 30
-const STATUS_TONE: Record<StudyStatus, StatusTone> = {
-  mastered: 'success',
-  review: 'warning',
-  unlearned: 'neutral',
-}
 const STATUS_LABEL: Record<StudyStatus, string> = {
   mastered: '已掌握',
   review: '待复习',
@@ -236,7 +220,13 @@ function ScopeStat({ tone, label, value }: { tone: StatusTone; label: string; va
   )
 }
 
-function QuestionRow({
+const STATUS_BAR: Record<StudyStatus, string> = {
+  mastered: 'bg-success',
+  review: 'bg-warning',
+  unlearned: 'bg-line-strong',
+}
+
+function QuestionCard({
   question,
   status,
   lastUpdated,
@@ -258,44 +248,59 @@ function QuestionRow({
   onToggleStar: () => void
 }) {
   return (
-    <div className="group relative grid grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-3 transition-colors hover:bg-subtle/70 md:grid-cols-[auto_1fr_104px_76px_84px_auto]">
-      <StatusDot tone={STATUS_TONE[status]} label={STATUS_LABEL[status]} />
-      <div className="min-w-0">
+    <div className="group relative flex items-start gap-3 rounded-card border border-line bg-canvas py-3.5 pr-3 pl-4 shadow-card transition-[box-shadow,border-color] duration-200 hover:border-line-strong hover:shadow-card-hover">
+      <span
+        role="img"
+        aria-label={STATUS_LABEL[status]}
+        className={cn(
+          'mt-0.5 h-[calc(100%-4px)] min-h-9 w-[3px] shrink-0 self-stretch rounded-full',
+          STATUS_BAR[status],
+        )}
+      />
+      <div className="min-w-0 flex-1">
         <Link
           to={`/questions/${question.id}${noteHit ? '?note=1' : ''}`}
-          className="line-clamp-2 text-base font-medium text-fg after:absolute after:inset-0 md:block md:truncate"
+          className="line-clamp-2 text-md leading-6 font-medium text-fg outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:ring-2 focus-visible:after:ring-ring"
         >
           <Highlight text={question.question} keyword={keyword} />
         </Link>
-        {noteHit ? (
-          <p className="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-md bg-accent-subtle px-2 py-0.5 text-xs text-fg-muted">
-            <FileText className="size-3 shrink-0 text-accent" />
-            <span className="truncate">
-              笔记命中：
-              <Highlight text={noteHit} keyword={keyword} />
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-fg-subtle">
+          <span className="inline-flex items-center gap-1.5 text-fg-muted">
+            <ModuleDot moduleKey={question.moduleKey} />
+            {question.module}
+          </span>
+          <span aria-hidden className="text-line-strong">
+            ·
+          </span>
+          <DifficultyTag value={question.difficulty} />
+          {noteHit ? (
+            <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-md bg-accent-subtle px-2 py-0.5 text-fg-muted">
+              <FileText className="size-3 shrink-0 text-accent" />
+              <span className="truncate">
+                笔记命中：
+                <Highlight text={noteHit} keyword={keyword} />
+              </span>
             </span>
-          </p>
-        ) : question.tags.length > 0 ? (
-          <p className="mt-0.5 truncate text-xs text-fg-subtle">
-            {question.tags
-              .slice(0, 4)
-              .map((tag) => `#${tag}`)
-              .join('  ')}
-          </p>
-        ) : null}
+          ) : (
+            question.tags.slice(0, 3).map((tag) => (
+              <Tag key={tag} className="hidden sm:inline-flex">
+                {tag}
+              </Tag>
+            ))
+          )}
+          {lastUpdated ? (
+            <span className="ml-auto hidden pl-2 sm:inline">{relativeTime(lastUpdated, now)}</span>
+          ) : null}
+        </div>
       </div>
-      <span className="hidden min-w-0 items-center gap-2 text-sm text-fg-muted md:flex">
-        <ModuleDot moduleKey={question.moduleKey} />
-        <span className="truncate">{question.module}</span>
-      </span>
-      <span className="hidden items-center text-xs text-fg-subtle md:flex">
-        <DifficultyBars value={question.difficulty} />
-        {DIFFICULTY_LABELS[question.difficulty]}
-      </span>
-      <span className="hidden text-xs text-fg-subtle md:block">
-        {lastUpdated ? relativeTime(lastUpdated, now) : '—'}
-      </span>
-      <div className="relative z-10 flex items-center gap-0.5">
+      <div className="relative z-10 -my-1 flex shrink-0 items-center gap-0.5">
+        {hasNote ? (
+          <Tooltip content="有笔记">
+            <span role="img" aria-label="有笔记" className="grid size-8 place-items-center">
+              <FileText className="size-4 text-fg-subtle" />
+            </span>
+          </Tooltip>
+        ) : null}
         <Tooltip content={starred ? '取消重点' : '标为重点'}>
           <Button
             variant="ghost"
@@ -305,17 +310,12 @@ function QuestionRow({
             onClick={onToggleStar}
             className={cn(
               !starred &&
-                'opacity-60 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100',
+                'opacity-60 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100',
             )}
           >
             <Star className={cn(starred && 'fill-amber-400 text-amber-500')} />
           </Button>
         </Tooltip>
-        <FileText
-          aria-label={hasNote ? '有笔记' : undefined}
-          aria-hidden={!hasNote}
-          className={cn('size-4', hasNote ? 'text-fg-muted' : 'invisible')}
-        />
       </div>
     </div>
   )
@@ -323,17 +323,59 @@ function QuestionRow({
 
 function ListSkeleton() {
   return (
-    <Box className="divide-y divide-line">
+    <div className="flex flex-col gap-2.5">
       {Array.from({ length: 8 }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder rows
-        <div key={i} className="flex items-center gap-3 px-4 py-4">
-          <Skeleton className="size-1.5 rounded-full" />
-          <Skeleton className="h-4 flex-1" />
-          <Skeleton className="hidden h-4 w-20 md:block" />
-        </div>
+        <Skeleton key={i} className="h-[78px] rounded-card" />
       ))}
-    </Box>
+    </div>
   )
+}
+
+const DIFFICULTY_PILL: Record<Difficulty, string> = {
+  1: 'border-success/25 bg-success-subtle text-success',
+  2: 'border-warning/25 bg-warning-subtle text-warning',
+  3: 'border-danger/25 bg-danger-subtle text-danger',
+}
+const STATUS_PILL: Record<StudyStatus, string> = {
+  unlearned: 'border-line-strong bg-muted text-fg-muted',
+  review: 'border-warning/25 bg-warning-subtle text-warning',
+  mastered: 'border-success/25 bg-success-subtle text-success',
+}
+
+/** A toggle pill in the filter rail: neutral until picked, then coloured like its tag. */
+function FilterPill({
+  active,
+  activeClass,
+  onClick,
+  children,
+}: {
+  active: boolean
+  activeClass: string
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        'inline-flex h-7 items-center rounded-lg border px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        active ? activeClass : 'border-line text-fg-muted hover:border-line-strong hover:text-fg',
+      )}
+    >
+      {children}
+    </button>
+  )
+}
+
+function toggle<T>(list: T[], value: T): T[] {
+  return list.includes(value) ? list.filter((item) => item !== value) : [...list, value]
+}
+
+function RailHeading({ children }: { children: ReactNode }) {
+  return <div className="mb-2 px-2 text-xs font-medium text-fg-subtle">{children}</div>
 }
 
 /** Rows loaded per history entry (in memory, for back navigation). */
@@ -511,31 +553,106 @@ export default function QuestionListPage() {
         : 'all'
   const difficultyValue = query.difficulties.length === 1 ? String(query.difficulties[0]) : 'all'
 
+  const clearAll = () => {
+    setSearchText('')
+    update({
+      modules: [],
+      statuses: [],
+      difficulties: [],
+      starredOnly: false,
+      notesOnly: false,
+      search: '',
+    })
+  }
+
   return (
-    <>
-      <PageHeader
+    <Page>
+      <PageTitle
         title={
-          <Breadcrumb
-            items={[
-              {
-                label: '题库',
-                onClick: query.modules.length > 0 ? () => update({ modules: [] }) : undefined,
-              },
-              ...(query.modules.length === 1 ? [{ label: moduleName(query.modules[0]) }] : []),
-            ]}
-          />
+          query.modules.length === 1 ? (
+            <span className="flex items-center gap-2.5">
+              <ModuleMark moduleKey={query.modules[0]} size="lg" />
+              {title}
+            </span>
+          ) : (
+            title
+          )
+        }
+        back={
+          query.modules.length > 0
+            ? { label: '全部题目', onClick: () => update({ modules: [] }) }
+            : undefined
+        }
+        description={
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>共 {scope.total} 道题</span>
+            <ScopeStat tone="success" label="已掌握" value={scope.mastered} />
+            <ScopeStat tone="warning" label="待复习" value={scope.review} />
+          </span>
         }
         actions={
-          <Button variant="ghost" asChild>
-            <Link to="/import">
-              <Download />
-              导入
-            </Link>
-          </Button>
+          <>
+            <Select
+              label="排序"
+              prefix={<ArrowUpDown className="size-3.5" />}
+              value={query.sort}
+              onValueChange={(v) => update({ sort: v as SortValue })}
+              options={SORT_OPTIONS}
+            />
+            <Button variant="primary" onClick={practice} disabled={result.questions.length === 0}>
+              <Play />
+              练习当前 {result.questions.length}
+            </Button>
+          </>
         }
       />
-      <div className="grid lg:grid-cols-[228px_1fr]">
-        <aside className="sticky top-13 hidden h-[calc(100dvh-52px)] overflow-y-auto overscroll-contain border-r border-line px-3 py-5 lg:block">
+
+      <Input
+        ref={searchRef}
+        size="lg"
+        className="mt-5 w-full"
+        value={searchText}
+        onChange={(e) => setSearchText(e.target.value)}
+        onKeyDown={(e) => e.key === 'Escape' && setSearchText('')}
+        placeholder="搜索题目、标签、模块或笔记…"
+        aria-label="搜索题目"
+        leading={<Search />}
+        trailing={<Kbd>/</Kbd>}
+      />
+
+      <div className="mt-5 grid items-start gap-6 lg:grid-cols-[208px_minmax(0,1fr)]">
+        <aside className="sticky top-17 hidden max-h-[calc(100dvh-84px)] overflow-y-auto overscroll-contain pb-6 lg:block">
+          <RailHeading>难度</RailHeading>
+          <div className="flex flex-wrap gap-1.5 px-2">
+            {([1, 2, 3] as Difficulty[]).map((d) => (
+              <FilterPill
+                key={d}
+                active={query.difficulties.includes(d)}
+                activeClass={DIFFICULTY_PILL[d]}
+                onClick={() => update({ difficulties: toggle(query.difficulties, d) })}
+              >
+                {DIFFICULTY_LABELS[d]}
+              </FilterPill>
+            ))}
+          </div>
+          <div className="mt-5">
+            <RailHeading>学习状态</RailHeading>
+          </div>
+          <div className="flex flex-wrap gap-1.5 px-2">
+            {(['unlearned', 'review', 'mastered'] as StudyStatus[]).map((st) => (
+              <FilterPill
+                key={st}
+                active={query.statuses.includes(st)}
+                activeClass={STATUS_PILL[st]}
+                onClick={() => update({ statuses: toggle(query.statuses, st) })}
+              >
+                {STATUS_LABEL[st]}
+              </FilterPill>
+            ))}
+          </div>
+          <div className="mt-5">
+            <RailHeading>分类</RailHeading>
+          </div>
           <CategoryPanel
             groups={groups}
             query={query}
@@ -548,69 +665,20 @@ export default function QuestionListPage() {
           />
         </aside>
 
-        <main className="min-w-0 px-4 py-7 sm:px-8 lg:px-9">
-          <PageTitle
-            title={
-              query.modules.length === 1 ? (
-                <span className="flex items-center gap-3">
-                  <ModuleMark moduleKey={query.modules[0]} size="lg" />
-                  {title}
-                </span>
-              ) : (
-                title
-              )
-            }
-            description={
-              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span>{scope.total} 道题</span>
-                <ScopeStat tone="success" label="已掌握" value={scope.mastered} />
-                <ScopeStat tone="warning" label="待复习" value={scope.review} />
-                <ScopeStat
-                  tone="neutral"
-                  label="未学"
-                  value={scope.total - scope.mastered - scope.review}
-                />
-              </span>
-            }
-            actions={
-              <Button
-                variant="primary"
-                size="lg"
-                onClick={practice}
-                disabled={result.questions.length === 0}
-              >
-                <Play />
-                练习这 {result.questions.length} 道
-              </Button>
-            }
-          />
-
-          <div className="mt-5 flex flex-wrap items-center gap-2 bg-canvas md:sticky md:top-13 md:z-20 md:-mx-2 md:px-2 md:py-2.5">
-            <Input
-              ref={searchRef}
-              className="w-full sm:w-80"
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              onKeyDown={(e) => e.key === 'Escape' && setSearchText('')}
-              placeholder="搜索题目、标签、模块或笔记"
-              aria-label="搜索题目"
-              leading={<Search />}
-              trailing={<Kbd>/</Kbd>}
+        <div className="min-w-0">
+          <div className="mb-3 flex flex-wrap items-center gap-2 lg:hidden">
+            <Select
+              label="模块"
+              prefix="模块"
+              value={query.modules.length === 1 ? query.modules[0] : 'all'}
+              onValueChange={(v) => update({ modules: v === 'all' ? [] : [v] })}
+              options={[
+                { value: 'all', label: '全部' },
+                ...groups.flatMap((g) =>
+                  g.modules.map((m) => ({ value: m.moduleKey, label: m.module })),
+                ),
+              ]}
             />
-            <div className="lg:hidden">
-              <Select
-                label="模块"
-                prefix="模块"
-                value={query.modules.length === 1 ? query.modules[0] : 'all'}
-                onValueChange={(v) => update({ modules: v === 'all' ? [] : [v] })}
-                options={[
-                  { value: 'all', label: '全部' },
-                  ...groups.flatMap((g) =>
-                    g.modules.map((m) => ({ value: m.moduleKey, label: m.module })),
-                  ),
-                ]}
-              />
-            </div>
             <Select
               label="学习状态"
               prefix="状态"
@@ -647,19 +715,10 @@ export default function QuestionListPage() {
                 { value: '3', label: '高级' },
               ]}
             />
-            <div className="sm:ml-auto">
-              <Select
-                label="排序"
-                prefix={<ArrowUpDown className="size-3.5" />}
-                value={query.sort}
-                onValueChange={(v) => update({ sort: v as SortValue })}
-                options={SORT_OPTIONS}
-              />
-            </div>
           </div>
 
           {chips.length > 0 || hasActiveFilters(query) ? (
-            <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-fg-subtle">
+            <div className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-fg-subtle">
               <span className="mr-1 tabular-nums">{result.questions.length} 个结果</span>
               {chips.map((chip) => (
                 <button
@@ -675,95 +734,53 @@ export default function QuestionListPage() {
                   <X className="size-3 text-fg-subtle" />
                 </button>
               ))}
-              <button
-                type="button"
-                className="ml-1 hover:text-fg"
-                onClick={() => {
-                  setSearchText('')
-                  update({
-                    modules: [],
-                    statuses: [],
-                    difficulties: [],
-                    starredOnly: false,
-                    notesOnly: false,
-                    search: '',
-                  })
-                }}
-              >
+              <button type="button" className="ml-1 hover:text-fg" onClick={clearAll}>
                 清除全部
               </button>
             </div>
           ) : null}
 
-          <div className="mt-4">
-            {initializing ? (
-              <ListSkeleton />
-            ) : result.questions.length === 0 ? (
-              <EmptyState
-                icon={<SearchX />}
-                title={
-                  query.starredOnly
-                    ? '还没有重点题'
-                    : query.notesOnly
-                      ? '还没有题目笔记'
-                      : '没有匹配的题目'
-                }
-                description={
-                  query.starredOnly
-                    ? '在题目页点星标，就能在这里集中复习。'
-                    : query.notesOnly
-                      ? '在题目页按 N 打开笔记，记录理解或保存 AI 复盘。'
-                      : '换个关键词，或清除部分筛选条件。'
-                }
-                action={
-                  hasActiveFilters(query) ? (
-                    <Button
-                      onClick={() => {
-                        setSearchText('')
-                        update({
-                          modules: [],
-                          statuses: [],
-                          difficulties: [],
-                          starredOnly: false,
-                          notesOnly: false,
-                          search: '',
-                        })
-                      }}
-                    >
-                      清除筛选
-                    </Button>
-                  ) : undefined
-                }
-              />
-            ) : (
-              <Box className="overflow-hidden">
-                <div className="hidden grid-cols-[auto_1fr_104px_76px_84px_auto] gap-3 border-b border-line bg-subtle px-4 py-2 text-xs text-fg-subtle md:grid">
-                  <span className="w-1.5" />
-                  <span>题目</span>
-                  <span>模块</span>
-                  <span>难度</span>
-                  <span>上次复习</span>
-                  <span className="w-[52px]" />
-                </div>
-                <div className="divide-y divide-line">
-                  {shown.map((question) => (
-                    <QuestionRow
-                      key={question.id}
-                      question={question}
-                      status={records[question.id]?.status ?? 'unlearned'}
-                      lastUpdated={records[question.id]?.lastUpdated}
-                      noteHit={result.noteHits.get(question.id)}
-                      hasNote={notes.has(question.id)}
-                      starred={starred.has(question.id)}
-                      keyword={query.search}
-                      now={now}
-                      onToggleStar={() => toggleStar(question.id)}
-                    />
-                  ))}
-                </div>
-              </Box>
-            )}
-          </div>
+          {initializing ? (
+            <ListSkeleton />
+          ) : result.questions.length === 0 ? (
+            <EmptyState
+              icon={<SearchX />}
+              title={
+                query.starredOnly
+                  ? '还没有重点题'
+                  : query.notesOnly
+                    ? '还没有题目笔记'
+                    : '没有匹配的题目'
+              }
+              description={
+                query.starredOnly
+                  ? '在题目页点星标，就能在这里集中复习。'
+                  : query.notesOnly
+                    ? '在题目页按 N 打开笔记，记录理解或保存 AI 复盘。'
+                    : '换个关键词，或清除部分筛选条件。'
+              }
+              action={
+                hasActiveFilters(query) ? <Button onClick={clearAll}>清除筛选</Button> : undefined
+              }
+            />
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              {shown.map((question) => (
+                <QuestionCard
+                  key={question.id}
+                  question={question}
+                  status={records[question.id]?.status ?? 'unlearned'}
+                  lastUpdated={records[question.id]?.lastUpdated}
+                  noteHit={result.noteHits.get(question.id)}
+                  hasNote={notes.has(question.id)}
+                  starred={starred.has(question.id)}
+                  keyword={query.search}
+                  now={now}
+                  onToggleStar={() => toggleStar(question.id)}
+                />
+              ))}
+            </div>
+          )}
 
           {result.questions.length > 0 ? (
             <div className="mt-4 flex items-center justify-between text-xs text-fg-subtle">
@@ -775,8 +792,8 @@ export default function QuestionListPage() {
               ) : null}
             </div>
           ) : null}
-        </main>
+        </div>
       </div>
-    </>
+    </Page>
   )
 }
