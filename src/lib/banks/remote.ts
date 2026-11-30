@@ -2,8 +2,9 @@
  * Reading banks from GitHub and from plain https links. Nothing here writes to IndexedDB.
  *
  * GitHub banks are pinned to a commit: the default branch is resolved to a sha first and every
- * file is read at that sha, so a package never mixes files from two pushes. Files are tried on
- * raw.githubusercontent.com first and on jsDelivr when that fails (blocked or rate limited).
+ * file is read at that sha, so a package never mixes files from two pushes. Each read goes to
+ * iFace's own cached proxy (`api/market`) first, then straight to GitHub, then to jsDelivr, so
+ * banks install even where GitHub is rate limited or blocked.
  */
 import { githubBankId, urlBankId } from '@/data/bank/ids'
 import { BANK_MANIFEST_FILE } from '@/data/bank/schema'
@@ -23,12 +24,29 @@ export class RemoteError extends Error {
   }
 }
 
-async function readText(fetcher: Fetch, url: string, init?: RequestInit): Promise<string> {
+/**
+ * Base URL of the market proxy on this deployment, or null outside a browser (tests, scripts).
+ * In `bun dev` and `vite preview` the path falls through to the SPA, which `readText` rejects
+ * because the `X-IFace-Market` header is missing, and the caller moves on to GitHub.
+ */
+export function marketEndpoint(): string | null {
+  return typeof location === 'undefined' ? null : `${location.origin}/api/market`
+}
+
+async function readText(
+  fetcher: Fetch,
+  url: string,
+  init?: RequestInit,
+  { proxy = false }: { proxy?: boolean } = {},
+): Promise<string> {
   let response: Response
   try {
     response = await fetcher(url, init)
   } catch {
     throw new RemoteError(`网络错误：无法访问 ${new URL(url).host}`)
+  }
+  if (proxy && response.headers.get('x-iface-market') !== '1') {
+    throw new RemoteError('题库代理不可用')
   }
   if (response.status === 404) throw new RemoteError('找不到', true)
   if (response.status === 403 || response.status === 429) {
@@ -44,6 +62,24 @@ export async function latestGithubSha(
   repo: string,
   fetcher: Fetch = fetch,
 ): Promise<string> {
+  const endpoint = marketEndpoint()
+  if (endpoint) {
+    try {
+      const text = await readText(
+        fetcher,
+        `${endpoint}?repo=${encodeURIComponent(`${owner}/${repo}`)}`,
+        undefined,
+        { proxy: true },
+      )
+      const sha = (JSON.parse(text) as { sha?: unknown }).sha
+      if (typeof sha === 'string' && /^[0-9a-f]{40}$/.test(sha)) return sha
+    } catch (error) {
+      if (error instanceof RemoteError && error.notFound) {
+        throw new RemoteError(`找不到仓库 ${owner}/${repo}，或者它不是公开仓库`, true)
+      }
+      // Proxy missing or failing: ask GitHub directly.
+    }
+  }
   try {
     const sha = await readText(
       fetcher,
@@ -69,14 +105,18 @@ export async function readGithubFile(
   fetcher: Fetch = fetch,
 ): Promise<string> {
   const encoded = path.split('/').map(encodeURIComponent).join('/')
+  const endpoint = marketEndpoint()
   const mirrors = [
+    ...(endpoint
+      ? [`${endpoint}?file=${encodeURIComponent(`${owner}/${repo}@${sha}/${path}`)}`]
+      : []),
     `https://raw.githubusercontent.com/${owner}/${repo}/${sha}/${encoded}`,
     `https://cdn.jsdelivr.net/gh/${owner}/${repo}@${sha}/${encoded}`,
   ]
   let lastError: unknown
   for (const url of mirrors) {
     try {
-      return await readText(fetcher, url)
+      return await readText(fetcher, url, undefined, { proxy: url.startsWith(endpoint ?? '\0') })
     } catch (error) {
       if (error instanceof RemoteError && error.notFound) {
         throw new RemoteError(`仓库里找不到 ${path}`, true)

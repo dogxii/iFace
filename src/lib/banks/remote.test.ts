@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { InstalledBank } from '@/types'
 import { checkRemoteVersion, type Fetch, fetchRemoteBank, RemoteError } from './remote'
 
@@ -125,5 +125,53 @@ describe('checkRemoteVersion', () => {
     expect(await checkRemoteVersion(installed({ kind: 'url', url }), fetcher)).toEqual({
       version: '2.0.0',
     })
+  })
+})
+
+describe('the market proxy', () => {
+  const PROXY = 'https://face.example/api/market'
+  afterEach(() => vi.unstubAllGlobals())
+
+  const proxied = (body: string) => new Response(body, { headers: { 'X-IFace-Market': '1' } })
+
+  it('reads everything through api/market when the deployment has it', async () => {
+    vi.stubGlobal('location', { origin: 'https://face.example' })
+    const requested: string[] = []
+    const files: Record<string, string> = {
+      [`${PROXY}?repo=dogxi%2Fgo`]: JSON.stringify({ sha: SHA }),
+      [`${PROXY}?file=${encodeURIComponent(`dogxi/go@${SHA}/iface-bank.json`)}`]: manifest(),
+      [`${PROXY}?file=${encodeURIComponent(`dogxi/go@${SHA}/questions/basics.md`)}`]: markdown,
+    }
+    const fetcher: Fetch = async (input) => {
+      const url = String(input)
+      requested.push(url)
+      const body = files[url]
+      return body === undefined ? new Response('', { status: 404 }) : proxied(body)
+    }
+    const remote = await fetchRemoteBank(
+      { kind: 'github', owner: 'dogxi', repo: 'go', path: '' },
+      { fetcher },
+    )
+    expect(remote.validation.bank?.questionCount).toBe(1)
+    expect(requested.every((url) => url.startsWith(PROXY))).toBe(true)
+  })
+
+  it('falls back to GitHub when the path is only the app (dev server, self-hosted)', async () => {
+    vi.stubGlobal('location', { origin: 'https://face.example' })
+    const { fetcher: github, requested } = server({
+      'https://api.github.com/repos/dogxi/go/commits/HEAD': SHA,
+      [raw(SHA, 'iface-bank.json')]: manifest(),
+      [raw(SHA, 'questions/basics.md')]: markdown,
+    })
+    const fetcher: Fetch = async (input, init) =>
+      String(input).startsWith(PROXY)
+        ? new Response('<!doctype html><title>iFace</title>', { status: 200 })
+        : github(input, init)
+    const remote = await fetchRemoteBank(
+      { kind: 'github', owner: 'dogxi', repo: 'go', path: '' },
+      { fetcher },
+    )
+    expect(remote.validation.bank?.questionCount).toBe(1)
+    expect(requested).toContain(raw(SHA, 'questions/basics.md'))
   })
 })
