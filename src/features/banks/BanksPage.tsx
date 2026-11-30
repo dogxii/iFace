@@ -497,6 +497,13 @@ function PublishGuide() {
           </button>
         </li>
       </ol>
+      <p className="border-t border-line px-4 py-2.5 text-xs leading-relaxed text-fg-muted">
+        想让 Claude Code、Codex 等 Agent 帮你写？在{' '}
+        <Link to="/prompt?mode=agent" className="text-accent hover:underline">
+          AI 出题 → 交给 Agent
+        </Link>{' '}
+        复制提示词，或者运行 <code className="font-mono">npx iface-bank init</code> 从模板开始。
+      </p>
       <div className="border-t border-line px-4 py-2.5">
         <a
           href={`${REPO_URL}/blob/main/docs/bank-format.md`}

@@ -1,6 +1,7 @@
 import {
   Check,
   ClipboardCopy,
+  ExternalLink,
   Layers,
   type LucideIcon,
   MessagesSquare,
@@ -10,8 +11,9 @@ import {
   Tags,
   Upload,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { REPO_URL } from '@/features/settings/about'
 import { useDraft } from '@/hooks/useDraft'
 import {
   Box,
@@ -27,6 +29,7 @@ import {
   toast,
 } from '@/ui'
 import {
+  buildAgentPrompt,
   buildCustomPrompt,
   DIFFICULTY_MIXES,
   type DifficultyMix,
@@ -35,7 +38,7 @@ import {
   PRESETS,
 } from './promptPresets'
 
-type Mode = 'preset' | 'custom'
+type Mode = 'preset' | 'custom' | 'agent'
 
 const COUNT_OPTIONS = [20, 40, 60, 80, 100]
 
@@ -43,6 +46,12 @@ const STEPS = [
   { title: '复制 Prompt', body: '选择预设或自定义，复制右侧提示词' },
   { title: '交给 AI 生成', body: '粘贴到任意 AI 对话，得到 Markdown 题目' },
   { title: '粘贴导入', body: '在导入页粘贴 AI 的输出，自动识别格式' },
+]
+
+const AGENT_STEPS = [
+  { title: '复制提示词', body: '填好主题和题量，复制右侧提示词' },
+  { title: '交给 Agent', body: '在空文件夹里交给 Claude Code、Codex 等 Agent' },
+  { title: '发布到 GitHub', body: '推送仓库并加 topic iface-bank，出现在题库市场' },
 ]
 
 const TIPS: { icon: LucideIcon; title: string; body: string }[] = [
@@ -101,7 +110,7 @@ function parsePromptPrefs(value: unknown): PromptPrefs | null {
   const v = value as Record<string, unknown>
   const d = DEFAULT_PROMPT_PREFS
   return {
-    mode: v.mode === 'custom' ? 'custom' : 'preset',
+    mode: v.mode === 'custom' || v.mode === 'agent' ? v.mode : 'preset',
     presetId: PRESETS.some((p) => p.id === v.presetId) ? (v.presetId as string) : d.presetId,
     module: typeof v.module === 'string' && v.module.trim() ? v.module : d.module,
     count: COUNT_OPTIONS.includes(v.count as number) ? (v.count as number) : d.count,
@@ -125,20 +134,42 @@ export default function PromptPage() {
   const setMix = update('mix')
   const setExtra = update('extra')
   const [copied, setCopied] = useState(false)
+  const [params, setParams] = useSearchParams()
+
+  // `/prompt?mode=agent` (from 题库管理) opens the agent prompt.
+  useEffect(() => {
+    if (params.get('mode') !== 'agent') return
+    setPrefs((prev) => ({ ...prev, mode: 'agent' }))
+    setParams({}, { replace: true })
+  }, [params, setParams, setPrefs])
 
   const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0]
   const customPrompt = useMemo(
     () => buildCustomPrompt({ module, count, mix, extra }),
     [module, count, mix, extra],
   )
-  const prompt = mode === 'preset' ? preset.prompt : customPrompt
+  const agentPrompt = useMemo(
+    () => buildAgentPrompt({ module, count, mix, extra }),
+    [module, count, mix, extra],
+  )
+  const prompt = mode === 'preset' ? preset.prompt : mode === 'agent' ? agentPrompt : customPrompt
+  const agent = mode === 'agent'
+  const steps = agent ? AGENT_STEPS : STEPS
+  const promptTitle =
+    mode === 'preset'
+      ? preset.title
+      : `${module.trim() || 'JS基础'} · ${count} 道${agent ? ' · Agent' : ''}`
   const [easy, mid, hard] = difficultyCounts(mix, count)
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(prompt)
       setCopied(true)
-      toast.success('已复制 Prompt', { description: '粘贴给 AI，拿到结果后去导入页粘贴即可。' })
+      toast.success('已复制 Prompt', {
+        description: agent
+          ? '在一个空文件夹里交给 Agent，完成后推送到 GitHub。'
+          : '粘贴给 AI，拿到结果后去导入页粘贴即可。',
+      })
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
       toast.error('复制失败，请手动选择文本复制')
@@ -161,7 +192,7 @@ export default function PromptPage() {
       />
 
       <ol className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
-        {STEPS.map((step, index) => (
+        {steps.map((step, index) => (
           <li
             key={step.title}
             className="flex flex-col items-center gap-1.5 rounded-xl border border-line px-2 py-2.5 text-center sm:flex-row sm:items-start sm:gap-3 sm:px-4 sm:py-3 sm:text-left"
@@ -187,6 +218,7 @@ export default function PromptPage() {
             options={[
               { value: 'preset', label: '预设' },
               { value: 'custom', label: '自定义' },
+              { value: 'agent', label: '交给 Agent' },
             ]}
           />
 
@@ -229,7 +261,11 @@ export default function PromptPage() {
             </div>
           ) : (
             <Box padding="md" className="flex flex-col gap-4">
-              <Field label="模块" htmlFor="prompt-module" hint="可选建议，也可以填任意方向">
+              <Field
+                label={agent ? '主题' : '模块'}
+                htmlFor="prompt-module"
+                hint="可选建议，也可以填任意方向"
+              >
                 <Input
                   id="prompt-module"
                   list="prompt-module-options"
@@ -282,9 +318,7 @@ export default function PromptPage() {
         <Box className="flex min-w-0 flex-col overflow-hidden lg:sticky lg:top-20">
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
             <div className="min-w-0">
-              <h2 className="truncate text-sm font-semibold text-fg">
-                {mode === 'preset' ? preset.title : `${module.trim() || 'JS基础'} · ${count} 道`}
-              </h2>
+              <h2 className="truncate text-sm font-semibold text-fg">{promptTitle}</h2>
               <p className="text-xs text-fg-subtle tabular-nums">
                 {prompt.length.toLocaleString()} 字符
               </p>
@@ -298,13 +332,33 @@ export default function PromptPage() {
             {prompt}
           </pre>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3">
-            <p className="text-xs text-fg-subtle">AI 生成后，把完整输出粘贴到导入页即可。</p>
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/import">
-                <Upload />
-                去导入
-              </Link>
-            </Button>
+            {agent ? (
+              <>
+                <p className="text-xs text-fg-subtle">
+                  Agent 会用 <code className="font-mono">npx iface-bank</code> 生成并校验题库。
+                </p>
+                <Button asChild variant="ghost" size="sm">
+                  <a
+                    href={`${REPO_URL}/blob/main/docs/bank-format.md`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <ExternalLink />
+                    格式说明
+                  </a>
+                </Button>
+              </>
+            ) : (
+              <>
+                <p className="text-xs text-fg-subtle">AI 生成后，把完整输出粘贴到导入页即可。</p>
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/import">
+                    <Upload />
+                    去导入
+                  </Link>
+                </Button>
+              </>
+            )}
           </div>
         </Box>
       </div>

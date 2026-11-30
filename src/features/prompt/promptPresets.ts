@@ -481,3 +481,40 @@ export function buildCustomPrompt(input: {
   const detail = [`- 初级：${easy} 道`, `- 中级：${mid} 道`, `- 高级：${hard} 道`].join('\n')
   return buildBasePrompt(input.module.trim() || 'JS基础', input.count, detail, input.extra.trim())
 }
+
+/**
+ * Prompt for a coding agent (Claude Code, Codex, Cursor…) working in a local folder: it builds
+ * a full `iface-bank@1` repository with the `iface-bank` CLI instead of chat output to paste.
+ */
+export function buildAgentPrompt(input: {
+  module: string
+  count: number
+  mix: DifficultyMix
+  extra: string
+}): string {
+  const topic = input.module.trim() || 'JS基础'
+  const name = `${topic} 面试题`.slice(0, 40)
+  const [easy, mid, hard] = difficultyCounts(input.mix, input.count)
+  const modules = Math.min(8, Math.max(2, Math.round(input.count / 15)))
+  const extra = input.extra.trim()
+  return [
+    `请在当前目录创建一个 iFace 题库包（格式 iface-bank@1），主题是「${topic}」。`,
+    '',
+    '先完整阅读规范：https://face.dogxi.me/llms.txt（详细格式在其中链接的 bank-format.md）。',
+    '',
+    '步骤：',
+    `1. 运行 \`npx -y iface-bank init . --name "${name.replaceAll('"', '')}"\` 生成模板。目录里已有同名文件时先停下来问我，不要覆盖。`,
+    '2. 读模板里的 AGENTS.md，写题时一直遵守它。',
+    `3. 把主题拆成约 ${modules} 个模块，每个模块一个 \`questions/<模块 id>.md\`，并在 iface-bank.json 的 modules 里登记；删掉模板里的示例题和示例检验。`,
+    `4. 一共写 ${input.count} 道题：初级 ${easy} 道、中级 ${mid} 道、高级 ${hard} 道。`,
+    ...(extra ? ['', '需要覆盖：', extra, ''] : []),
+    '5. 每写完一个模块运行 `npx -y iface-bank validate`，按输出修正，直到通过（需要逐条处理时加 `--json`）。',
+    '6. 全部完成后：写好 iface-bank.json 的 description，version 设为 1.0.0，license 先问我（默认 CC-BY-4.0）；运行 `npx -y iface-bank stats` 把题数和难度分布给我看。',
+    '7. 最后提醒我：推送到公开 GitHub 仓库，给仓库加 topic `iface-bank`，它就会出现在 iFace 的题库市场；README 里的徽章链接就是分享页。',
+    '',
+    '要求：',
+    '- 题目 id 用 `<模块 id>-<三位序号>`，发布后永远不改、不复用。',
+    '- 答案先给结论，再讲原因、对比、示例和常见追问；从 `##` 开始，不写原始 HTML，不引用外链图片。',
+    '- 只写你有把握正确的内容，拿不准的删掉，不要编造。',
+  ].join('\n')
+}
