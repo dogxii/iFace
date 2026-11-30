@@ -1,0 +1,29 @@
+{
+  "name": "iface-bank",
+  "version": "1.0.0",
+  "description": "Create, validate and pack iFace question banks (iface-bank@1)",
+  "type": "module",
+  "bin": {
+    "iface-bank": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "templates"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "iface",
+    "iface-bank",
+    "interview",
+    "question-bank"
+  ],
+  "homepage": "https://face.dogxi.me",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dogxii/iface.git",
+    "directory": "packages/iface-bank"
+  },
+  "license": "MIT"
+}

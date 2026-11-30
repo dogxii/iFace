@@ -19,6 +19,7 @@ jobs:
       - run: bun run check
       - run: bun run test
       - run: bun run build
+      - run: bun run build:cli
 
   e2e:
     runs-on: ubuntu-latest

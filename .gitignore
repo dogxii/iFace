@@ -30,3 +30,7 @@ dist-ssr
 # Test output
 test-results/
 playwright-report/
+
+# iface-bank build output
+packages/*/dist
+packages/*/templates

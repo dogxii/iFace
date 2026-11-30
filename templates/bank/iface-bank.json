@@ -1,0 +1,18 @@
+{
+  "$schema": "https://face.dogxi.me/schema/iface-bank-1.json",
+  "format": "iface-bank@1",
+  "name": "{{name}}",
+  "description": "一句话介绍这个题库：覆盖哪些主题，适合准备什么岗位",
+  "version": "0.1.0",
+  "license": "CC-BY-4.0",
+  "authors": ["{{author}}"],
+  "tags": [],
+  "modules": [
+    {
+      "id": "basics",
+      "name": "基础",
+      "questions": "questions/basics.md",
+      "checks": "checks/basics.md"
+    }
+  ]
+}

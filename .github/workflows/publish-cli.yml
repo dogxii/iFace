@@ -1,0 +1,33 @@
+name: Publish iface-bank
+
+# Push a tag like `iface-bank-v1.0.0` (matching packages/iface-bank/package.json) to publish
+# the CLI to npm. Needs the repository secret NPM_TOKEN.
+on:
+  push:
+    tags: ['iface-bank-v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Check the tag matches the package version
+        run: |
+          version=$(node -p "require('./packages/iface-bank/package.json').version")
+          test "iface-bank-v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != iface-bank-v$version"; exit 1; }
+      - run: bunx vitest run packages
+      - run: bun run build:cli
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm publish --provenance --access public
+        working-directory: packages/iface-bank
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
