@@ -32,6 +32,24 @@
 }
 ```
 
+## 快速开始
+
+```bash
+npx -y iface-bank init my-bank --name "Go 后端面试题" --author your-github-name
+cd my-bank
+npx -y iface-bank validate
+```
+
+`init` 生成下面的仓库结构，带示例题、学习检验、给 Agent 的 `AGENTS.md` 和推送时自动校验的 GitHub Actions。其他命令：
+
+| 命令 | 作用 |
+|---|---|
+| `iface-bank validate [目录] [--json]` | 用和 iFace 完全相同的校验器检查，列出文件和行号；有错误时退出码为 1。`--json` 给 Agent 和 CI 用 |
+| `iface-bank stats [目录]` | 题数、学习检验数、难度分布和各模块题数 |
+| `iface-bank pack [目录] [-o 文件]` | 合并成一个 JSON 文件，可以在「导入题目」里直接上传 |
+
+想让 Claude Code、Codex 等 Agent 来写，在 iFace 的「AI 出题」→「交给 Agent」里填好主题和题量，复制提示词即可。
+
 ## 推荐的仓库结构
 
 题目多的时候，每个模块一个 Markdown 文件，清单只写引用：
@@ -238,7 +256,7 @@ fmt.Println(len("你好"))
 
 ## 发布
 
-1. 新建一个**公开**仓库，放入 `iface-bank.json` 和题目文件。
+1. 新建一个**公开**仓库，放入 `iface-bank.json` 和题目文件，`npx -y iface-bank validate` 通过。
 2. 在仓库首页右侧「About」的齿轮里添加 topic `iface-bank`。
 3. 几分钟后，题库会出现在 iFace 的「题库市场」。也可以直接分享链接 `https://face.dogxi.me/market/gh/<owner>/<repo>`，打开就是题库详情和安装按钮。
 4. 在 README 里放上徽章，读者点一下就能安装：

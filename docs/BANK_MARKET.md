@@ -272,12 +272,12 @@ interface Question {
 | P1 数据层 ✅ | IndexedDB v9、`banks` store、新 ID、官方题库改造和构建脚本、`compat/legacy15` 迁移、删除分类体系，全站改用题库 / moduleKey；本地题库导入 / 导出 / 卸载、备份 v9、Gist v9、旧链接跳转、`check:compat` | 迁移单元测试；e2e 预置 1.5 数据升级 |
 | P2 安装 ✅ | 「题库管理」页（`/banks`）：从 GitHub / URL 安装、每日检查更新、更新差异、备份里的 GitHub / URL 题库自动重装 | 单元测试 + e2e（用 Playwright 拦截网络模拟仓库） |
 | P3 市场 ✅ | `api/market.js`、`market-curation.json`、市场页（`/market`）、详情页（`/market/gh/:owner/:repo`、`/market/url?src=`）、分享链接和徽章、外链图片拦截 | 函数单元测试；e2e 模拟接口 |
-| P4 Agent 工具 | `templates/bank/`、`iface-bank` CLI、发布页 Agent 提示词、AI 出题「交给 Agent」 | CLI 测试；用模板生成一个示例题库跑通校验 |
+| P4 Agent 工具 ✅ | `templates/bank/`、`iface-bank` CLI（`packages/iface-bank/`，`bun run build:cli` 打包校验器和模板，零依赖）、「题库管理」发布说明里的 Agent 入口、AI 出题「交给 Agent」 | CLI 测试（模板生成后零问题通过校验、pack 结果能被应用读取）；Node 22 下通过软链接实测 bin |
 | 视觉 ✅ | 外观回到 1.4（顶部导航栏、居中卡片布局、系统字体），见 `REFACTOR_PLAN.md`「设计方向」 | e2e；亮 / 暗 / 手机截图 |
 | P5 收尾 | 文档、发布说明（写明 `iface_sidebar_width` / `iface_sidebar_collapsed` 不再使用，遗留值无影响）、截图、smoke 清单 | `check:all` |
 
 ## 需要维护者在仓库外操作的事
 
 - Vercel 环境变量加 `GITHUB_MARKET_TOKEN`（fine-grained token，不勾任何仓库权限，只用于提高搜索频率上限）。
-- npm 发布 `iface-bank`：需要一个 npm token 放进 GitHub Actions secret，发布流程由 workflow 完成。
+- npm 发布 `iface-bank`：在 GitHub 仓库 secrets 里加 `NPM_TOKEN`，然后推送 tag `iface-bank-v1.0.0`（和 `packages/iface-bank/package.json` 的版本一致），`.github/workflows/publish-cli.yml` 会测试、打包并带 provenance 发布。发布之前模板里的 `npx -y iface-bank` 和 GitHub Actions 校验都用不了。
 - 把官方题库也发到 GitHub 并打 topic（可选，用来给市场「打样」，内容由本仓库构建脚本同步）。

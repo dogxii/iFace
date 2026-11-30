@@ -78,7 +78,7 @@ bun dev
 
 访问 [http://localhost:5173](http://localhost:5173)。开发环境下打开 `/design` 可以查看全部组件和设计 token。
 
-常用脚本：`bun run check`（Biome）、`bun run test`（Vitest）、`bun run test:e2e`（Playwright）、`bun run build`。
+常用脚本：`bun run check`（Biome）、`bun run test`（Vitest）、`bun run test:e2e`（Playwright）、`bun run build`、`bun run build:cli`（打包 `iface-bank` 命令行）。
 
 ## 🧭 使用指南
 
@@ -86,7 +86,7 @@ bun dev
 
 打开顶部「**工具**」菜单 →「**题库市场**」，搜索 GitHub 上带 `iface-bank` topic 的题库，点进去可以看到模块、难度分布和题目示例，确认后一键安装。也可以在「**题库管理**」里输入 `owner/repo`、GitHub 链接或 `iface-bank.json` 链接直接安装。社区题库由作者维护，答案里的外站图片点击后才加载。
 
-想发布自己的题库，看 [docs/bank-format.md](docs/bank-format.md)。
+想发布自己的题库，运行 `npx -y iface-bank init` 从模板开始，或者在「**AI 出题**」→「**交给 Agent**」复制提示词让 Claude Code、Codex 等 Agent 来写，格式见 [docs/bank-format.md](docs/bank-format.md)。
 
 ### 导入题库
 
