@@ -240,7 +240,14 @@ fmt.Println(len("你好"))
 
 1. 新建一个**公开**仓库，放入 `iface-bank.json` 和题目文件。
 2. 在仓库首页右侧「About」的齿轮里添加 topic `iface-bank`。
-3. 几分钟后，题库会出现在 iFace 的「题库市场」。也可以直接分享链接 `https://face.dogxi.me/market/gh/<owner>/<repo>`。
+3. 几分钟后，题库会出现在 iFace 的「题库市场」。也可以直接分享链接 `https://face.dogxi.me/market/gh/<owner>/<repo>`，打开就是题库详情和安装按钮。
+4. 在 README 里放上徽章，读者点一下就能安装：
+
+   ```markdown
+   [![iFace 添加题库](https://face.dogxi.me/badge/add-to-iface.svg)](https://face.dogxi.me/market/gh/<owner>/<repo>)
+   ```
+
+题库放在仓库子目录，或者在任意 https 地址上时，分享链接写成 `https://face.dogxi.me/market/url?src=<仓库目录链接或 iface-bank.json 链接>`（链接要做 URL 编码）。
 
 不想公开到市场，也可以不加 topic，只把上面的链接发给别人。
 
@@ -253,7 +260,7 @@ fmt.Println(len("你好"))
 ## 内容与安全
 
 - 答案按 Markdown 渲染，不支持原始 HTML，`javascript:` 等危险链接会被过滤。
-- 社区题库里的外链图片默认不加载，用户点击后才加载。尽量用文字和代码块表达，必要的图片放在自己仓库里。
+- 社区题库里来自其他网站的图片（包括你仓库里 raw.githubusercontent.com 上的图片）默认不加载，用户点击后才加载，避免读者被追踪。尽量用文字、表格和代码块表达。
 - 请只发布你有权分享的内容，并如实填写 `license`。iFace 会处理侵权投诉并在市场中屏蔽相关仓库。
 
 ## 写好一道题

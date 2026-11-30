@@ -126,9 +126,9 @@ Markdown 题目文件每题以 `<!-- id: ...; difficulty: ... -->` 开头，下�
 新增 Vercel 函数 `api/market.js`：
 
 - `GET /api/market?q=&sort=stars|updated&page=`：服务端用只读 token（环境变量 `GITHUB_MARKET_TOKEN`，fine-grained、无任何仓库权限即可）调用 GitHub 搜索，返回精简后的列表（仓库、简介、Star、更新时间、作者头像、协议、topics）。响应 `Cache-Control: s-maxage=600, stale-while-revalidate=86400`，绝大多数请求命中 CDN 缓存，碰不到 GitHub 的频率限制。
-- `GET /api/market?repo=owner/repo`：返回该仓库默认分支最新 commit SHA 和清单摘要（名称、版本、题目数、模块、校验结果），同样缓存 10 分钟。
+- `GET /api/market?repo=owner/repo`：返回该仓库默认分支最新 commit SHA（`{ sha }`），缓存 5 分钟。清单和题目再用下面的 `file` 按这个 sha 读取，校验在浏览器里做。
 - `GET /api/market?file=owner/repo@<40 位 sha>/<path>`：按 commit 下载题库文件。sha 固定所以内容不可变，缓存一年。只允许 `.json` / `.md`、≤ 5 MB。国内能访问 iFace 就能装题库，不依赖直连 GitHub。
-- 函数不存储任何东西，不记录用户信息。
+- 函数不存储任何东西，不记录用户信息。每个响应都带 `X-IFace-Market: 1`：`bun dev`、`vite preview` 或自部署静态托管时 `/api/market` 只会落到 SPA 页面，客户端看不到这个头就直接走 GitHub。
 
 客户端降级顺序：自己的 `api/market` → 直连 `api.github.com` + `raw.githubusercontent.com` → `cdn.jsdelivr.net`。自部署没配 token 时也能用，只是更容易碰到频率限制（每 IP 每分钟 10 次搜索）。
 
@@ -136,16 +136,16 @@ Markdown 题目文件每题以 `<!-- id: ...; difficulty: ... -->` 开头，下�
 
 没有审核，靠这几条兜底：
 
-- 排序默认按 Star；没有合法 `iface-bank.json` 的仓库不显示。
-- `public/market/curation.json`（在本仓库，随网站发布）：`featured`（精选，显示在最前）和 `blocked`（屏蔽，附原因，用于处理侵权和垃圾内容）。
-- 市场里所有第三方题库标「社区题库」，安装前展示作者、协议、题目数、模块、3 道题预览。
+- 排序默认按 Star，可切换「最近更新」。列表不逐个下载清单（一页 30 个仓库，太慢也太费额度），点进详情页才下载并校验；清单无效的仓库在详情页列出原因，不能安装。
+- `public/market-curation.json`（在本仓库，随网站发布）：`featured`（精选，显示在最前）和 `blocked`（屏蔽，附原因，用于处理侵权和垃圾内容）。
+- 市场里所有第三方题库标「社区题库」，详情页展示作者、协议、版本、题目数、各模块题数、难度分布和 5 道题预览。被屏蔽的仓库从列表里去掉，直接打开链接时显示屏蔽原因，安装按钮不可用。
 - 安全：Markdown 本来就不渲染原始 HTML、过滤危险链接。社区题库里的外链图片默认不加载，显示「外部图片，点击加载」，避免第三方追踪。
 
 ## 安装、更新、卸载
 
 - 安装入口：市场一键安装、输入 `owner/repo` 或 GitHub 链接、输入清单 URL、上传 `iface-bank.json`（或包含它的 zip）。
-- 分享链接：`https://face.dogxi.me/market/gh/<owner>/<repo>` 打开就是该题库的详情和安装按钮。作者可以在 README 里放「Add to iFace」徽章。
-- 安装时记录 commit SHA 和版本号。应用每天最多检查一次更新（打开市场页时立即检查）。
+- 分享链接：`https://face.dogxi.me/market/gh/<owner>/<repo>` 打开就是该题库的详情和安装按钮；子目录或任意 URL 上的题库用 `/market/url?src=<链接>`。作者可以在 README 里放「iFace 添加题库」徽章（`public/badge/add-to-iface.svg`，「题库管理」→「分享你的题库」里一键复制代码）。
+- 安装时记录 commit SHA 和版本号。应用每天最多检查一次更新，「题库管理」里可以手动检查。
 - 更新前展示差异：新增 N 题、修改 N 题、移除 N 题（移除的题目上有学习记录或笔记时单独提示）。确认后在一个事务里替换。
 - 「停用」：题库保留，所有页面不显示它的题目，学习数据不动。取代现在的「隐藏分类」。
 - 「卸载」：删除题目和这些题目上的学习数据，确认框写明会删多少条记录和笔记。
@@ -271,7 +271,7 @@ interface Question {
 | P0 规范 | 题库包 zod schema、校验器（JSON + Markdown 题目文件）、JSON Schema 生成、`docs/bank-format.md`、`llms.txt` | 单元测试覆盖所有字段和限制 |
 | P1 数据层 ✅ | IndexedDB v9、`banks` store、新 ID、官方题库改造和构建脚本、`compat/legacy15` 迁移、删除分类体系，全站改用题库 / moduleKey；本地题库导入 / 导出 / 卸载、备份 v9、Gist v9、旧链接跳转、`check:compat` | 迁移单元测试；e2e 预置 1.5 数据升级 |
 | P2 安装 ✅ | 「题库管理」页（`/banks`）：从 GitHub / URL 安装、每日检查更新、更新差异、备份里的 GitHub / URL 题库自动重装 | 单元测试 + e2e（用 Playwright 拦截网络模拟仓库） |
-| P3 市场 | `api/market.js`、`curation.json`、市场页、详情页、分享链接、外链图片拦截 | 函数单元测试；e2e 模拟接口 |
+| P3 市场 ✅ | `api/market.js`、`market-curation.json`、市场页（`/market`）、详情页（`/market/gh/:owner/:repo`、`/market/url?src=`）、分享链接和徽章、外链图片拦截 | 函数单元测试；e2e 模拟接口 |
 | P4 Agent 工具 | `templates/bank/`、`iface-bank` CLI、发布页 Agent 提示词、AI 出题「交给 Agent」 | CLI 测试；用模板生成一个示例题库跑通校验 |
 | 视觉 ✅ | 外观回到 1.4（顶部导航栏、居中卡片布局、系统字体），见 `REFACTOR_PLAN.md`「设计方向」 | e2e；亮 / 暗 / 手机截图 |
 | P5 收尾 | 文档、发布说明（写明 `iface_sidebar_width` / `iface_sidebar_collapsed` 不再使用，遗留值无影响）、截图、smoke 清单 | `check:all` |
