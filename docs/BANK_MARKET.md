@@ -274,7 +274,7 @@ interface Question {
 | P3 市场 ✅ | `api/market.js`、`market-curation.json`、市场页（`/market`）、详情页（`/market/gh/:owner/:repo`、`/market/url?src=`）、分享链接和徽章、外链图片拦截 | 函数单元测试；e2e 模拟接口 |
 | P4 Agent 工具 ✅ | `templates/bank/`、`iface-bank` CLI（`packages/iface-bank/`，`bun run build:cli` 打包校验器和模板，零依赖）、「题库管理」发布说明里的 Agent 入口、AI 出题「交给 Agent」 | CLI 测试（模板生成后零问题通过校验、pack 结果能被应用读取）；Node 22 下通过软链接实测 bin |
 | 视觉 ✅ | 外观回到 1.4（顶部导航栏、居中卡片布局、系统字体），见 `REFACTOR_PLAN.md`「设计方向」 | e2e；亮 / 暗 / 手机截图 |
-| P5 收尾 | 文档、发布说明（写明 `iface_sidebar_width` / `iface_sidebar_collapsed` 不再使用，遗留值无影响）、截图、smoke 清单 | `check:all` |
+| P5 收尾 ✅ | 版本 2.0.0、[发布说明](RELEASE_NOTES_2.0.md)（含不再使用的 localStorage 键）、[验收记录](SMOKE_RESULT_2.0.0.md)、smoke 清单补上市场和发布工具；`release.sh` 在发布说明或验收记录仍是草稿时拒绝发版 | `check:all`（外部 smoke 和人工验收待维护者用真实凭证补齐） |
 
 ## 需要维护者在仓库外操作的事
 

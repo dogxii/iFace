@@ -1,6 +1,6 @@
 # iFace 1.0 Roadmap
 
-当前版本：`1.5.0`
+当前版本：`2.0.0`
 
 iFace 1.0.0 的目标不是堆更多页面，而是把现有刷题、笔记、AI 反馈、数据备份这几条核心链路打磨到稳定可日用。
 
@@ -93,12 +93,14 @@ iFace 1.0.0 的目标不是堆更多页面，而是把现有刷题、笔记、AI
 - PWA 题库改为运行时缓存，入口 chunk 减半。
 - 详见 [REFACTOR_PLAN.md](REFACTOR_PLAN.md) 和 [RELEASE_NOTES_1.5.md](RELEASE_NOTES_1.5.md)。
 
-### 2.0.0：题库开放（进行中）
+### 2.0.0：题库开放
 
 - 题库改为可发布、可安装的题库包：公开 GitHub 仓库打上 topic `iface-bank` 即可上架题库市场，不需要中心仓库。
-- 官方题库、导入题目统一为题库包；分类体系由「题库 → 模块」取代，题目 ID 带题库命名空间。
-- 对 AI Agent 友好：JSON Schema、`llms.txt`、仓库模板与 `AGENTS.md`、`iface-bank` 校验命令。
-- 详见 [BANK_MARKET.md](BANK_MARKET.md)。
+- 题库市场（搜索、详情预览、一键安装、分享链接和徽章），「题库管理」负责安装、更新、停用和导出。
+- 官方题库、导入题目统一为题库包；分类体系由「题库 → 模块」取代，题目 ID 带题库命名空间；IndexedDB、备份和 Gist 升级到 v9，自动迁移。
+- 对 AI Agent 友好：JSON Schema、`llms.txt`、仓库模板与 `AGENTS.md`、`iface-bank` 命令行、「AI 出题」→「交给 Agent」。
+- 外观回到 1.4：顶部导航栏、居中卡片布局、系统字体。
+- 详见 [BANK_MARKET.md](BANK_MARKET.md) 和 [RELEASE_NOTES_2.0.md](RELEASE_NOTES_2.0.md)。
 
 ## 近期优先级
 
@@ -115,3 +117,5 @@ iFace 1.0.0 的目标不是堆更多页面，而是把现有刷题、笔记、AI
 - 1.0 发布说明：[RELEASE_NOTES_1.0.md](RELEASE_NOTES_1.0.md)
 - 1.5.0 验收记录（待维护者补齐）：[SMOKE_RESULT_1.5.0.md](SMOKE_RESULT_1.5.0.md)
 - 1.5.0 发布说明：[RELEASE_NOTES_1.5.md](RELEASE_NOTES_1.5.md)
+- 2.0.0 验收记录（待维护者补齐）：[SMOKE_RESULT_2.0.0.md](SMOKE_RESULT_2.0.0.md)
+- 2.0.0 发布说明：[RELEASE_NOTES_2.0.md](RELEASE_NOTES_2.0.md)
