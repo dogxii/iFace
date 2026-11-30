@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { RELEASE_NOTES_FILE, SMOKE_RESULT_FILE } from './releaseRecord'
 
 interface Failure {
   file: string
@@ -235,6 +236,23 @@ if (version === '1.0.0') {
     'gist.update',
     'gist.cleanup',
   ])
+}
+
+// An explicit target (scripts/release.sh) means a tag is about to be pushed: the release notes
+// and acceptance record for this version must be final. `check:all` runs without a target.
+if (targetVersion && version !== '1.0.0') {
+  const drafts: [string, string[]][] = [
+    [RELEASE_NOTES_FILE, ['状态：草稿']],
+    [SMOKE_RESULT_FILE, ['状态：待验收', '待补齐', '- [ ]']],
+  ]
+  for (const [file, markers] of drafts) {
+    const content = read(file)
+    if (!content.includes(`v${version}`) && !content.includes(`\`${version}\``)) {
+      addFailure(file, `没有写明版本 ${version}`)
+    }
+    const marker = includesAny(content, markers)
+    if (marker) addFailure(file, `仍是草稿，发版前需要补齐：${marker}`)
+  }
 }
 
 if (failures.length > 0) {
