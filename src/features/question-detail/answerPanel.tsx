@@ -116,7 +116,7 @@ export function AnswerPanelTabs({ activeView, answerLabel, onChange }: AnswerPan
     <div
       role="tablist"
       aria-label="答案学习视图"
-      className="inline-flex min-w-0 items-center gap-0.5 rounded-lg bg-muted p-0.5"
+      className="inline-flex min-w-0 items-center gap-1"
     >
       {items.map((item) => {
         const active = activeView === item.view
@@ -128,8 +128,10 @@ export function AnswerPanelTabs({ activeView, answerLabel, onChange }: AnswerPan
             aria-selected={active}
             onClick={() => onChange(item.view)}
             className={cn(
-              'inline-flex h-7 items-center justify-center rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors',
-              active ? 'bg-canvas text-fg shadow-raised' : 'text-fg-muted hover:text-fg',
+              'inline-flex h-7 items-center justify-center rounded-lg px-3 text-sm whitespace-nowrap transition-colors',
+              active
+                ? 'bg-accent-subtle font-semibold text-accent'
+                : 'text-fg-muted hover:bg-muted hover:text-fg',
             )}
           >
             {item.label}

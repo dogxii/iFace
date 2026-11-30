@@ -110,14 +110,14 @@ export function QuestionIntro({
         </div>
       </div>
 
-      <h1 className="text-lg leading-relaxed font-semibold tracking-tight text-fg sm:text-[19px]">
-        {question.question}
-      </h1>
+      <h1 className="text-[17px] leading-[1.6] font-semibold text-fg">{question.question}</h1>
 
       {(question.tags.length > 0 || reviewCount > 0) && (
         <div className="flex flex-wrap items-center gap-1.5 text-xs text-fg-subtle">
           {question.tags.map((tag) => (
-            <Tag key={tag}>#{tag}</Tag>
+            <Tag key={tag} className="h-5 px-1.5 text-2xs font-normal text-fg-subtle">
+              #{tag}
+            </Tag>
           ))}
           {reviewCount > 0 && (
             <span className="ml-1 inline-flex items-center gap-1">

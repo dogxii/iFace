@@ -106,23 +106,7 @@
   font-size: inherit;
 }
 
-/* Answer reading view: 16px body with a clearer heading scale than the compact Markdown default. */
-.answer-annotation-content {
-  --md-text: 1rem;
-  font-size: 1rem;
-}
-.answer-annotation-content .markdown h1 {
-  font-size: 1.375rem;
-}
-.answer-annotation-content .markdown h2 {
-  font-size: 1.1875rem;
-}
-.answer-annotation-content .markdown h3 {
-  font-size: 1.0625rem;
-}
-.answer-annotation-content .markdown pre {
-  font-size: 0.84rem;
-}
+/* The answer reads at the Markdown defaults (15px / 1.8, as in iFace 1.4); no size overrides. */
 
 /* Phones: the answer has no card, so code and tables run edge to edge and keep more columns. */
 @media (max-width: 639.98px) {
