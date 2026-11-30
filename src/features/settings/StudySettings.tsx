@@ -73,7 +73,7 @@ export function StudySettings() {
 
       <SettingsSection
         title="每日目标"
-        description="概览和侧边栏会按这个数字显示今日进度。"
+        description="概览和手机菜单会按这个数字显示今日进度。"
         action={
           <span className="text-sm font-semibold text-fg tabular-nums">{dailyGoal} 题 / 天</span>
         }
