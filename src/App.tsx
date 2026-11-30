@@ -24,6 +24,8 @@ const JdMatch = lazy(routeLoaders.jdMatch)
 const AITool = lazy(routeLoaders.aiTool)
 const ImportPage = lazy(routeLoaders.importPage)
 const BanksPage = lazy(routeLoaders.banksPage)
+const MarketPage = lazy(routeLoaders.marketPage)
+const MarketBankPage = lazy(routeLoaders.marketBankPage)
 const PromptPage = lazy(routeLoaders.promptPage)
 // Component showcase — only bundled in development builds.
 const DesignSystem = import.meta.env.DEV ? lazy(() => import('@/pages/DesignSystem')) : null
@@ -100,6 +102,9 @@ function AppRoutes() {
           <Route path="/tools/:toolId" element={<AITool />} />
           <Route path="/import" element={<ImportPage />} />
           <Route path="/banks" element={<BanksPage />} />
+          <Route path="/market" element={<MarketPage />} />
+          <Route path="/market/gh/:owner/:repo" element={<MarketBankPage />} />
+          <Route path="/market/url" element={<MarketBankPage />} />
           <Route path="/prompt" element={<PromptPage />} />
         </Routes>
       </Suspense>

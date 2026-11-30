@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="124" height="24" viewBox="0 0 124 24" role="img" aria-label="iFace 添加题库">
+  <title>iFace 添加题库</title>
+  <clipPath id="r"><rect width="124" height="24" rx="5"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="62" height="24" fill="#1c1917"/>
+    <rect x="62" width="62" height="24" fill="#ffc933"/>
+  </g>
+  <g transform="translate(6 5) scale(0.21875)">
+    <rect width="64" height="64" rx="16" fill="#ffc933"/>
+    <path d="M13.5 28q6-6.5 12 0M17.5 40.5q14.5 12.5 29 0" stroke="#1c1917" stroke-width="5.6" stroke-linecap="round" fill="none"/>
+    <ellipse cx="43" cy="24.5" rx="4.8" ry="6" fill="#1c1917"/>
+  </g>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600">
+    <text x="25" y="16" fill="#fafaf9">iFace</text>
+    <text x="93" y="16" fill="#1c1917" text-anchor="middle">添加题库</text>
+  </g>
+</svg>

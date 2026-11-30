@@ -10,6 +10,8 @@ export const routeLoaders = {
   aiTool: () => import('@/features/tools/AIToolPage'),
   importPage: () => import('@/features/import/ImportPage'),
   banksPage: () => import('@/features/banks/BanksPage'),
+  marketPage: () => import('@/features/market/MarketPage'),
+  marketBankPage: () => import('@/features/market/MarketBankPage'),
   promptPage: () => import('@/features/prompt/PromptPage'),
 }
 
@@ -35,6 +37,8 @@ export function getRoutePreloadKey(pathname: string): RoutePreloadKey | null {
   if (pathname === '/weak') return 'weakPoints'
   if (pathname === '/import') return 'importPage'
   if (pathname === '/banks') return 'banksPage'
+  if (pathname === '/market') return 'marketPage'
+  if (pathname.startsWith('/market/')) return 'marketBankPage'
   if (pathname === '/prompt') return 'promptPage'
   if (pathname === '/tools/jd-match') return 'jdMatch'
   if (pathname.startsWith('/tools/')) return 'aiTool'

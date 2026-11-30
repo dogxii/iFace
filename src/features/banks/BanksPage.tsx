@@ -1,14 +1,15 @@
 import {
   ArrowUpCircle,
   CircleAlert,
+  Copy,
   Download,
   ExternalLink,
   FileUp,
   MoreHorizontal,
   RefreshCw,
   RotateCcw,
+  Store,
   Trash2,
-  TriangleAlert,
 } from 'lucide-react'
 import { type FormEvent, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -28,7 +29,6 @@ import type { InstalledBank } from '@/types'
 import {
   Box,
   Button,
-  Callout,
   cn,
   Dialog,
   DialogClose,
@@ -45,16 +45,8 @@ import {
   Tag,
   toast,
 } from '@/ui'
-import {
-  bankHomepage,
-  bankSourceLine,
-  diffSummary,
-  issueText,
-  ORIGIN_LABEL,
-  sampleQuestions,
-} from './bankPage'
-
-const DIFFICULTY = ['', '初级', '中级', '高级']
+import { BankPreview } from './BankPreview'
+import { bankHomepage, bankSourceLine, ORIGIN_LABEL } from './bankPage'
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
@@ -133,6 +125,12 @@ export default function BanksPage() {
                 <Link to="/import">
                   <FileUp />
                   导入题目
+                </Link>
+              </Button>
+              <Button asChild variant="primary">
+                <Link to="/market">
+                  <Store />
+                  题库市场
                 </Link>
               </Button>
             </>
@@ -449,113 +447,31 @@ function InstallDialog({ plan, onClose }: { plan: InstallPlan | null; onClose: (
           </>
         }
       >
-        {plan ? (
-          <div className="flex flex-col gap-5">
-            {bank ? (
-              <>
-                {bank.description ? (
-                  <p className="text-sm leading-relaxed text-fg-muted">{bank.description}</p>
-                ) : null}
-
-                {plan.diff ? (
-                  <Callout
-                    tone={plan.removedWithData > 0 ? 'warning' : 'neutral'}
-                    title={diffSummary(plan.diff)}
-                  >
-                    {plan.removedWithData > 0
-                      ? `移除的题目里有 ${plan.removedWithData} 道有学习记录或笔记。这些数据会保留，但题目不再显示。`
-                      : '学习记录、笔记和标注都会保留。'}
-                  </Callout>
-                ) : null}
-
-                <section className="flex flex-col gap-2">
-                  <h3 className="flex items-baseline justify-between text-xs text-fg-subtle">
-                    <span className="font-medium">{bank.modules.length} 个模块</span>
-                    <span className="tabular-nums">
-                      {bank.questionCount} 道题 · {bank.license}
-                    </span>
-                  </h3>
-                  <p className="text-sm leading-relaxed text-fg">
-                    {bank.modules.map((mod) => mod.name).join('、')}
-                  </p>
-                </section>
-
-                <section className="flex flex-col gap-2">
-                  <h3 className="text-xs font-medium text-fg-subtle">题目示例</h3>
-                  <ul className="flex flex-col gap-2.5">
-                    {sampleQuestions(bank).map((item) => (
-                      <li key={`${item.module}-${item.question}`} className="flex gap-2.5">
-                        <span className="mt-2 size-1 shrink-0 rounded-full bg-fg-subtle" />
-                        <div className="min-w-0">
-                          <p className="line-clamp-2 text-sm text-fg">{item.question}</p>
-                          <p className="text-xs text-fg-subtle">
-                            {item.module} · {DIFFICULTY[item.difficulty]}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              </>
-            ) : null}
-
-            <IssueList
-              tone="danger"
-              title={bank ? `${plan.errors.length} 处内容会被跳过` : '无法安装'}
-              items={plan.errors.map(issueText)}
-              open={!bank}
-            />
-            <IssueList
-              tone="warning"
-              title={`${plan.warnings.length} 条提醒`}
-              items={plan.warnings.map(issueText)}
-            />
-          </div>
-        ) : null}
+        {plan ? <BankPreview plan={plan} /> : null}
       </DialogContent>
     </Dialog>
   )
 }
 
-function IssueList({
-  tone,
-  title,
-  items,
-  open = false,
-}: {
-  tone: 'warning' | 'danger'
-  title: string
-  items: string[]
-  open?: boolean
-}) {
-  if (items.length === 0) return null
-  return (
-    <details className="group -mt-2 rounded-lg border border-line" open={open}>
-      <summary
-        className={cn(
-          'flex cursor-pointer list-none items-center gap-1.5 px-3 py-2 text-xs font-medium select-none',
-          tone === 'warning' ? 'text-warning' : 'text-danger',
-        )}
-      >
-        <TriangleAlert className="size-3.5" />
-        {title}
-        <span className="ml-auto font-normal text-fg-subtle group-open:hidden">展开</span>
-      </summary>
-      <ul className="max-h-40 overflow-y-auto border-t border-line px-3 py-2 text-xs leading-relaxed text-fg-muted">
-        {items.map((item, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: messages may repeat
-          <li key={index} className="py-0.5">
-            {item}
-          </li>
-        ))}
-      </ul>
-    </details>
-  )
-}
-
 // ─── Sidebar ────────────────────────────────────────────────────────────────────
 
+function badgeSnippet(): string {
+  const origin = window.location.origin
+  return `[![iFace 添加题库](${origin}/badge/add-to-iface.svg)](${origin}/market/gh/<owner>/<repo>)`
+}
+
 function PublishGuide() {
+  const copyBadge = async () => {
+    try {
+      await navigator.clipboard.writeText(badgeSnippet())
+      toast.success('已复制徽章代码', {
+        description: '把 <owner>/<repo> 换成你的仓库，贴进 README。',
+      })
+    } catch {
+      toast.error('复制失败')
+    }
+  }
+
   return (
     <Box>
       <div className="border-b border-line px-4 py-3">
@@ -564,7 +480,22 @@ function PublishGuide() {
       <ol className="flex list-decimal flex-col gap-1.5 py-3 pr-4 pl-8 text-sm leading-relaxed text-fg-muted">
         <li>在「导入题目」里整理好本地题库，导出为题库包</li>
         <li>新建公开 GitHub 仓库，把文件放到根目录并命名为 iface-bank.json</li>
-        <li>给仓库加上 topic「iface-bank」，别人就能用 owner/repo 安装</li>
+        <li>给仓库加上 topic「iface-bank」，几分钟后就会出现在题库市场</li>
+        <li>
+          在 README 里放上徽章，别人点一下就能安装
+          <button
+            type="button"
+            onClick={copyBadge}
+            className="mt-1.5 flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label="复制徽章代码"
+          >
+            <img src="/badge/add-to-iface.svg" alt="" width={124} height={24} />
+            <span className="flex items-center gap-1 text-xs text-accent">
+              <Copy className="size-3" />
+              复制代码
+            </span>
+          </button>
+        </li>
       </ol>
       <div className="border-t border-line px-4 py-2.5">
         <a

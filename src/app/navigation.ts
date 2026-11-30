@@ -8,6 +8,7 @@ import {
   Mic,
   PenLine,
   Sparkles,
+  Store,
   Target,
 } from 'lucide-react'
 
@@ -32,6 +33,7 @@ export const PRIMARY_NAV: NavItem[] = [
 export const TOOL_NAV: NavItem[] = [
   { path: '/tools', label: 'AI 工具箱', icon: Sparkles, match: ['/tools/'] },
   { path: '/prompt', label: '出题', icon: FlaskConical },
+  { path: '/market', label: '题库市场', icon: Store },
   { path: '/banks', label: '题库管理', icon: Library },
   { path: '/import', label: '导入题目', icon: Download },
 ]

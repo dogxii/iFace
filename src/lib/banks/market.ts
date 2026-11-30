@@ -3,7 +3,7 @@
  *
  * Search goes to iFace's cached proxy (`api/market`) first and to the GitHub search API when the
  * proxy is missing (self-hosted, `bun dev`). Both answer in GitHub's shape, mapped here.
- * `public/market/curation.json` pins featured banks and hides blocked ones.
+ * `public/market-curation.json` pins featured banks and hides blocked ones.
  */
 import { type Fetch, marketEndpoint, RemoteError } from './remote'
 
@@ -119,7 +119,7 @@ let curationRequest: Promise<Curation> | null = null
 
 /** The curation list shipped with this deployment; empty when it can't be read. */
 export function loadCuration(fetcher: Fetch = fetch): Promise<Curation> {
-  curationRequest ??= fetcher('/market/curation.json')
+  curationRequest ??= fetcher('/market-curation.json')
     .then((response) => (response.ok ? response.json() : null))
     .then(parseCuration)
     .catch(() => {
