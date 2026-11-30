@@ -5,32 +5,13 @@
  * inline questions, so restoring it runs the same validator as installing any other bank.
  */
 import { parseQuestionKey } from '@/data/bank/ids'
-import { BANK_FORMAT, BANK_SCHEMA_URL, type BankQuestion } from '@/data/bank/schema'
+import { type InlineBankPackage, resolvedToPackage } from '@/data/bank/package'
+import type { BankQuestion } from '@/data/bank/schema'
 import { type ResolvedBank, resolveBank } from '@/data/bank/validate'
 import type { InstalledBank, Question, StoredLearningChecks } from '@/types'
 import { type BankRecords, bankRecords } from './records'
 
-/** Single-file `iface-bank@1` package: the manifest with every module's questions inline. */
-export interface InlineBankPackage {
-  $schema?: string
-  format: typeof BANK_FORMAT
-  name: string
-  description?: string
-  version: string
-  license: string
-  authors?: string[]
-  language?: string
-  tags?: string[]
-  homepage?: string
-  modules: {
-    id: string
-    name: string
-    description?: string
-    icon?: string
-    color?: string
-    questions: BankQuestion[]
-  }[]
-}
+export { type InlineBankPackage, resolvedToPackage }
 
 /** Rebuilds the package content of an installed bank from its stored rows. */
 export function storedToResolved(
@@ -80,31 +61,6 @@ export function storedToResolved(
     questionCount: modules.reduce((sum, mod) => sum + mod.questions.length, 0),
     bytes: 0,
     files: [],
-  }
-}
-
-export function resolvedToPackage(bank: ResolvedBank): InlineBankPackage {
-  return {
-    $schema: BANK_SCHEMA_URL,
-    format: BANK_FORMAT,
-    name: bank.name,
-    ...(bank.description ? { description: bank.description } : {}),
-    version: bank.version,
-    license: bank.license,
-    ...(bank.authors.length ? { authors: bank.authors } : {}),
-    ...(bank.language !== 'zh-CN' ? { language: bank.language } : {}),
-    ...(bank.tags.length ? { tags: bank.tags } : {}),
-    ...(bank.homepage ? { homepage: bank.homepage } : {}),
-    modules: bank.modules
-      .filter((mod) => mod.questions.length > 0)
-      .map((mod) => ({
-        id: mod.id,
-        name: mod.name,
-        ...(mod.description ? { description: mod.description } : {}),
-        ...(mod.icon ? { icon: mod.icon } : {}),
-        ...(mod.color ? { color: mod.color } : {}),
-        questions: mod.questions,
-      })),
   }
 }
 

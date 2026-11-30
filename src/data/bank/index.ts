@@ -1,5 +1,6 @@
 export * from './checksMarkdown'
 export * from './ids'
 export * from './markdown'
+export * from './package'
 export * from './schema'
 export * from './validate'
