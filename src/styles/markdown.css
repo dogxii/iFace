@@ -198,4 +198,30 @@
     font-size: 12px;
     line-height: 1.5;
   }
+
+  .markdown :where(.markdown-image-blocked) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 12px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px dashed var(--color-line-strong);
+    background: transparent;
+    color: var(--color-fg-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  .markdown :where(.markdown-image-blocked):hover {
+    color: var(--color-fg);
+    border-color: var(--color-fg-subtle);
+  }
+
+  .markdown :where(.markdown-image-blocked) svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
 }

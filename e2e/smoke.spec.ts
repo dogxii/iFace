@@ -364,7 +364,13 @@ test('keyboard shortcuts work as soon as a question opens', async ({ page }) => 
 })
 
 /** Serves a fake GitHub repository `e2e/go-bank` whose default branch points at `sha`. */
-async function mockGithubBank(page: Page, sha: string, version: string, questions: string[]) {
+async function mockGithubBank(
+  page: Page,
+  sha: string,
+  version: string,
+  questions: string[],
+  answerExtra = '',
+) {
   const manifest = {
     format: 'iface-bank@1',
     name: 'E2E Go',
@@ -374,7 +380,10 @@ async function mockGithubBank(page: Page, sha: string, version: string, question
     modules: [{ id: 'basics', name: 'E2E 基础', questions: 'questions/basics.md' }],
   }
   const markdown = questions
-    .map((title, i) => `<!-- id: q${i + 1}; difficulty: 1 -->\n# ${title}\n\n答案 ${i + 1}\n`)
+    .map(
+      (title, i) =>
+        `<!-- id: q${i + 1}; difficulty: 1 -->\n# ${title}\n\n答案 ${i + 1}\n${answerExtra}`,
+    )
     .join('\n')
   await page.unroute('https://api.github.com/**')
   await page.unroute('https://raw.githubusercontent.com/**')
@@ -440,4 +449,77 @@ test('a GitHub bank installs, updates and is kept in backups', async ({ page }) 
       origin: expect.objectContaining({ kind: 'github', sha: 'b'.repeat(40) }),
     }),
   )
+})
+
+test('the market finds a community bank, previews it and installs it', async ({ page }) => {
+  await mockGithubBank(
+    page,
+    'c'.repeat(40),
+    '1.0.0',
+    ['e2e 市场题一', 'e2e 市场题二'],
+    '\n![示意图](https://img.e2e.test/a.png)\n',
+  )
+  const searches: string[] = []
+  await page.route('**/api/market?**', (route) => {
+    const url = new URL(route.request().url())
+    // Bank files fall through to the preview server (the SPA page), like `bun dev`.
+    if (url.searchParams.has('repo') || url.searchParams.has('file')) return route.continue()
+    searches.push(url.searchParams.get('q') ?? '')
+    return route.fulfill({
+      headers: { 'X-IFace-Market': '1', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        total_count: 1,
+        items: [
+          {
+            full_name: 'e2e/go-bank',
+            owner: { login: 'e2e' },
+            description: 'E2E 社区 Go 题库',
+            html_url: 'https://github.com/e2e/go-bank',
+            stargazers_count: 1234,
+            pushed_at: new Date().toISOString(),
+            license: { spdx_id: 'MIT' },
+            topics: ['iface-bank'],
+          },
+        ],
+      }),
+    })
+  })
+
+  await page.goto('/')
+  await page.getByRole('button', { name: '工具' }).click()
+  await page.getByRole('menuitem', { name: '题库市场' }).click()
+  await expect(page).toHaveURL(/\/market$/)
+  await expect(page.getByRole('region', { name: '官方题库' })).toBeVisible({ timeout: 20_000 })
+
+  await page.getByRole('searchbox', { name: '搜索题库' }).fill('go')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/market\?q=go$/)
+  const card = page.getByRole('link', { name: /go-bank/ })
+  await expect(card).toContainText('1.2k')
+  await expect.poll(() => searches).toContain('go')
+
+  await card.click()
+  await expect(page).toHaveURL(/\/market\/gh\/e2e\/go-bank$/)
+  await expect(page.getByRole('heading', { name: 'E2E Go' })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByText('e2e 市场题二')).toBeVisible()
+  await page.getByRole('button', { name: '安装', exact: true }).click()
+  await expect(page.getByText('已安装最新版本')).toBeVisible()
+
+  await page.getByRole('button', { name: '题库市场' }).click()
+  await expect(page).toHaveURL(/\/market\?q=go$/)
+  await expect(card).toContainText('已安装')
+
+  // Images from other sites in a community bank wait for a click.
+  let imageRequested = false
+  await page.route('https://img.e2e.test/**', (route) => {
+    imageRequested = true
+    return route.fulfill({ status: 404, body: '' })
+  })
+  await page.goto('/questions/gh.e2e.go-bank:q1')
+  await page.getByRole('button', { name: /查看参考答案/ }).click({ timeout: 20_000 })
+  const blocked = page.getByRole('button', { name: /外部图片 · img\.e2e\.test/ })
+  await expect(blocked).toBeVisible({ timeout: 20_000 })
+  expect(imageRequested).toBe(false)
+  await blocked.click()
+  await expect(page.getByRole('img', { name: '示意图' })).toBeAttached()
 })

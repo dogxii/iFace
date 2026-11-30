@@ -17,6 +17,7 @@ import { getQuestionFlag, getQuestionNote, setQuestionStarred } from '@/lib/db'
 import { type LearningCheckQuestion, loadLearningChecksForQuestion } from '@/lib/learningCheck'
 import { createPracticeSessionPath, readPracticeSession } from '@/lib/practiceSession'
 import { useAIStore } from '@/store/useAIStore'
+import { useLibraryState } from '@/store/useLibraryStore'
 import { clearSessionReview, useStudyStore } from '@/store/useStudyStore'
 import { useUIState } from '@/store/useUIStore'
 import type { StudyStatus } from '@/types'
@@ -155,6 +156,11 @@ export default function QuestionDetail() {
 
   // ── Answer ───────────────────────────────────────────────────────────────
   const answer = useAnswerOverride(id, question)
+  // Images in community banks load on click, so their authors can't track readers.
+  const externalImages = useLibraryState((state) => {
+    const kind = state.banks.find((bank) => bank.id === question?.bankId)?.origin.kind
+    return kind === 'github' || kind === 'url' ? 'ask' : 'load'
+  })
   const answerSkeletonVisible = useDelayedFlag(answer.loading)
   const hasLearningCheck = learningChecks.length > 0
   const displayedAnswerHash = hashAnswerText(answer.displayedText)
@@ -652,7 +658,10 @@ export default function QuestionDetail() {
                   className="prose answer-annotation-content relative min-w-0"
                   aria-label="答案内容"
                 >
-                  <MarkdownRenderer content={answer.displayedText} />
+                  <MarkdownRenderer
+                    content={answer.displayedText}
+                    externalImages={externalImages}
+                  />
                 </section>
               )}
 

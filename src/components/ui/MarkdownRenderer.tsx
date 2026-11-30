@@ -1,13 +1,17 @@
-import { useCallback, useState } from 'react'
+import { ImageIcon } from 'lucide-react'
+import { type ComponentProps, useCallback, useState } from 'react'
 import type { Components } from 'react-markdown'
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight'
 import remarkGfm from 'remark-gfm'
+import { externalImageHost } from '@/lib/externalImage'
 
 export interface MarkdownRendererProps {
   content: string
   className?: string
   resolveImageSrc?: (src: string) => string | undefined
+  /** `ask`: images from other sites wait for a click (community banks). */
+  externalImages?: 'load' | 'ask'
 }
 
 const LOCAL_NOTE_IMAGE_SRC_PREFIX = 'iface-note-image:'
@@ -131,10 +135,31 @@ function transformMarkdownUrl(value: string, key: string) {
   return defaultUrlTransform(value)
 }
 
+function ExternalImage({
+  host,
+  alt,
+  ...props
+}: Omit<ComponentProps<'img'>, 'alt'> & { host: string; alt: string }) {
+  const [shown, setShown] = useState(false)
+  if (shown) return <img alt={alt} {...props} />
+  return (
+    <button
+      type="button"
+      className="markdown-image-blocked"
+      onClick={() => setShown(true)}
+      title={alt || undefined}
+    >
+      <ImageIcon aria-hidden />
+      外部图片 · {host}，点击加载
+    </button>
+  )
+}
+
 export function MarkdownRenderer({
   content,
   className = '',
   resolveImageSrc,
+  externalImages = 'load',
 }: MarkdownRendererProps) {
   const markdownComponents: Components = {
     ...components,
@@ -149,6 +174,11 @@ export function MarkdownRenderer({
         return <span className="markdown-image-missing">本地图片不可用</span>
       }
 
+      const host =
+        externalImages === 'ask' ? externalImageHost(resolvedSrc, window.location.origin) : null
+      if (host) {
+        return <ExternalImage host={host} src={resolvedSrc} alt={alt ?? ''} {...props} />
+      }
       return <img src={resolvedSrc} alt={alt ?? ''} loading="lazy" {...props} />
     },
   }
