@@ -50,8 +50,15 @@ export function DropdownMenuItem({
       )}
       {...props}
     >
-      {children}
-      {shortcut ? <Kbd className="ml-auto">{shortcut}</Kbd> : null}
+      {/* With asChild, Radix's Slot needs exactly one child, so the shortcut can't ride along. */}
+      {props.asChild ? (
+        children
+      ) : (
+        <>
+          {children}
+          {shortcut ? <Kbd className="ml-auto">{shortcut}</Kbd> : null}
+        </>
+      )}
     </M.Item>
   )
 }
