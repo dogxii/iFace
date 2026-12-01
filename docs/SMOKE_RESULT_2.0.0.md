@@ -15,7 +15,7 @@
 `bun run check:all` 中各子门禁的结果：
 
 - `bun run check`：通过，Biome 检查 253 个文件无错误。
-- `bun run test`：通过，Vitest 47 个文件、243 个用例（含 `api/_market.js` 和 `iface-bank` 命令行）。
+- `bun run test`：通过，Vitest 47 个文件、244 个用例（含 `api/_market.js` 和 `iface-bank` 命令行）。
 - `bun run check:version`：通过，`package.json`、README 徽章、Roadmap、本记录和设置页版本展示一致。
 - `bun run check:release`：通过。
 - `bun run check:quality-gate`：通过，`check:all` 子门禁顺序、发版脚本和本记录的门禁列表一致。
@@ -29,7 +29,7 @@
 
 额外：
 
-- `bun run test:e2e`：通过，19 个 Playwright smoke 用例（含 1.5 数据升级、本地题库导入、模拟 GitHub 题库安装 / 更新 / 备份、题库市场搜索 → 详情 → 安装 → 外部图片拦截、一个手机视口用例）。
+- `bun run test:e2e`：通过，20 个 Playwright smoke 用例（含 1.5 数据升级、本地题库导入、模拟 GitHub 题库安装 / 更新 / 备份、题库排序、题库市场搜索 → 详情 → 安装 → 外部图片拦截、一个手机视口用例）。
 - `bun run build:cli`：通过；`node packages/iface-bank/dist/cli.js` 在 Node 22 下通过软链接调用（与 npx 相同），`init`、`validate`、`stats`、`pack` 正常，模板零问题通过校验。
 
 ## 外部服务 Smoke（待补齐）
