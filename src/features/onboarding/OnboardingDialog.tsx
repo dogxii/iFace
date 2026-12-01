@@ -247,7 +247,9 @@ function BanksStep() {
       <div className="flex flex-col gap-1 text-sm leading-relaxed text-fg-muted">
         <p>⚙️ 这里是题库设置，你可以停用暂时不需要的题库，</p>
         <p>不要有任何顾虑！停用之后仍然可以在设置页面重新启用 ✅</p>
-        <p className="text-fg-subtle">（之后还可以导入自己的题目，或安装社区分享的题库）</p>
+        <p className="text-fg-subtle">
+          （之后可以在「工具 → 题库市场」安装社区分享的题库，或导入自己的题目）
+        </p>
       </div>
 
       <div className="flex flex-wrap gap-1.5">
