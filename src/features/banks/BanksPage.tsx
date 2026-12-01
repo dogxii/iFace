@@ -1,4 +1,6 @@
 import {
+  ArrowDown,
+  ArrowUp,
   ArrowUpCircle,
   CircleAlert,
   Copy,
@@ -46,7 +48,7 @@ import {
   toast,
 } from '@/ui'
 import { BankPreview } from './BankPreview'
-import { bankHomepage, bankSourceLine, ORIGIN_LABEL } from './bankPage'
+import { bankHomepage, bankSourceLine, moveBank, ORIGIN_LABEL } from './bankPage'
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
@@ -227,6 +229,15 @@ function InstalledBanks({
   onUpdate: (source: BankSource) => Promise<boolean>
 }) {
   const setBankEnabled = useLibraryState((s) => s.setBankEnabled)
+  const setBankOrder = useLibraryState((s) => s.setBankOrder)
+  const move = (bank: InstalledBank, delta: -1 | 1) =>
+    void setBankOrder(
+      moveBank(
+        banks.map((item) => item.id),
+        bank.id,
+        delta,
+      ),
+    )
   const [pending, setPending] = useState<InstalledBank | null>(null)
   const [removing, setRemoving] = useState(false)
 
@@ -263,7 +274,7 @@ function InstalledBanks({
         <p className="px-4 py-6 text-center text-sm text-fg-subtle">还没有安装题库</p>
       ) : (
         <ul aria-label="已安装的题库" className="flex flex-col divide-y divide-line">
-          {banks.map((bank) => {
+          {banks.map((bank, index) => {
             const source = sourceOfBank(bank)
             const homepage = bankHomepage(bank)
             const sourceLine = bankSourceLine(bank)
@@ -326,6 +337,18 @@ function InstalledBanks({
                           </a>
                         </DropdownMenuItem>
                       ) : null}
+                      <DropdownMenuItem disabled={index === 0} onSelect={() => move(bank, -1)}>
+                        <ArrowUp />
+                        上移
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        disabled={index === banks.length - 1}
+                        onSelect={() => move(bank, 1)}
+                      >
+                        <ArrowDown />
+                        下移
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
                       <DropdownMenuItem onSelect={() => void exportBank(bank)}>
                         <Download />
                         导出为题库包

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { ResolvedBank } from '@/data/bank/validate'
-import { bankHomepage, bankSourceLine, diffSummary, issueText, sampleQuestions } from './bankPage'
+import {
+  bankHomepage,
+  bankSourceLine,
+  diffSummary,
+  issueText,
+  moveBank,
+  sampleQuestions,
+} from './bankPage'
 
 const q = (id: string) => ({ id, difficulty: 1 as const, question: id, answer: 'a', tags: [] })
 
@@ -57,5 +64,15 @@ describe('bank page helpers', () => {
     expect(
       bankSourceLine({ origin: { kind: 'bundled', file: 'f', hash: 'h' }, version: '1.0.0' }),
     ).toBe('')
+  })
+})
+
+describe('moveBank', () => {
+  it('swaps a bank with its neighbour and stops at the ends', () => {
+    expect(moveBank(['a', 'b', 'c'], 'b', -1)).toEqual(['b', 'a', 'c'])
+    expect(moveBank(['a', 'b', 'c'], 'b', 1)).toEqual(['a', 'c', 'b'])
+    expect(moveBank(['a', 'b', 'c'], 'a', -1)).toEqual(['a', 'b', 'c'])
+    expect(moveBank(['a', 'b', 'c'], 'c', 1)).toEqual(['a', 'b', 'c'])
+    expect(moveBank(['a', 'b'], 'x', 1)).toEqual(['a', 'b'])
   })
 })

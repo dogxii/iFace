@@ -33,6 +33,8 @@ interface LibraryState {
 
   reload: () => Promise<void>
   setBankEnabled: (bankId: string, enabled: boolean) => Promise<void>
+  /** Display order: banks listed first come first everywhere. */
+  setBankOrder: (bankIds: readonly string[]) => Promise<void>
   /** Enables exactly these banks (onboarding). */
   setEnabledBanks: (bankIds: readonly string[]) => Promise<void>
 }
@@ -94,6 +96,16 @@ export const useLibraryState = create<LibraryState>()((set, get) => ({
     const bank = get().banks.find((item) => item.id === bankId)
     if (!bank || bank.enabled === enabled) return
     await putBank({ ...bank, enabled })
+    await get().reload()
+    announce()
+  },
+
+  async setBankOrder(bankIds) {
+    const byId = new Map(get().banks.map((bank) => [bank.id, bank]))
+    for (const [order, id] of bankIds.entries()) {
+      const bank = byId.get(id)
+      if (bank && bank.order !== order) await putBank({ ...bank, order })
+    }
     await get().reload()
     announce()
   },

@@ -70,3 +70,13 @@ export function bankSourceLine(bank: Pick<InstalledBank, 'origin' | 'version'>):
   if (origin.kind === 'url') return `${new URL(origin.url).host} · v${bank.version}`
   return ''
 }
+
+/** Bank ids after moving `id` one place up (-1) or down (+1); unchanged at either end. */
+export function moveBank(ids: readonly string[], id: string, delta: -1 | 1): string[] {
+  const from = ids.indexOf(id)
+  const to = from + delta
+  if (from === -1 || to < 0 || to >= ids.length) return [...ids]
+  const next = [...ids]
+  ;[next[from], next[to]] = [next[to], next[from]]
+  return next
+}

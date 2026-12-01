@@ -523,3 +523,16 @@ test('the market finds a community bank, previews it and installs it', async ({ 
   await blocked.click()
   await expect(page.getByRole('img', { name: '示意图' })).toBeAttached()
 })
+
+test('installed banks can be reordered', async ({ page }) => {
+  await page.goto('/banks')
+  const rows = page.getByRole('list', { name: '已安装的题库' }).getByRole('listitem')
+  await expect(rows.nth(1)).toContainText('Golang', { timeout: 20_000 })
+  await page.getByRole('button', { name: 'Golang 的更多操作' }).click()
+  await page.getByRole('menuitem', { name: '上移' }).click()
+  await expect(rows.first()).toContainText('Golang')
+  await page.reload()
+  await expect(rows.first()).toContainText('Golang', { timeout: 20_000 })
+  await page.getByRole('button', { name: 'Golang 的更多操作' }).click()
+  await expect(page.getByRole('menuitem', { name: '上移' })).toBeDisabled()
+})
