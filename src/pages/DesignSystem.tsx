@@ -20,7 +20,6 @@ import {
   Trash2,
 } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
-import { BrandMark } from '@/components/BrandMark'
 import { ModuleMark } from '@/components/ModuleMark'
 import { initLibraryStore, useLibraryState } from '@/store/useLibraryStore'
 import {
@@ -713,8 +712,7 @@ export default function DesignSystem() {
           <Section id="shell" title="应用外壳">
             <div className="flex h-[360px] flex-col overflow-hidden rounded-xl border border-line">
               <div className="flex h-13 shrink-0 items-center gap-1 border-b border-line bg-canvas/85 px-5">
-                <span className="mr-2 flex items-center gap-2 text-md font-semibold tracking-tight">
-                  <BrandMark className="size-5.5" />
+                <span className="mr-2 flex items-center text-md font-semibold tracking-tight">
                   iFace
                 </span>
                 {['概览', '题库', '练习', '薄弱点', '模拟面试', '工具'].map((label) => (

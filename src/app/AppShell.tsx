@@ -1,7 +1,6 @@
 import { ChevronDown, Menu, Search, Settings } from 'lucide-react'
 import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { BrandMark } from '@/components/BrandMark'
 import { CommandPalette } from '@/features/command-palette/CommandPalette'
 import { PALETTE_SHORTCUT } from '@/features/command-palette/shortcut'
 import { useGistAutoSync } from '@/features/settings/useGistSync'
@@ -33,9 +32,8 @@ function Brand() {
     <NavLink
       to="/"
       onPointerEnter={() => preloadPath('/')}
-      className="mr-2 flex h-9 shrink-0 items-center gap-2 rounded-md text-md font-semibold tracking-tight text-fg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="mr-2 flex h-9 shrink-0 items-center rounded-md text-md font-semibold tracking-tight text-fg outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <BrandMark className="size-5.5" />
       iFace
     </NavLink>
   )

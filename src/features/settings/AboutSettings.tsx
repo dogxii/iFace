@@ -1,5 +1,4 @@
 import { ArrowUpRight, Compass } from 'lucide-react'
-import { BrandMark } from '@/components/BrandMark'
 import { useUIState } from '@/store/useUIStore'
 import { Button, Kbd } from '@/ui'
 import { ABOUT_LINKS, SHORTCUT_GROUPS } from './about'
@@ -10,8 +9,7 @@ export function AboutSettings() {
 
   return (
     <SettingsBody>
-      <section className="flex items-center gap-4 border-b border-line pt-1 pb-6">
-        <BrandMark className="size-14" />
+      <section className="border-b border-line pt-1 pb-6">
         <div className="min-w-0">
           <p className="flex items-baseline gap-2">
             <span className="text-lg font-semibold tracking-tight text-fg">iFace</span>

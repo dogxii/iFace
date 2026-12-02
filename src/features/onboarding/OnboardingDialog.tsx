@@ -15,7 +15,6 @@ import { Dialog as D } from 'radix-ui'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ThemeSegmentedControl } from '@/app/themeOptions'
-import { BrandMark } from '@/components/BrandMark'
 import { HUE_CLASSES } from '@/components/ModuleMark'
 import { PALETTE_SHORTCUT } from '@/features/command-palette/shortcut'
 import type { ModuleHue } from '@/lib/moduleHue'
@@ -129,7 +128,6 @@ function OnboardingSteps({ onClose }: { onClose: () => void }) {
           )}
         />
         <div className="mt-5 flex items-center gap-2.5">
-          <BrandMark className="size-7" />
           <D.Title className="text-xl font-semibold tracking-tight text-fg">{step.title}</D.Title>
           <span className="ml-auto text-xs text-fg-subtle tabular-nums">
             {stepIndex + 1} / {STEPS.length}
