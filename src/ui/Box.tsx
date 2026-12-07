@@ -87,7 +87,7 @@ export function Stat({
         {indicator}
         {label}
       </div>
-      <div className="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-fg">
+      <div className="mt-2 text-2xl font-semibold tabular-nums text-fg">
         {value}
         {unit ? (
           <span className="ml-1 text-sm font-normal tracking-normal text-fg-subtle">{unit}</span>
@@ -115,7 +115,7 @@ const STAT_ICON_TONE = {
   danger: 'bg-danger-subtle text-danger',
 } as const
 
-/** A stat in its own card with a tinted icon, as on the iFace 1.4 dashboard. */
+/** A stat in its own card with an icon tile; keep the tile gray unless its color means something. */
 export function StatCard({
   icon,
   tone = 'neutral',
@@ -146,10 +146,10 @@ export function StatCard({
       </span>
       <div className="min-w-0">
         <div className="text-xs text-fg-subtle">{label}</div>
-        <div className="text-xl leading-7 font-bold tracking-tight tabular-nums text-fg">
+        <div className="truncate text-xl leading-7 font-semibold whitespace-nowrap tabular-nums text-fg">
           {value}
           {unit ? (
-            <span className="ml-0.5 text-sm font-semibold tracking-normal">{unit}</span>
+            <span className="ml-0.5 text-sm font-medium">{unit}</span>
           ) : null}
         </div>
         {hint ? <div className="truncate text-2xs text-fg-subtle">{hint}</div> : null}
