@@ -54,7 +54,9 @@ export function buildGitHubOAuthUrl(): string {
     throw new Error('VITE_GITHUB_CLIENT_ID is not set')
   }
   // Random state to protect against CSRF
-  const state = Math.random().toString(36).slice(2) + Date.now().toString(36)
+  const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+    b.toString(16).padStart(2, '0'),
+  ).join('')
   try {
     sessionStorage.setItem('iface_oauth_state', state)
   } catch {}
