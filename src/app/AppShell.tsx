@@ -333,13 +333,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const setMobileNavOpen = useUIState((s) => s.setMobileNavOpen)
 
   return (
-    <div className="min-h-dvh bg-canvas text-fg">
+    <div className="min-h-dvh bg-page text-fg">
       <TopNav />
       <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
         <SheetContent title="iFace" width={280} className="md:hidden">
           <div className="flex h-full flex-col p-2.5">
             <MobileNav onNavigate={() => setMobileNavOpen(false)} />
-            <div className="mt-auto border-t border-line pt-3 pb-1">
+            <div className="mt-auto rounded-xl bg-subtle py-3">
               <TodayGoal />
             </div>
           </div>

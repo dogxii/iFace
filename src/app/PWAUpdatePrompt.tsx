@@ -24,7 +24,7 @@ export function PWAUpdatePrompt() {
   return (
     <output
       aria-live="polite"
-      className="fixed inset-x-4 bottom-4 z-[90] flex items-start gap-3 rounded-xl border border-line bg-elevated p-3.5 shadow-popover animate-scale-in sm:left-auto sm:w-[360px]"
+      className="fixed inset-x-4 bottom-4 z-[90] flex items-start gap-3 rounded-2xl bg-elevated p-4 shadow-popover animate-toast-in sm:left-auto sm:w-[360px]"
     >
       <span
         className={cn(
@@ -35,10 +35,10 @@ export function PWAUpdatePrompt() {
         {isUpdate ? <RefreshCw /> : <CircleCheck />}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-fg">
+        <p className="text-base font-medium text-fg">
           {isUpdate ? '新版本已准备好' : '已可离线使用'}
         </p>
-        <p className="mt-0.5 text-xs text-fg-muted">
+        <p className="mt-0.5 text-sm text-fg-muted">
           {isUpdate ? '刷新后即可使用最新版本。' : '核心资源已缓存，断网时也能继续打开。'}
         </p>
         <div className="mt-2.5 flex flex-wrap gap-2">

@@ -36,7 +36,7 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
     return (
       <div className="flex min-h-[70dvh] items-center justify-center px-4 py-16">
         <div className="flex max-w-md flex-col items-center gap-3 text-center">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-warning-subtle text-warning">
+          <span className="flex size-11 items-center justify-center rounded-xl bg-muted text-fg-muted">
             <TriangleAlert className="size-5" />
           </span>
           <h1 className="text-lg font-semibold text-fg">页面加载遇到问题</h1>
