@@ -4,8 +4,9 @@ import type { ReactNode } from 'react'
 import { cn } from './cn'
 import { Kbd } from './Kbd'
 
+/** Floating panels spring out from their trigger (PawKit). */
 const popoverSurface =
-  'z-50 rounded-xl border border-line bg-elevated shadow-popover outline-none data-[state=open]:animate-scale-in data-[state=closed]:animate-fade-out'
+  'z-50 rounded-xl bg-elevated text-fg shadow-popover outline-none data-[state=open]:animate-pop-in data-[state=closed]:animate-pop-out'
 
 export const DropdownMenu = M.Root
 export const DropdownMenuTrigger = M.Trigger
@@ -24,7 +25,11 @@ export function DropdownMenuContent({
       <M.Content
         sideOffset={sideOffset}
         align={align}
-        className={cn(popoverSurface, 'min-w-44 p-1', className)}
+        className={cn(
+          popoverSurface,
+          'min-w-48 origin-(--radix-dropdown-menu-content-transform-origin) p-1',
+          className,
+        )}
         {...props}
       />
     </M.Portal>
@@ -32,7 +37,7 @@ export function DropdownMenuContent({
 }
 
 const itemBase =
-  'relative flex h-8 cursor-default items-center gap-2 rounded-lg px-2 text-sm text-fg outline-none select-none data-[highlighted]:bg-muted data-[disabled]:pointer-events-none data-[disabled]:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-fg-subtle'
+  'relative flex h-8 cursor-default items-center gap-2 rounded-lg px-2 text-base text-fg outline-none transition-colors duration-75 select-none data-[highlighted]:bg-muted data-[disabled]:pointer-events-none data-[disabled]:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-fg-muted'
 
 export function DropdownMenuItem({
   className,
@@ -72,7 +77,7 @@ export function DropdownMenuCheckboxItem({
     <M.CheckboxItem className={cn(itemBase, 'pr-8', className)} {...props}>
       {children}
       <M.ItemIndicator className="absolute right-2">
-        <Check className="text-fg!" />
+        <Check className="text-accent!" />
       </M.ItemIndicator>
     </M.CheckboxItem>
   )
@@ -87,7 +92,7 @@ export function DropdownMenuRadioItem({
     <M.RadioItem className={cn(itemBase, 'pr-8', className)} {...props}>
       {children}
       <M.ItemIndicator className="absolute right-2">
-        <Check className="text-fg!" />
+        <Check className="text-accent!" />
       </M.ItemIndicator>
     </M.RadioItem>
   )
@@ -98,7 +103,8 @@ export function DropdownMenuLabel({ className, ...props }: M.DropdownMenuLabelPr
 }
 
 export function DropdownMenuSeparator({ className, ...props }: M.DropdownMenuSeparatorProps) {
-  return <M.Separator className={cn('-mx-1 my-1 h-px bg-line', className)} {...props} />
+  // Groups are separated by space and a hairline, never a heavy rule.
+  return <M.Separator className={cn('mx-2 my-1 h-px bg-line', className)} {...props} />
 }
 
 export function DropdownMenuSubTrigger({
@@ -117,7 +123,15 @@ export function DropdownMenuSubTrigger({
 export function DropdownMenuSubContent({ className, ...props }: M.DropdownMenuSubContentProps) {
   return (
     <M.Portal>
-      <M.SubContent className={cn(popoverSurface, 'min-w-40 p-1', className)} {...props} />
+      <M.SubContent
+        sideOffset={6}
+        className={cn(
+          popoverSurface,
+          'min-w-40 origin-(--radix-dropdown-menu-content-transform-origin) p-1',
+          className,
+        )}
+        {...props}
+      />
     </M.Portal>
   )
 }
@@ -131,14 +145,30 @@ export function PopoverContent({ className, sideOffset = 6, ...props }: P.Popove
     <P.Portal>
       <P.Content
         sideOffset={sideOffset}
-        className={cn(popoverSurface, 'w-72 p-4', className)}
+        className={cn(
+          popoverSurface,
+          'w-72 origin-(--radix-popover-content-transform-origin) p-4',
+          className,
+        )}
         {...props}
       />
     </P.Portal>
   )
 }
 
-export const TooltipProvider = T.Provider
+/**
+ * Tooltips wait once, then show at once: the first hover waits `delayDuration`, and moving to a
+ * neighbour within `skipDelayDuration` shows it instantly, like a native toolbar.
+ */
+export function TooltipProvider({
+  delayDuration = 500,
+  skipDelayDuration = 400,
+  ...props
+}: T.TooltipProviderProps) {
+  return (
+    <T.Provider delayDuration={delayDuration} skipDelayDuration={skipDelayDuration} {...props} />
+  )
+}
 
 /** Simple tooltip. Wrap the app (or a subtree) in `TooltipProvider`. */
 export function Tooltip({
@@ -159,10 +189,10 @@ export function Tooltip({
         <T.Content
           side={side}
           sideOffset={6}
-          className="z-50 flex items-center gap-2 rounded-md bg-fg px-2 py-1 text-xs text-canvas shadow-popover data-[state=delayed-open]:animate-fade-in"
+          className="z-50 flex origin-(--radix-tooltip-content-transform-origin) items-center gap-1.5 rounded-md bg-fg px-2 py-1 text-xs font-medium text-page shadow-popover data-[state=closed]:animate-pop-out data-[state=delayed-open]:animate-tip-in"
         >
           {content}
-          {shortcut ? <span className="opacity-60">{shortcut}</span> : null}
+          {shortcut ? <span className="opacity-55">{shortcut}</span> : null}
         </T.Content>
       </T.Portal>
     </T.Root>

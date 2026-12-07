@@ -1,8 +1,16 @@
 import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react'
 import { cn } from './cn'
 
-const fieldBase =
-  'w-full rounded-lg border border-line-strong bg-canvas text-base text-fg placeholder:text-fg-subtle transition-[border-color,box-shadow] outline-none focus-visible:border-accent focus-visible:ring-3 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger'
+/** PawKit's field: filled and borderless; focus adds a soft accent halo. */
+export const fieldFocus =
+  'focus-visible:shadow-[0_0_0_3px_var(--ds-accent-subtle),0_0_0_1px_color-mix(in_oklab,var(--ds-accent)_75%,transparent)] focus-visible:outline-none'
+
+const fieldBase = cn(
+  'w-full min-w-0 bg-muted text-fg placeholder:text-fg-subtle outline-none',
+  'transition-[background-color,box-shadow] duration-150 ease-pk hover:bg-muted-hover focus-visible:bg-muted',
+  fieldFocus,
+  'disabled:cursor-not-allowed disabled:opacity-40 aria-invalid:shadow-[0_0_0_1px_var(--ds-danger)]',
+)
 
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   size?: 'sm' | 'md' | 'lg'
@@ -12,7 +20,11 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   trailing?: ReactNode
 }
 
-const inputSizes = { sm: 'h-7 text-sm', md: 'h-8 text-sm', lg: 'h-10' }
+const inputSizes = {
+  sm: 'h-7 rounded-md text-sm',
+  md: 'h-9 rounded-lg text-base',
+  lg: 'h-11 rounded-xl text-md',
+}
 
 export function Input({
   className,
@@ -31,7 +43,7 @@ export function Input({
   return (
     <div className={cn('relative flex items-center', className)}>
       {leading ? (
-        <span className="pointer-events-none absolute left-2.5 flex items-center text-fg-subtle [&_svg]:size-4">
+        <span className="pointer-events-none absolute left-3 flex items-center text-fg-subtle [&_svg]:size-4">
           {leading}
         </span>
       ) : null}
@@ -40,7 +52,8 @@ export function Input({
         className={cn(
           fieldBase,
           inputSizes[size],
-          leading ? 'pl-8' : 'pl-3',
+          '[&::-webkit-search-cancel-button]:hidden',
+          leading ? 'pl-9' : 'pl-3',
           trailing ? 'pr-10' : 'pr-3',
         )}
         {...props}
@@ -60,7 +73,11 @@ export function Textarea({
   return (
     <textarea
       ref={ref}
-      className={cn(fieldBase, 'min-h-20 resize-y px-3 py-2.5 leading-relaxed', className)}
+      className={cn(
+        fieldBase,
+        'min-h-22 resize-y rounded-lg px-3 py-2.5 text-base leading-relaxed',
+        className,
+      )}
       {...props}
     />
   )
@@ -68,7 +85,7 @@ export function Textarea({
 
 /**
  * Composer: a textarea with a toolbar row, used for answers, notes and AI prompts.
- * The textarea itself is borderless; the wrapper carries the border and focus ring.
+ * One filled surface holds both; focus puts the halo around the whole thing.
  */
 export function Composer({
   className,
@@ -84,7 +101,8 @@ export function Composer({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-xl border border-line-strong bg-canvas transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-3 focus-within:ring-ring/40',
+        'overflow-hidden rounded-xl bg-muted transition-[background-color,box-shadow] duration-150 ease-pk',
+        'focus-within:shadow-[0_0_0_3px_var(--ds-accent-subtle),0_0_0_1px_color-mix(in_oklab,var(--ds-accent)_75%,transparent)]',
         className,
       )}
     >
@@ -96,9 +114,7 @@ export function Composer({
         )}
         {...props}
       />
-      {toolbar ? (
-        <div className="flex items-center gap-1 border-t border-line px-2 py-1.5">{toolbar}</div>
-      ) : null}
+      {toolbar ? <div className="flex items-center gap-1 px-2 pb-2">{toolbar}</div> : null}
     </div>
   )
 }

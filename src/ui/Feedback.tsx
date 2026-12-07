@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from './cn'
 
 export function Skeleton({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('animate-pulse rounded-md bg-muted', className)} {...props} />
+  return <div className={cn('animate-pulse rounded-lg bg-muted', className)} {...props} />
 }
 
 export function EmptyState({
@@ -21,16 +21,16 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-xl border border-dashed border-line-strong px-6 py-12 text-center',
+        'flex flex-col items-center justify-center rounded-card px-6 py-12 text-center',
         className,
       )}
     >
       {icon ? (
-        <div className="mb-4 flex size-10 items-center justify-center rounded-xl border border-line bg-subtle text-fg-muted [&_svg]:size-5">
+        <div className="mb-4 flex size-11 items-center justify-center rounded-xl bg-muted text-fg-muted [&_svg]:size-5">
           {icon}
         </div>
       ) : null}
-      <p className="text-base font-medium text-fg">{title}</p>
+      <p className="text-md font-medium text-fg">{title}</p>
       {description ? <p className="mt-1 max-w-sm text-sm text-fg-muted">{description}</p> : null}
       {action ? <div className="mt-5 flex gap-2">{action}</div> : null}
     </div>
@@ -38,11 +38,11 @@ export function EmptyState({
 }
 
 const calloutTones = {
-  neutral: 'bg-subtle border-line text-fg',
-  accent: 'bg-accent-subtle border-transparent text-fg',
-  success: 'bg-success-subtle border-transparent text-fg',
-  warning: 'bg-warning-subtle border-transparent text-fg',
-  danger: 'bg-danger-subtle border-transparent text-fg',
+  neutral: 'bg-muted text-fg',
+  accent: 'bg-accent-subtle text-fg',
+  success: 'bg-success-subtle text-fg',
+  warning: 'bg-warning-subtle text-fg',
+  danger: 'bg-danger-subtle text-fg',
 }
 const calloutIcon = {
   neutral: 'text-fg-muted',
@@ -66,13 +66,7 @@ export function Callout({
   className?: string
 }) {
   return (
-    <div
-      className={cn(
-        'flex gap-3 rounded-lg border px-4 py-3 text-sm',
-        calloutTones[tone],
-        className,
-      )}
-    >
+    <div className={cn('flex gap-3 rounded-xl px-4 py-3 text-sm', calloutTones[tone], className)}>
       {icon ? (
         <span className={cn('mt-0.5 shrink-0 [&_svg]:size-4', calloutIcon[tone])}>{icon}</span>
       ) : null}

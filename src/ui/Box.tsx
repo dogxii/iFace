@@ -2,13 +2,20 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import type { ComponentProps, HTMLAttributes } from 'react'
 import { cn } from './cn'
 
-const boxVariants = cva('rounded-card border border-line bg-canvas', {
+/**
+ * PawKit's card: a quiet white surface on the gray page, layered by a soft shadow and never a
+ * border. `flat` is one step of gray instead, for blocks nested inside another card.
+ */
+const boxVariants = cva('rounded-card', {
   variants: {
     padding: { none: '', sm: 'p-4', md: 'p-5', lg: 'p-6' },
-    /** `card` is the default soft shadow; `flat` for boxes nested inside another card. */
-    elevation: { card: 'shadow-card', flat: '', raised: 'shadow-raised' },
+    elevation: {
+      card: 'bg-canvas shadow-card',
+      flat: 'bg-subtle',
+      raised: 'bg-elevated shadow-raised',
+    },
     interactive: {
-      true: 'cursor-pointer transition-[box-shadow,border-color,translate] duration-200 hover:-translate-y-px hover:border-line-strong hover:shadow-card-hover active:translate-y-0',
+      true: 'cursor-pointer transition-[box-shadow,transform] duration-200 ease-pk hover:shadow-card-hover active:scale-[0.99] active:duration-75',
       false: '',
     },
   },
@@ -38,7 +45,7 @@ export function BoxHeader({
   return (
     <div className={cn('flex items-start justify-between gap-4', className)}>
       <div className="min-w-0">
-        <h3 className="text-base font-semibold text-fg">{title}</h3>
+        <h3 className="text-md font-semibold text-fg">{title}</h3>
         {description ? <p className="mt-0.5 text-sm text-fg-muted">{description}</p> : null}
       </div>
       {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
@@ -51,7 +58,7 @@ export function StatGroup({ className, ...props }: HTMLAttributes<HTMLDivElement
   return (
     <div
       className={cn(
-        'grid divide-x divide-line rounded-card border border-line bg-canvas shadow-card [grid-template-columns:repeat(auto-fit,minmax(0,1fr))]',
+        'grid divide-x divide-line rounded-card bg-canvas shadow-card [grid-template-columns:repeat(auto-fit,minmax(0,1fr))]',
         className,
       )}
       {...props}

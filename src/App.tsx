@@ -129,7 +129,7 @@ function AppLayout() {
 
 export default function App() {
   return (
-    <TooltipProvider delayDuration={400}>
+    <TooltipProvider>
       <BrowserRouter>
         <Routes>
           {DesignSystem ? (

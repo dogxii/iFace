@@ -51,7 +51,7 @@ export function Progress({
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: segments are positional
           key={index}
-          className={cn('h-full transition-[width] duration-500 ease-out-expo', toneBg[part.tone])}
+          className={cn('h-full transition-[width] duration-400 ease-pk', toneBg[part.tone])}
           style={{ width: `${Math.max(0, Math.min(100, (part.value / max) * 100))}%` }}
         />
       ))}
@@ -66,7 +66,7 @@ const stepBg: Record<StepState, string> = {
   warning: 'bg-warning',
   danger: 'bg-danger',
   current: 'bg-fg',
-  todo: 'bg-line',
+  todo: 'bg-muted',
 }
 
 /** Segmented progress — one segment per item (practice session, daily goal). */
@@ -135,7 +135,7 @@ export function ProgressRing({
         r={r}
         fill="none"
         strokeWidth={stroke}
-        className="stroke-line"
+        className="stroke-muted"
       />
       <circle
         cx={size / 2}

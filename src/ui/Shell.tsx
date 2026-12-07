@@ -21,7 +21,7 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        'z-30 flex h-13 shrink-0 items-center gap-2 border-b border-line bg-canvas/85 px-4 backdrop-blur-md sm:px-6',
+        'z-30 flex h-13 shrink-0 items-center gap-2 bg-page/85 px-4 backdrop-blur-md sm:px-6',
         sticky && 'lg:sticky lg:top-13',
         className,
       )}
@@ -47,7 +47,7 @@ export function Breadcrumb({ items }: { items: { label: ReactNode; onClick?: () 
             ) : (
               <span className={cn('truncate', last && 'font-medium text-fg')}>{item.label}</span>
             )}
-            {last ? null : <span className="text-line-strong">/</span>}
+            {last ? null : <span className="text-fg-subtle/60">/</span>}
           </span>
         )
       })}
@@ -89,14 +89,14 @@ export function PageTitle({
           <button
             type="button"
             onClick={back.onClick}
-            className="-ml-0.5 mb-1.5 flex items-center gap-0.5 rounded text-sm text-fg-subtle transition-colors outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-ring"
+            className="-ml-0.5 mb-1.5 flex items-center gap-0.5 rounded text-sm text-fg-subtle transition-colors hover:text-fg"
           >
             <ChevronLeft className="size-4" />
             {back.label}
           </button>
         ) : null}
-        <h1 className="text-[22px] leading-8 font-bold tracking-tight text-fg">{title}</h1>
-        {description ? <p className="mt-1 text-sm text-fg-subtle">{description}</p> : null}
+        <h1 className="text-2xl font-semibold text-fg">{title}</h1>
+        {description ? <p className="mt-1 text-base text-fg-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -114,7 +114,7 @@ export function SectionHeader({
 }) {
   return (
     <div className={cn('mb-3 flex items-center justify-between gap-4', className)}>
-      <h2 className="text-base font-semibold text-fg">{title}</h2>
+      <h2 className="text-md font-semibold text-fg">{title}</h2>
       {action ? <div className="text-sm text-fg-subtle">{action}</div> : null}
     </div>
   )

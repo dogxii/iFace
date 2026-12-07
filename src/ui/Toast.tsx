@@ -60,22 +60,22 @@ export function Toaster() {
   )
 
   return (
-    <T.Provider swipeDirection="right" duration={3500}>
+    <T.Provider swipeDirection="down" duration={3500}>
       {current.map((item) => (
         <T.Root
           key={item.id}
           duration={item.duration}
           onOpenChange={(open) => !open && dismiss(item.id)}
           className={cn(
-            'group flex w-[360px] max-w-[calc(100vw-32px)] items-start gap-3 rounded-xl border border-line bg-elevated p-3.5 shadow-popover',
-            'data-[state=open]:animate-scale-in data-[state=closed]:animate-fade-out data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)]',
+            'group flex w-[360px] max-w-[calc(100vw-32px)] items-start gap-3 rounded-2xl bg-elevated px-4 py-3 shadow-popover',
+            'data-[state=open]:animate-toast-in data-[state=closed]:animate-pop-out data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=end]:animate-fade-out',
           )}
         >
-          <span className="mt-0.5 [&_svg]:size-4">{icons[item.tone]}</span>
+          <span className="mt-[3px] [&_svg]:size-4">{icons[item.tone]}</span>
           <div className="min-w-0 flex-1">
-            <T.Title className="text-sm font-medium text-fg">{item.title}</T.Title>
+            <T.Title className="text-base font-medium text-fg">{item.title}</T.Title>
             {item.description ? (
-              <T.Description className="mt-0.5 text-xs text-fg-muted">
+              <T.Description className="mt-0.5 text-sm text-fg-muted">
                 {item.description}
               </T.Description>
             ) : null}
@@ -84,17 +84,20 @@ export function Toaster() {
             <T.Action
               altText={item.action.label}
               onClick={item.action.onClick}
-              className="h-7 shrink-0 rounded-md px-2 text-xs font-medium text-accent hover:bg-accent-subtle"
+              className="-my-0.5 h-7 shrink-0 rounded-md bg-muted px-2.5 text-sm font-medium text-fg transition-[background-color,scale] duration-150 hover:bg-muted-hover active:scale-[0.97]"
             >
               {item.action.label}
             </T.Action>
           ) : null}
-          <T.Close aria-label="关闭" className="rounded-md p-0.5 text-fg-subtle hover:text-fg">
+          <T.Close
+            aria-label="关闭"
+            className="-mr-1 grid size-6 place-items-center rounded-full text-fg-subtle transition hover:bg-muted hover:text-fg"
+          >
             <X className="size-3.5" />
           </T.Close>
         </T.Root>
       ))}
-      <T.Viewport className="fixed right-4 bottom-4 z-[100] flex flex-col gap-2 outline-none" />
+      <T.Viewport className="fixed bottom-4 left-1/2 z-[100] flex -translate-x-1/2 flex-col items-center gap-2 pb-[env(safe-area-inset-bottom)] outline-none" />
     </T.Provider>
   )
 }

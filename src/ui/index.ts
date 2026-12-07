@@ -24,8 +24,10 @@ export {
   SheetTrigger,
 } from './Dialog'
 export { Callout, EmptyState, Skeleton } from './Feedback'
-export { Composer, Field, Input, Label, Textarea } from './Input'
+export { FluidHover } from './FluidHover'
+export { Composer, Field, fieldFocus, Input, Label, Textarea } from './Input'
 export { Kbd } from './Kbd'
+export { List, ListIcon, ListItem, type ListItemProps, ListSection } from './List'
 export {
   DropdownMenu,
   DropdownMenuCheckboxItem,
