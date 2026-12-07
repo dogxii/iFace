@@ -31,6 +31,7 @@
     "check:all": "bun run check && bun run test && bun run check:version && bun run check:release && bun run check:quality-gate && bun run check:docs && bun run check:external-records && bun run check:compat && bun run check:questions && bun run check:ai && bun run build && bun run check:pwa"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
     "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

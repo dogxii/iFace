@@ -3,12 +3,7 @@
 @import "./styles/markdown.css";
 
 /* ─── App-level custom properties ───────────────────────────────────────────── */
-/* Colors, radii and shadows come from the design tokens in src/styles/tokens.css. */
-
-:root {
-  --font-mono: "SF Mono", ui-monospace, "Cascadia Code", "Fira Code", Menlo, Courier, monospace;
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-}
+/* Colors, fonts, radii, shadows and easing come from the design tokens in src/styles/tokens.css. */
 
 /*
  * Radix dialogs lock scrolling via react-remove-scroll, which adds a right margin to <body> equal
@@ -44,7 +39,8 @@ html body[data-scroll-locked] {
 
   body {
     font-family: var(--font-sans);
-    background: var(--color-canvas);
+    font-feature-settings: "cv11", "ss01";
+    background: var(--color-page);
     color: var(--color-fg);
     line-height: 1.6;
     min-height: 100dvh;
@@ -83,7 +79,6 @@ html body[data-scroll-locked] {
 
   ::selection {
     background: var(--color-accent-subtle);
-    color: var(--color-accent);
   }
 
   /* ─── Focus ──────────────────────────────────────────────────────────────────── */

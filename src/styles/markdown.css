@@ -91,11 +91,10 @@
   }
 
   .markdown :where(blockquote) {
-    border-left: 3px solid var(--color-accent);
+    border-left: 3px solid var(--color-line-strong);
     padding-left: 1em;
     margin: 1.2em 0;
     color: var(--color-fg-muted);
-    font-style: italic;
   }
 
   .markdown :where(hr) {
@@ -104,16 +103,15 @@
     margin: 1.4em 0;
   }
 
-  /* Inline code: a small indigo chip, as in iFace 1.4. */
+  /* Inline code: a soft gray chip in the accent color, no outline. */
   .markdown :where(code:not(pre code)) {
     font-family: var(--font-mono);
     font-size: 0.82em;
     font-weight: 400;
     font-variant-ligatures: none;
     background: var(--color-muted);
-    border: 1px solid var(--color-line);
-    border-radius: 4px;
-    padding: 1px 5px;
+    border-radius: 5px;
+    padding: 1.5px 5px;
     color: var(--color-accent);
     word-break: break-word;
     box-decoration-break: clone;
@@ -127,9 +125,9 @@
     font-weight: 400;
     /* `===` and `!==` must read as typed, not as a ligature glyph. */
     font-variant-ligatures: none;
+    /* One step of gray instead of a frame. */
     background: var(--color-subtle);
-    border: 1px solid var(--color-line);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 14px 16px;
     overflow-x: auto;
     margin: 14px 0;
@@ -143,20 +141,17 @@
     word-break: normal;
   }
 
-  /* Tables: the wrapper scrolls and draws the outer border; cells draw the dividers. */
+  /* Tables: the wrapper scrolls on a gray step; rows are split by hairlines only. */
   .markdown :where(.markdown-table) {
     overflow-x: auto;
     margin: 1em 0;
-    border: 1px solid var(--color-line-strong);
-    border-radius: 10px;
+    background: var(--color-subtle);
+    border-radius: 12px;
   }
   .markdown :where(table) {
     width: 100%;
     font-size: 0.875rem;
     border-collapse: collapse;
-  }
-  .markdown :where(thead) {
-    background: var(--color-subtle);
   }
   .markdown :where(tbody tr) {
     border-top: 1px solid var(--color-line);
@@ -166,14 +161,10 @@
     text-align: left;
     color: var(--color-fg-muted);
   }
-  .markdown :where(th + th, td + td) {
-    border-left: 1px solid var(--color-line);
-  }
   .markdown :where(th) {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    color: var(--color-fg);
   }
   .markdown :where(td) {
     font-size: 0.875rem;
@@ -184,16 +175,16 @@
     max-width: 100%;
     max-height: 520px;
     object-fit: contain;
-    border-radius: 8px;
-    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    box-shadow: 0 0 0 0.5px var(--color-line);
     margin: 12px 0;
   }
   .markdown :where(.markdown-image-missing) {
     display: block;
     margin: 12px 0;
     padding: 10px 12px;
-    border-radius: 8px;
-    border: 1px dashed var(--color-line-strong);
+    border-radius: 10px;
+    background: var(--color-subtle);
     color: var(--color-fg-subtle);
     font-size: 12px;
     line-height: 1.5;
@@ -205,9 +196,9 @@
     gap: 6px;
     margin: 12px 0;
     padding: 10px 12px;
-    border-radius: 8px;
-    border: 1px dashed var(--color-line-strong);
-    background: transparent;
+    border-radius: 10px;
+    border: none;
+    background: var(--color-muted);
     color: var(--color-fg-muted);
     font-size: 12px;
     line-height: 1.5;
