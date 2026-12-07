@@ -15,9 +15,7 @@ import { Dialog as D } from 'radix-ui'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ThemeSegmentedControl } from '@/app/themeOptions'
-import { HUE_CLASSES } from '@/components/ModuleMark'
 import { PALETTE_SHORTCUT } from '@/features/command-palette/shortcut'
-import type { ModuleHue } from '@/lib/moduleHue'
 import { readBoolean, STORAGE_KEYS, writeBoolean } from '@/lib/storage'
 import { useLibraryState } from '@/store/useLibraryStore'
 import { useUIState } from '@/store/useUIStore'
@@ -29,10 +27,9 @@ const STEPS = [
   { id: 'start', title: '准备好了' },
 ] as const
 
-const FEATURES: { icon: LucideIcon; hue: ModuleHue; title: string; body: ReactNode }[] = [
+const FEATURES: { icon: LucideIcon; title: string; body: ReactNode }[] = [
   {
     icon: BookOpen,
-    hue: 'blue',
     title: '题库',
     body: (
       <>
@@ -42,7 +39,6 @@ const FEATURES: { icon: LucideIcon; hue: ModuleHue; title: string; body: ReactNo
   },
   {
     icon: Target,
-    hue: 'orange',
     title: '练习与复习',
     body: (
       <>
@@ -52,7 +48,6 @@ const FEATURES: { icon: LucideIcon; hue: ModuleHue; title: string; body: ReactNo
   },
   {
     icon: NotebookPen,
-    hue: 'violet',
     title: '笔记与 AI',
     body: (
       <>
@@ -62,7 +57,6 @@ const FEATURES: { icon: LucideIcon; hue: ModuleHue; title: string; body: ReactNo
   },
   {
     icon: Command,
-    hue: 'green',
     title: '命令面板',
     body: (
       <>
@@ -95,7 +89,7 @@ export function OnboardingDialog() {
   return (
     <D.Root open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-50 bg-overlay/60 backdrop-blur-sm data-[state=open]:animate-fade-in" />
+        <D.Overlay className="fixed inset-0 z-50 bg-overlay backdrop-blur-[2px] data-[state=open]:animate-fade-in" />
         <D.Content
           aria-describedby={undefined}
           onOpenAutoFocus={(event) => {
@@ -103,7 +97,7 @@ export function OnboardingDialog() {
             event.preventDefault()
             ;(event.currentTarget as HTMLElement).focus()
           }}
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[min(640px,calc(100dvh-24px))] w-[min(600px,calc(100vw-24px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-line bg-elevated shadow-popover outline-none data-[state=open]:animate-scale-in sm:h-[560px]"
+          className="fixed top-1/2 left-1/2 z-50 flex max-h-[min(640px,calc(100dvh-24px))] w-[min(600px,calc(100vw-24px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-canvas shadow-popover outline-none data-[state=open]:animate-dialog-in sm:h-[560px]"
         >
           <OnboardingSteps onClose={close} />
         </D.Content>
@@ -128,7 +122,7 @@ function OnboardingSteps({ onClose }: { onClose: () => void }) {
           )}
         />
         <div className="mt-5 flex items-center gap-2.5">
-          <D.Title className="text-xl font-semibold tracking-tight text-fg">{step.title}</D.Title>
+          <D.Title className="text-xl font-semibold text-fg">{step.title}</D.Title>
           <span className="ml-auto text-xs text-fg-subtle tabular-nums">
             {stepIndex + 1} / {STEPS.length}
           </span>
@@ -141,7 +135,7 @@ function OnboardingSteps({ onClose }: { onClose: () => void }) {
         {step.id === 'start' ? <StartStep onLeave={onClose} /> : null}
       </div>
 
-      <div className="flex items-center gap-2 border-t border-line bg-subtle/60 px-6 py-3">
+      <div className="flex items-center gap-2 px-6 pt-2 pb-5">
         <Button variant="ghost" size="sm" onClick={onClose}>
           跳过引导
         </Button>
@@ -214,17 +208,10 @@ function WelcomeStep() {
       </div>
       <ul className="grid gap-2 sm:grid-cols-2">
         {FEATURES.map((feature) => (
-          <li key={feature.title} className="flex gap-3 rounded-xl border border-line p-3">
-            <span
-              className={cn(
-                'grid size-8 shrink-0 place-items-center rounded-lg',
-                HUE_CLASSES[feature.hue].mark,
-              )}
-            >
-              <feature.icon className="size-4" />
-            </span>
+          <li key={feature.title} className="flex gap-3 rounded-xl bg-subtle p-3.5">
+            <feature.icon className="mt-0.5 size-4 shrink-0 text-fg-subtle" />
             <div className="min-w-0">
-              <p className="text-sm font-medium text-fg">{feature.title}</p>
+              <p className="text-base font-medium text-fg">{feature.title}</p>
               <p className="mt-0.5 text-xs leading-relaxed text-fg-subtle">{feature.body}</p>
             </div>
           </li>
@@ -268,34 +255,36 @@ function BanksStep() {
         ))}
       </div>
 
-      <ul className="flex flex-col divide-y divide-line rounded-xl border border-line">
+      <ul className="flex flex-col rounded-xl bg-subtle">
         {banks.map((bank) => {
           const id = `onboarding-bank-${bank.id}`
           return (
-            <li key={bank.id} className="flex items-center gap-3 px-4 py-3">
-              <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer">
-                <span
-                  className={cn(
-                    'block text-sm font-medium',
-                    bank.enabled ? 'text-fg' : 'text-fg-subtle',
-                  )}
-                >
-                  {bank.name}
-                </span>
-                <span className="block truncate text-xs text-fg-subtle">
-                  {bank.questionCount} 题 · {bank.modules.length} 个模块 ·{' '}
-                  {bank.modules
-                    .slice(0, 4)
-                    .map((mod) => mod.name)
-                    .join('、')}
-                  {bank.modules.length > 4 ? '…' : ''}
-                </span>
-              </label>
-              <Switch
-                id={id}
-                checked={bank.enabled}
-                onCheckedChange={(enabled) => void setBankEnabled(bank.id, enabled)}
-              />
+            <li key={bank.id} className="group/item pl-4">
+              <div className="flex items-center gap-3 py-3 pr-4 shadow-[inset_0_-0.5px_0_var(--ds-border)] group-last/item:shadow-none">
+                <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer">
+                  <span
+                    className={cn(
+                      'block text-base font-medium',
+                      bank.enabled ? 'text-fg' : 'text-fg-subtle',
+                    )}
+                  >
+                    {bank.name}
+                  </span>
+                  <span className="block truncate text-xs text-fg-subtle">
+                    {bank.questionCount} 题 · {bank.modules.length} 个模块 ·{' '}
+                    {bank.modules
+                      .slice(0, 4)
+                      .map((mod) => mod.name)
+                      .join('、')}
+                    {bank.modules.length > 4 ? '…' : ''}
+                  </span>
+                </label>
+                <Switch
+                  id={id}
+                  checked={bank.enabled}
+                  onCheckedChange={(enabled) => void setBankEnabled(bank.id, enabled)}
+                />
+              </div>
             </li>
           )
         })}
@@ -319,10 +308,10 @@ function QuickChip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'inline-flex h-7 items-center rounded-full border px-3 text-xs font-medium transition-colors',
+        'inline-flex h-7 items-center rounded-full px-3 text-sm transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring',
         active
-          ? 'border-accent bg-accent-subtle text-fg'
-          : 'border-line text-fg-muted hover:border-line-strong hover:text-fg',
+          ? 'bg-accent-subtle font-medium text-accent'
+          : 'bg-muted text-fg-muted hover:bg-muted-hover hover:text-fg',
       )}
     >
       {children}
@@ -363,11 +352,8 @@ function StartStep({ onLeave }: { onLeave: () => void }) {
           ps: 本引导只在首次进入时自动弹出，之后可以在「设置 → 关于」里重新查看。
         </p>
       </div>
-      <div className="flex items-center justify-between gap-4 rounded-xl border border-line px-4 py-3 max-sm:flex-col max-sm:items-start max-sm:gap-2">
-        <span className="min-w-0">
-          <span className="block text-sm font-medium text-fg">外观</span>
-          <span className="block text-xs text-fg-subtle">之后也可以在「设置 → 偏好」里修改</span>
-        </span>
+      <div className="flex items-center justify-between gap-4 rounded-xl bg-subtle px-4 py-3 max-sm:flex-col max-sm:items-start max-sm:gap-2">
+        <span className="text-base font-medium text-fg">外观</span>
         <ThemeSegmentedControl />
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -376,11 +362,11 @@ function StartStep({ onLeave }: { onLeave: () => void }) {
             key={action.title}
             type="button"
             onClick={action.run}
-            className="flex items-center gap-3 rounded-xl border border-line px-4 py-3 text-left transition-colors hover:border-line-strong hover:bg-subtle"
+            className="flex items-center gap-3 rounded-xl bg-subtle px-4 py-3 text-left transition-colors duration-150 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <action.icon className="size-4 shrink-0 text-fg-muted" />
+            <action.icon className="size-4 shrink-0 text-fg-subtle" />
             <span className="min-w-0">
-              <span className="block text-sm font-medium text-fg">{action.title}</span>
+              <span className="block text-base font-medium text-fg">{action.title}</span>
               <span className="block text-xs text-fg-subtle">{action.body}</span>
             </span>
           </button>
@@ -390,18 +376,11 @@ function StartStep({ onLeave }: { onLeave: () => void }) {
         href="https://github.com/dogxii/iface"
         target="_blank"
         rel="noreferrer"
-        className="group flex items-center gap-3 rounded-xl border border-line px-4 py-3 transition-colors hover:border-line-strong hover:bg-subtle"
+        className="group flex items-center gap-3 rounded-xl bg-subtle px-4 py-3 transition-colors duration-150 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span
-          className={cn(
-            'grid size-9 shrink-0 place-items-center rounded-lg',
-            HUE_CLASSES.amber.mark,
-          )}
-        >
-          <Star className="size-4.5 fill-current" />
-        </span>
+        <Star className="size-4 shrink-0 text-fg-subtle" />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium text-fg">本网站强烈推荐配合面经食用 🍜</span>
+          <span className="block text-base font-medium text-fg">本网站强烈推荐配合面经食用 🍜</span>
           <span className="block text-xs text-fg-subtle">
             如果真的喜欢，可以点个免费的 Star 支持作者喵！
           </span>

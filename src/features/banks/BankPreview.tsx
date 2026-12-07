@@ -1,8 +1,6 @@
 import { TriangleAlert } from 'lucide-react'
-import { DifficultyTag } from '@/components/DifficultyBars'
 import { difficultyCounts } from '@/features/market/marketPage'
 import type { InstallPlan } from '@/lib/banks/install'
-import type { Difficulty } from '@/types'
 import { Callout, cn } from '@/ui'
 import { diffSummary, issueText, sampleQuestions } from './bankPage'
 
@@ -43,12 +41,9 @@ export function BankPreview({ plan, detailed = false }: { plan: InstallPlan; det
               </section>
               <section className="flex flex-col gap-2">
                 <h3 className="text-xs font-medium text-fg-subtle">{bank.modules.length} 个模块</h3>
-                <ul className="grid gap-x-6 sm:grid-cols-2">
+                <ul className="grid gap-x-6 rounded-xl bg-subtle px-4 py-2 sm:grid-cols-2">
                   {bank.modules.map((mod) => (
-                    <li
-                      key={mod.id}
-                      className="flex items-baseline gap-2 border-b border-line py-2 text-sm"
-                    >
+                    <li key={mod.id} className="flex items-baseline gap-2 py-1.5 text-base">
                       <span className="min-w-0 flex-1 truncate text-fg">{mod.name}</span>
                       <span className="shrink-0 text-xs text-fg-subtle tabular-nums">
                         {mod.questions.length} 题
@@ -80,16 +75,8 @@ export function BankPreview({ plan, detailed = false }: { plan: InstallPlan; det
                   <span className="mt-2 size-1 shrink-0 rounded-full bg-fg-subtle" />
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-sm text-fg">{item.question}</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-fg-subtle">
-                      {item.module}
-                      {detailed ? (
-                        <DifficultyTag
-                          value={item.difficulty as Difficulty}
-                          className="h-4.5 px-1.5 text-2xs"
-                        />
-                      ) : (
-                        ` · ${DIFFICULTY_NAME[item.difficulty - 1]}`
-                      )}
+                    <p className="mt-0.5 text-xs text-fg-subtle">
+                      {item.module} · {DIFFICULTY_NAME[item.difficulty - 1]}
                     </p>
                   </div>
                 </li>
@@ -156,10 +143,10 @@ function IssueList({
 }) {
   if (items.length === 0) return null
   return (
-    <details className="group -mt-2 rounded-lg border border-line" open={open}>
+    <details className="group -mt-2 rounded-xl bg-subtle" open={open}>
       <summary
         className={cn(
-          'flex cursor-pointer list-none items-center gap-1.5 px-3 py-2 text-xs font-medium select-none',
+          'flex cursor-pointer list-none items-center gap-1.5 px-3.5 py-2.5 text-xs font-medium select-none [&::-webkit-details-marker]:hidden',
           tone === 'warning' ? 'text-warning' : 'text-danger',
         )}
       >
@@ -167,7 +154,7 @@ function IssueList({
         {title}
         <span className="ml-auto font-normal text-fg-subtle group-open:hidden">展开</span>
       </summary>
-      <ul className="max-h-40 overflow-y-auto border-t border-line px-3 py-2 text-xs leading-relaxed text-fg-muted">
+      <ul className="max-h-40 overflow-y-auto px-3.5 pb-2.5 text-xs leading-relaxed text-fg-muted">
         {items.map((item, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: messages may repeat
           <li key={index} className="py-0.5">

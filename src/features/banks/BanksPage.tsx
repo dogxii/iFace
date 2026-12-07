@@ -44,7 +44,6 @@ import {
   Page,
   PageTitle,
   Switch,
-  Tag,
   toast,
 } from '@/ui'
 import { BankPreview } from './BankPreview'
@@ -114,12 +113,12 @@ export default function BanksPage() {
       <Page>
         <PageTitle
           title="题库管理"
-          description="从 GitHub 或链接安装别人分享的题库，管理已安装的题库。题目和学习数据只保存在本地浏览器。"
+          description="题目和学习数据只保存在本地浏览器。"
           actions={
             <>
               {remoteCount > 0 ? (
                 <Button loading={checking} onClick={checkUpdates}>
-                  {checking ? null : <RefreshCw />}
+                  <RefreshCw />
                   检查更新
                 </Button>
               ) : null}
@@ -180,13 +179,11 @@ function AddBank({
   }
 
   return (
-    <Box>
-      <div className="border-b border-line px-4 py-3">
-        <h2 className="text-sm font-semibold text-fg">
-          <label htmlFor="bank-source">添加题库</label>
-        </h2>
-      </div>
-      <form onSubmit={submit} className="flex flex-col gap-2 p-4">
+    <Box padding="sm">
+      <h2 className="text-md font-semibold text-fg">
+        <label htmlFor="bank-source">添加题库</label>
+      </h2>
+      <form onSubmit={submit} className="mt-3 flex flex-col gap-2">
         <div className="flex gap-2">
           <Input
             id="bank-source"
@@ -265,139 +262,138 @@ function InstalledBanks({
   }
 
   return (
-    <Box>
-      <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-        <h2 className="text-sm font-semibold text-fg">已安装</h2>
-        <span className="text-xs text-fg-subtle tabular-nums">{banks.length}</span>
-      </div>
-      {banks.length === 0 ? (
-        <p className="px-4 py-6 text-center text-sm text-fg-subtle">还没有安装题库</p>
-      ) : (
-        <ul aria-label="已安装的题库" className="flex flex-col divide-y divide-line">
-          {banks.map((bank, index) => {
-            const source = sourceOfBank(bank)
-            const homepage = bankHomepage(bank)
-            const sourceLine = bankSourceLine(bank)
-            const updating = source !== null && loadingSource === describeSource(source)
-            return (
-              <li key={bank.id} className="group flex items-start gap-3 px-4 py-3">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={cn(
-                        'truncate text-sm font-medium',
-                        bank.enabled ? 'text-fg' : 'text-fg-subtle',
-                      )}
-                    >
-                      {bank.name}
-                    </span>
-                    <Tag variant={bank.origin.kind === 'bundled' ? 'outline' : 'accent'}>
-                      {ORIGIN_LABEL[bank.origin.kind]}
-                    </Tag>
-                    {bank.enabled ? null : <Tag variant="soft">已停用</Tag>}
-                    <span className="ml-auto shrink-0 text-xs text-fg-subtle tabular-nums">
-                      {bank.questionCount} 题
-                    </span>
-                  </div>
-                  <p className="mt-1 line-clamp-2 text-xs text-fg-subtle">
-                    {sourceLine ? `${sourceLine} · ` : ''}
-                    {bank.modules.map((mod) => mod.name).join('、')}
-                  </p>
-                  {source && bank.latest ? (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      className="mt-2"
-                      loading={updating}
-                      onClick={() => void onUpdate(source)}
-                    >
-                      {updating ? null : <ArrowUpCircle />}
-                      更新到 v{bank.latest.version}
-                    </Button>
-                  ) : null}
-                </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={`${bank.name} 的更多操作`}
-                        className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 max-sm:opacity-100"
+    <section className="flex flex-col gap-1.5">
+      <h2 className="flex items-baseline gap-1.5 px-4 text-xs font-medium text-fg-subtle">
+        已安装
+        <span className="tabular-nums">{banks.length}</span>
+      </h2>
+      <Box className="overflow-hidden rounded-xl">
+        {banks.length === 0 ? (
+          <p className="px-4 py-6 text-center text-sm text-fg-subtle">还没有安装题库</p>
+        ) : (
+          <ul aria-label="已安装的题库" className="flex flex-col">
+            {banks.map((bank, index) => {
+              const source = sourceOfBank(bank)
+              const homepage = bankHomepage(bank)
+              const sourceLine = bankSourceLine(bank)
+              const updating = source !== null && loadingSource === describeSource(source)
+              return (
+                <li key={bank.id} className="group group/item pl-4">
+                  <div className="flex items-start gap-3 py-3 pr-3 shadow-[inset_0_-0.5px_0_var(--ds-border)] group-last/item:shadow-none">
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={cn(
+                          'truncate text-base font-medium',
+                          bank.enabled ? 'text-fg' : 'text-fg-subtle',
+                        )}
                       >
-                        <MoreHorizontal />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-44">
-                      {homepage ? (
-                        <DropdownMenuItem asChild>
-                          <a href={homepage} target="_blank" rel="noreferrer">
-                            <ExternalLink />
-                            打开主页
-                          </a>
-                        </DropdownMenuItem>
+                        {bank.name}
+                      </p>
+                      <p className="mt-0.5 text-sm text-fg-subtle tabular-nums">
+                        {[sourceLine || ORIGIN_LABEL[bank.origin.kind], `${bank.questionCount} 题`]
+                          .concat(bank.enabled ? [] : ['已停用'])
+                          .join(' · ')}
+                      </p>
+                      <p className="mt-0.5 line-clamp-1 text-xs text-fg-subtle">
+                        {bank.modules.map((mod) => mod.name).join('、')}
+                      </p>
+                      {source && bank.latest ? (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="mt-2"
+                          loading={updating}
+                          onClick={() => void onUpdate(source)}
+                        >
+                          <ArrowUpCircle />
+                          更新到 v{bank.latest.version}
+                        </Button>
                       ) : null}
-                      <DropdownMenuItem disabled={index === 0} onSelect={() => move(bank, -1)}>
-                        <ArrowUp />
-                        上移
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        disabled={index === banks.length - 1}
-                        onSelect={() => move(bank, 1)}
-                      >
-                        <ArrowDown />
-                        下移
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem onSelect={() => void exportBank(bank)}>
-                        <Download />
-                        导出为题库包
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem destructive onSelect={() => setPending(bank)}>
-                        <Trash2 />
-                        移除
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                  <Switch
-                    checked={bank.enabled}
-                    aria-label={`启用 ${bank.name}`}
-                    onCheckedChange={(enabled) => void setBankEnabled(bank.id, enabled)}
-                  />
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`${bank.name} 的更多操作`}
+                            className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 max-sm:opacity-100"
+                          >
+                            <MoreHorizontal />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-44">
+                          {homepage ? (
+                            <DropdownMenuItem asChild>
+                              <a href={homepage} target="_blank" rel="noreferrer">
+                                <ExternalLink />
+                                打开主页
+                              </a>
+                            </DropdownMenuItem>
+                          ) : null}
+                          <DropdownMenuItem disabled={index === 0} onSelect={() => move(bank, -1)}>
+                            <ArrowUp />
+                            上移
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            disabled={index === banks.length - 1}
+                            onSelect={() => move(bank, 1)}
+                          >
+                            <ArrowDown />
+                            下移
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem onSelect={() => void exportBank(bank)}>
+                            <Download />
+                            导出为题库包
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem destructive onSelect={() => setPending(bank)}>
+                            <Trash2 />
+                            移除
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                      <Switch
+                        checked={bank.enabled}
+                        aria-label={`启用 ${bank.name}`}
+                        onCheckedChange={(enabled) => void setBankEnabled(bank.id, enabled)}
+                      />
+                    </div>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        )}
 
-      <Dialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
-        <DialogContent
-          size="sm"
-          title="移除这个题库？"
-          description={
-            pending
-              ? pending.origin.kind === 'local'
-                ? `将删除「${pending.name}」的 ${pending.questionCount} 道题。学习记录和笔记会保留，但不会再显示；需要时可以先导出备份。此操作不可撤销。`
-                : `将移除「${pending.name}」。学习记录和笔记会保留，重新安装后恢复显示。`
-              : undefined
-          }
-          footer={
-            <>
-              <DialogClose asChild>
-                <Button variant="secondary" size="sm">
-                  取消
+        <Dialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
+          <DialogContent
+            size="sm"
+            title="移除这个题库？"
+            description={
+              pending
+                ? pending.origin.kind === 'local'
+                  ? `将删除「${pending.name}」的 ${pending.questionCount} 道题。学习记录和笔记会保留，但不会再显示；需要时可以先导出备份。此操作不可撤销。`
+                  : `将移除「${pending.name}」。学习记录和笔记会保留，重新安装后恢复显示。`
+                : undefined
+            }
+            footer={
+              <>
+                <DialogClose asChild>
+                  <Button variant="secondary" size="sm">
+                    取消
+                  </Button>
+                </DialogClose>
+                <Button variant="danger" size="sm" loading={removing} onClick={confirmRemove}>
+                  移除
                 </Button>
-              </DialogClose>
-              <Button variant="danger" size="sm" loading={removing} onClick={confirmRemove}>
-                移除
-              </Button>
-            </>
-          }
-        />
-      </Dialog>
-    </Box>
+              </>
+            }
+          />
+        </Dialog>
+      </Box>
+    </section>
   )
 }
 
@@ -496,11 +492,9 @@ function PublishGuide() {
   }
 
   return (
-    <Box>
-      <div className="border-b border-line px-4 py-3">
-        <h2 className="text-sm font-semibold text-fg">分享你的题库</h2>
-      </div>
-      <ol className="flex list-decimal flex-col gap-1.5 py-3 pr-4 pl-8 text-sm leading-relaxed text-fg-muted">
+    <Box padding="sm">
+      <h2 className="text-md font-semibold text-fg">分享你的题库</h2>
+      <ol className="mt-3 flex list-decimal flex-col gap-1.5 pl-4 text-sm leading-relaxed text-fg-muted marker:text-fg-subtle">
         <li>在「导入题目」里整理好本地题库，导出为题库包</li>
         <li>新建公开 GitHub 仓库，把文件放到根目录并命名为 iface-bank.json</li>
         <li>给仓库加上 topic「iface-bank」，几分钟后就会出现在题库市场</li>
@@ -520,14 +514,15 @@ function PublishGuide() {
           </button>
         </li>
       </ol>
-      <p className="border-t border-line px-4 py-2.5 text-xs leading-relaxed text-fg-muted">
+      <p className="mt-4 text-xs leading-relaxed text-fg-subtle">
         想让 Claude Code、Codex 等 Agent 帮你写？在{' '}
         <Link to="/prompt?mode=agent" className="text-accent hover:underline">
           AI 出题 → 交给 Agent
         </Link>{' '}
-        复制提示词，或者运行 <code className="font-mono">npx iface-bank init</code> 从模板开始。
+        复制提示词，或者运行 <code className="font-mono text-fg-muted">npx iface-bank init</code>{' '}
+        从模板开始。
       </p>
-      <div className="border-t border-line px-4 py-2.5">
+      <div className="mt-3">
         <a
           href={`${REPO_URL}/blob/main/docs/bank-format.md`}
           target="_blank"
@@ -572,29 +567,31 @@ function RemovedOfficialBanks({ installedCount }: { installedCount: number }) {
   }
 
   return (
-    <Box>
-      <div className="border-b border-line px-4 py-3">
-        <h2 className="text-sm font-semibold text-fg">已移除的官方题库</h2>
-      </div>
-      <ul className="flex flex-col gap-0.5 p-1.5">
-        {removed.map((entry) => (
-          <li key={entry.id} className="flex items-center gap-2 rounded-lg py-1.5 pr-1 pl-2.5">
-            <span className="min-w-0 flex-1 truncate text-sm text-fg">{entry.name}</span>
-            <span className="shrink-0 text-xs text-fg-subtle tabular-nums">
-              {entry.questionCount} 题
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              loading={restoring === entry.id}
-              onClick={() => void restore(entry)}
-            >
-              {restoring === entry.id ? null : <RotateCcw />}
-              安装
-            </Button>
-          </li>
-        ))}
-      </ul>
-    </Box>
+    <section className="flex flex-col gap-1.5">
+      <h2 className="px-4 text-xs font-medium text-fg-subtle">已移除的官方题库</h2>
+      <Box className="rounded-xl">
+        <ul className="flex flex-col">
+          {removed.map((entry) => (
+            <li key={entry.id} className="group/item pl-4">
+              <div className="flex min-h-11 items-center gap-2 py-1.5 pr-2 shadow-[inset_0_-0.5px_0_var(--ds-border)] group-last/item:shadow-none">
+                <span className="min-w-0 flex-1 truncate text-sm text-fg">{entry.name}</span>
+                <span className="shrink-0 text-xs text-fg-subtle tabular-nums">
+                  {entry.questionCount} 题
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  loading={restoring === entry.id}
+                  onClick={() => void restore(entry)}
+                >
+                  <RotateCcw />
+                  安装
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Box>
+    </section>
   )
 }

@@ -15,8 +15,8 @@ import { type ReactNode, useState } from 'react'
 import { deleteBackupGist, pullFromGist, pushToGist } from '@/lib/gistSync'
 import { useAIStore } from '@/store/useAIStore'
 import { useAuthStore } from '@/store/useAuthStore'
-import { Button, Callout, cn, Spinner } from '@/ui'
-import { GitHubMark, SettingsBody, SettingsRow, SettingsSection } from './parts'
+import { Button, Callout, List, ListItem, Spinner } from '@/ui'
+import { GitHubMark, SettingsBody, SettingsGroup, StaticRow } from './parts'
 import { formatSyncSummary } from './settingsData'
 import { useSyncState } from './useGistSync'
 
@@ -26,42 +26,6 @@ const FEATURES = [
   { icon: ShieldCheck, text: '只申请 gist 权限，不读写代码仓库' },
   { icon: RefreshCw, text: '登录后自动拉取上次的备份' },
 ]
-
-function SyncAction({
-  icon,
-  title,
-  description,
-  busy,
-  disabled,
-  onClick,
-}: {
-  icon: ReactNode
-  title: string
-  description: string
-  busy: boolean
-  disabled: boolean
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className={cn(
-        'flex items-start gap-3 rounded-xl border border-line bg-canvas p-3.5 text-left transition-colors outline-none',
-        'hover:border-line-strong hover:bg-subtle focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-60',
-      )}
-    >
-      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-subtle text-accent [&_svg]:size-4">
-        {busy ? <Spinner size="sm" /> : icon}
-      </span>
-      <span className="min-w-0">
-        <span className="block text-sm font-medium text-fg">{title}</span>
-        <span className="mt-0.5 block text-xs text-fg-muted">{description}</span>
-      </span>
-    </button>
-  )
-}
 
 export function SyncSettings() {
   const { token, user, isLoggedIn, loading, login, logout } = useAuthStore()
@@ -140,61 +104,60 @@ export function SyncSettings() {
   if (!isLoggedIn || !user) {
     return (
       <SettingsBody>
-        <div className="flex flex-col items-center px-2 pt-6 pb-2 text-center">
+        <div className="flex flex-col items-center px-2 pt-6 text-center">
           <span className="grid size-12 place-items-center rounded-2xl bg-fg text-canvas">
             <GitHubMark className="size-6" />
           </span>
-          <h3 className="mt-4 text-lg font-semibold tracking-tight text-fg">
-            用 GitHub 账号同步进度
-          </h3>
-          <p className="mt-1 max-w-sm text-sm text-fg-muted">
+          <h3 className="mt-4 text-lg font-semibold text-fg">用 GitHub 账号同步进度</h3>
+          <p className="mt-1 max-w-sm text-base text-fg-muted">
             学习进度和自定义题库会备份到你的私人 Gist，换设备、清缓存都不怕丢。
           </p>
           <Button className="mt-5" variant="primary" onClick={login} loading={loading}>
-            {loading ? null : <GitHubMark />}
+            <GitHubMark />
             {loading ? '跳转中…' : '用 GitHub 登录'}
           </Button>
         </div>
-        <ul className="mx-auto mt-6 grid max-w-md gap-2.5 sm:grid-cols-2">
+        <SettingsGroup className="mx-auto w-full max-w-md">
           {FEATURES.map((item) => (
-            <li
+            <StaticRow
               key={item.text}
-              className="flex items-start gap-2.5 rounded-lg border border-line px-3 py-2.5 text-xs text-fg-muted"
+              leading={<item.icon className="size-4 shrink-0 text-fg-subtle" />}
             >
-              <item.icon className="mt-px size-3.5 shrink-0 text-fg-subtle" />
-              {item.text}
-            </li>
+              <span className="text-sm text-fg-muted">{item.text}</span>
+            </StaticRow>
           ))}
-        </ul>
+        </SettingsGroup>
       </SettingsBody>
     )
   }
 
   return (
     <SettingsBody>
-      <SettingsSection title="账号">
-        <div className="flex items-center gap-3 rounded-xl border border-line px-3.5 py-3">
-          <img src={user.avatar_url} alt="" className="size-9 rounded-full bg-muted" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-fg">{user.name || user.login}</p>
-            <p className="truncate text-xs text-fg-subtle">@{user.login}</p>
-          </div>
-          <Button variant="ghost" size="sm" onClick={logout}>
-            <LogOut />
-            退出
-          </Button>
-        </div>
-      </SettingsSection>
+      <SettingsGroup title="账号">
+        <StaticRow
+          leading={<img src={user.avatar_url} alt="" className="size-9 rounded-full bg-muted" />}
+          trailing={
+            <Button variant="ghost" size="sm" onClick={logout}>
+              <LogOut />
+              退出
+            </Button>
+          }
+        >
+          <p className="truncate text-base font-medium text-fg">{user.name || user.login}</p>
+          <p className="truncate text-xs text-fg-subtle">@{user.login}</p>
+        </StaticRow>
+      </SettingsGroup>
 
-      <SettingsSection
+      <SettingsGroup
         title="同步"
-        description="备份会和云端较新的数据合并，不会丢失另一台设备的进度。"
+        plain
+        footer="备份会和云端较新的数据合并，不会丢失另一台设备的进度。"
       >
         {lastResult ? (
           <Callout
             tone={lastResult.ok ? 'success' : 'danger'}
             icon={lastResult.ok ? <CircleCheck /> : <CircleAlert />}
-            className="mb-3 pr-2 text-xs"
+            className="mb-1.5 pr-2 text-xs"
           >
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
@@ -217,40 +180,55 @@ export function SyncSettings() {
             </div>
           </Callout>
         ) : null}
-        <div className="grid gap-2.5 sm:grid-cols-2">
-          <SyncAction
-            icon={<CloudUpload />}
+        <List>
+          <ListItem
+            icon={<SyncIcon busy={busy === 'push'} icon={<CloudUpload />} />}
             title={busy === 'push' ? '备份中…' : '备份到云端'}
             description="把本地进度和题库上传到 GitHub Gist"
-            busy={busy === 'push'}
+            chevron={false}
             disabled={busy !== null}
             onClick={handlePush}
+            className="disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent"
           />
-          <SyncAction
-            icon={<CloudDownload />}
+          <ListItem
+            icon={<SyncIcon busy={busy === 'pull'} icon={<CloudDownload />} />}
             title={busy === 'pull' ? '恢复中…' : '从云端恢复'}
             description="拉取最新备份并合并到本地"
-            busy={busy === 'pull'}
+            chevron={false}
             disabled={busy !== null}
             onClick={handlePull}
+            className="disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent"
           />
-        </div>
-      </SettingsSection>
+        </List>
+      </SettingsGroup>
 
-      <SettingsSection title="危险操作">
-        <SettingsRow label="删除云端备份" description="删除 GitHub 上的备份 Gist，本地数据不受影响">
-          <Button
-            variant="danger-ghost"
-            size="sm"
-            onClick={handleDelete}
-            loading={busy === 'delete'}
-            disabled={busy !== null && busy !== 'delete'}
-          >
-            {busy === 'delete' ? null : <Trash2 />}
-            删除 Gist
-          </Button>
-        </SettingsRow>
-      </SettingsSection>
+      <SettingsGroup title="危险操作">
+        <ListItem
+          title="删除云端备份"
+          description="删除 GitHub 上的备份 Gist，本地数据不受影响"
+          accessory={
+            <Button
+              variant="danger-ghost"
+              size="sm"
+              onClick={handleDelete}
+              loading={busy === 'delete'}
+              disabled={busy !== null && busy !== 'delete'}
+            >
+              <Trash2 />
+              删除 Gist
+            </Button>
+          }
+        />
+      </SettingsGroup>
     </SettingsBody>
+  )
+}
+
+/** The leading icon of a sync row; a spinner while that action runs. */
+function SyncIcon({ busy, icon }: { busy: boolean; icon: ReactNode }) {
+  return (
+    <span className="grid size-5 shrink-0 place-items-center text-fg-muted [&_svg]:size-[18px]">
+      {busy ? <Spinner size="sm" /> : icon}
+    </span>
   )
 }

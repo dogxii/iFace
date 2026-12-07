@@ -136,7 +136,7 @@ export default function MarketPage() {
     <Page>
       <PageTitle
         title="题库市场"
-        description="GitHub 上带 iface-bank 主题的公开题库，安装前可以先看看题目。"
+        description="GitHub 上带 iface-bank 主题的公开题库"
         actions={
           <Button asChild>
             <Link to="/banks">
@@ -171,7 +171,7 @@ export default function MarketPage() {
 
       <section className="mt-8" aria-label="社区题库">
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="text-base font-semibold text-fg">
+          <h2 className="text-md font-semibold text-fg">
             {query.q ? `“${query.q}” 的搜索结果` : '社区题库'}
           </h2>
           {results ? (
@@ -238,7 +238,7 @@ function MarketCard({ item, installed }: { item: MarketItem; installed?: Install
   return (
     <Link
       to={marketPath(item.owner, item.repo)}
-      className="flex h-full flex-col gap-2 rounded-card border border-line bg-canvas p-4 shadow-card transition-[box-shadow,border-color] outline-none hover:border-line-strong hover:shadow-card-hover focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex h-full flex-col gap-2 rounded-card bg-canvas p-4 shadow-card transition-[box-shadow,transform] duration-200 ease-pk outline-none hover:shadow-card-hover focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] active:duration-75"
     >
       <div className="flex items-center gap-2.5">
         {item.avatarUrl ? (
@@ -250,11 +250,10 @@ function MarketCard({ item, installed }: { item: MarketItem; installed?: Install
             className="size-6 shrink-0 rounded-full bg-muted"
           />
         ) : null}
-        <p className="min-w-0 flex-1 truncate text-sm">
-          <span className="text-fg-muted">{item.owner} / </span>
+        <p className="min-w-0 flex-1 truncate text-base">
+          <span className="text-fg-subtle">{item.owner} / </span>
           <span className="font-semibold text-fg">{item.repo}</span>
         </p>
-        {item.featured ? <Tag variant="accent">精选</Tag> : null}
         {installed ? (
           installed.latest ? (
             <Tag variant="warning">
@@ -262,23 +261,26 @@ function MarketCard({ item, installed }: { item: MarketItem; installed?: Install
               有更新
             </Tag>
           ) : (
-            <Tag variant="success">
-              <Check className="size-3" />
+            <span className="flex shrink-0 items-center gap-1 text-xs text-success">
+              <Check className="size-3.5" />
               已安装
-            </Tag>
+            </span>
           )
         ) : null}
       </div>
       <p className="line-clamp-2 min-h-10 text-sm leading-5 text-fg-muted">
         {item.description ?? '没有描述'}
       </p>
-      <p className="mt-auto flex items-center gap-3 text-xs text-fg-subtle tabular-nums">
-        <span className="flex items-center gap-1">
-          <Star className="size-3.5" />
-          {compactCount(item.stars)}
-        </span>
-        {updated ? <span>{updated}更新</span> : null}
-        {item.license ? <span>{item.license}</span> : null}
+      <p className="mt-auto flex items-center gap-1 text-xs text-fg-subtle tabular-nums">
+        <Star className="size-3.5" />
+        {[
+          compactCount(item.stars),
+          item.featured ? '精选' : '',
+          updated ? `${updated}更新` : '',
+          item.license ?? '',
+        ]
+          .filter(Boolean)
+          .join(' · ')}
       </p>
     </Link>
   )
@@ -315,7 +317,7 @@ function OfficialBanks({ banks }: { banks: InstalledBank[] }) {
   return (
     <section className="mt-8" aria-label="官方题库">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 className="text-base font-semibold text-fg">官方题库</h2>
+        <h2 className="text-md font-semibold text-fg">官方题库</h2>
         <a
           href={`${REPO_URL}/tree/main/banks/official`}
           target="_blank"
@@ -326,14 +328,14 @@ function OfficialBanks({ banks }: { banks: InstalledBank[] }) {
           <ExternalLink className="size-3" />
         </a>
       </div>
-      <Box>
-        <ul className="grid divide-line max-sm:divide-y sm:grid-cols-2 lg:grid-cols-3">
+      <Box className="p-1.5">
+        <ul className="grid sm:grid-cols-2 lg:grid-cols-3">
           {entries.map((entry) => {
             const installed = banks.some((bank) => bank.id === entry.id)
             return (
-              <li key={entry.id} className="flex items-center gap-3 px-4 py-3">
+              <li key={entry.id} className="flex items-center gap-3 rounded-xl px-3 py-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-fg">{entry.name}</p>
+                  <p className="truncate text-base font-medium text-fg">{entry.name}</p>
                   <p className="text-xs text-fg-subtle tabular-nums">
                     {entry.questionCount} 题 · v{entry.version}
                   </p>

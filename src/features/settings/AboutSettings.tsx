@@ -1,89 +1,81 @@
 import { ArrowUpRight, Compass } from 'lucide-react'
 import { useUIState } from '@/store/useUIStore'
-import { Button, Kbd } from '@/ui'
+import { Button, Kbd, ListItem } from '@/ui'
 import { ABOUT_LINKS, SHORTCUT_GROUPS } from './about'
-import { SettingsBody, SettingsSection } from './parts'
+import { SettingsBody, SettingsGroup, StaticRow } from './parts'
 
 export function AboutSettings() {
   const setOnboardingOpen = useUIState((s) => s.setOnboardingOpen)
 
   return (
     <SettingsBody>
-      <section className="border-b border-line pt-1 pb-6">
-        <div className="min-w-0">
-          <p className="flex items-baseline gap-2">
-            <span className="text-lg font-semibold tracking-tight text-fg">iFace</span>
-            <span className="text-xs text-fg-subtle tabular-nums">v{__APP_VERSION__}</span>
-          </p>
-          <p className="mt-0.5 text-sm text-fg-muted">八股面试题库 · 智能刷题工具</p>
-          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-            {ABOUT_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-0.5 text-fg-muted hover:text-fg"
-              >
-                {link.label}
-                <ArrowUpRight className="size-3" />
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
+      <SettingsGroup>
+        <StaticRow
+          trailing={<span className="text-sm text-fg-subtle tabular-nums">v{__APP_VERSION__}</span>}
+        >
+          <span className="font-medium text-fg">iFace</span>
+        </StaticRow>
+        {ABOUT_LINKS.map((link) => (
+          <ListItem
+            key={link.href}
+            asChild
+            title={link.label}
+            chevron={false}
+            value={<ArrowUpRight className="size-4 text-fg-subtle" />}
+          >
+            {/* biome-ignore lint/a11y/useAnchorContent: ListItem fills in the row's content */}
+            <a href={link.href} target="_blank" rel="noreferrer" />
+          </ListItem>
+        ))}
+      </SettingsGroup>
 
-      <SettingsSection
-        title="新手引导"
-        description="重新看一遍功能介绍，并重新挑选要练习的题库。"
-        action={
-          <Button variant="secondary" size="sm" onClick={() => setOnboardingOpen(true)}>
-            <Compass />
-            重新查看
-          </Button>
-        }
-      />
+      <SettingsGroup>
+        <ListItem
+          title="新手引导"
+          accessory={
+            <Button variant="secondary" size="sm" onClick={() => setOnboardingOpen(true)}>
+              <Compass />
+              重新查看
+            </Button>
+          }
+        />
+      </SettingsGroup>
 
-      <SettingsSection
+      <SettingsGroup
         title="快捷键"
-        description="输入框聚焦时，单键快捷键不会触发。"
+        plain
+        footer="输入框聚焦时，单键快捷键不会触发。"
         className="max-sm:hidden"
       >
-        <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        <div className="gap-4 sm:columns-2">
           {SHORTCUT_GROUPS.map((group) => (
-            <div key={group.title}>
-              <p className="mb-1.5 text-2xs font-semibold tracking-wider text-fg-subtle uppercase">
-                {group.title}
-              </p>
-              <ul>
-                {group.items.map((item) => (
-                  <li
-                    key={`${group.title}-${item.label}`}
-                    className="flex items-center justify-between gap-4 py-1.5 text-sm text-fg-muted"
-                  >
-                    <span>{item.label}</span>
-                    <span className="flex shrink-0 gap-1">
-                      {item.keys.map((key) => (
-                        <Kbd key={key}>{key}</Kbd>
-                      ))}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <SettingsGroup
+              key={group.title}
+              title={group.title}
+              className="mb-4 break-inside-avoid"
+            >
+              {group.items.map((item) => (
+                <StaticRow
+                  key={`${group.title}-${item.label}`}
+                  trailing={item.keys.map((key) => <Kbd key={key}>{key}</Kbd>)}
+                >
+                  <span className="text-sm text-fg-muted">{item.label}</span>
+                </StaticRow>
+              ))}
+            </SettingsGroup>
           ))}
         </div>
-      </SettingsSection>
+      </SettingsGroup>
 
-      <SettingsSection title="数据与隐私">
+      <SettingsGroup title="数据与隐私" listClassName="px-4 py-3">
         <p className="text-sm leading-relaxed text-fg-muted">
           学习进度、笔记和 AI 配置都只保存在这台设备的浏览器里，不经过任何 iFace
           服务器。需要换设备时，可以在「数据管理」导出备份，或在「云同步」用自己的 GitHub 私人 Gist
           同步。AI 请求由浏览器直接发往你配置的服务商。
         </p>
-      </SettingsSection>
+      </SettingsGroup>
 
-      <p className="pt-2 text-xs text-fg-subtle">MIT License · © 2026 Dogxi</p>
+      <p className="px-4 text-xs text-fg-subtle">MIT License · © 2026 Dogxi</p>
     </SettingsBody>
   )
 }

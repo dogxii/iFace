@@ -11,8 +11,8 @@ import {
   getAIProviderPreset,
   useAIStore,
 } from '@/store/useAIStore'
-import { Button, Callout, Field, Input, Select, SwitchRow, Textarea, toast } from '@/ui'
-import { SettingsBody, SettingsRow, SettingsSection } from './parts'
+import { Button, Callout, Field, Input, ListItem, Select, Textarea, toast } from '@/ui'
+import { SettingsBody, SettingsGroup, SwitchItem } from './parts'
 
 type TestResult = { ok: boolean; message: string }
 
@@ -166,8 +166,8 @@ export function AISettings() {
             <Button variant="ghost" size="sm" onClick={handleReset}>
               恢复默认
             </Button>
-            <span className="ml-auto text-xs text-fg-subtle max-sm:hidden">
-              {dirty ? '有未保存的修改' : null}
+            <span className="ml-auto text-xs text-fg-subtle">
+              <span className="max-sm:hidden">{dirty ? '有未保存的修改' : null}</span>
             </span>
             <Button variant="secondary" size="sm" onClick={handleTest} loading={testing}>
               测试连接
@@ -180,122 +180,120 @@ export function AISettings() {
         </div>
       }
     >
-      <SettingsSection title="连接">
-        <SwitchRow
+      <SettingsGroup title="连接">
+        <SwitchItem
           id="ai-enabled"
-          label="启用 AI 助手"
-          description="在题目页、模拟面试和工具箱中使用 AI 分析与点评"
+          title="启用 AI 助手"
           checked={local.enabled}
           onCheckedChange={(enabled) => patch({ enabled })}
         />
-        <div className="mt-2 grid gap-4">
-          <Field label="服务商" hint={provider.note}>
-            <Select
-              label="服务商"
-              className="w-full"
-              value={providerId}
-              onValueChange={handleProviderChange}
-              options={AI_PROVIDER_PRESETS.map((p) => ({ value: p.id, label: p.label }))}
-            />
-          </Field>
+      </SettingsGroup>
 
-          <Field
-            label="API Key"
-            hint="密钥仅保存在本机浏览器，不会上传到任何服务器"
-            htmlFor="ai-key"
-          >
+      <SettingsGroup title="服务" listClassName="grid gap-4 p-4">
+        <Field label="服务商" hint={provider.note}>
+          <Select
+            label="服务商"
+            className="w-full"
+            value={providerId}
+            onValueChange={handleProviderChange}
+            options={AI_PROVIDER_PRESETS.map((p) => ({ value: p.id, label: p.label }))}
+          />
+        </Field>
+
+        <Field label="API Key" hint="密钥仅保存在本机浏览器，不会上传到任何服务器" htmlFor="ai-key">
+          <Input
+            id="ai-key"
+            type={showKey ? 'text' : 'password'}
+            autoComplete="off"
+            spellCheck={false}
+            value={local.apiKey}
+            onChange={(e) => {
+              const apiKey = e.target.value
+              // Entering the first key switches AI on; forgetting the toggle is the usual
+              // reason a configured assistant still says "not configured".
+              const firstKey = !local.apiKey.trim() && apiKey.trim() && !local.enabled
+              patch(firstKey ? { apiKey, enabled: true } : { apiKey })
+            }}
+            placeholder={provider.apiKeyPlaceholder}
+            className="font-mono"
+            trailing={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="size-6"
+                aria-label={showKey ? '隐藏密钥' : '显示密钥'}
+                onClick={() => setShowKey((v) => !v)}
+              >
+                {showKey ? <EyeOff /> : <Eye />}
+              </Button>
+            }
+          />
+        </Field>
+
+        <Field label="模型" hint={modelPreset?.description}>
+          <Select
+            label="模型"
+            className="w-full"
+            value={selectedModel}
+            onValueChange={(value) => {
+              setTestResult(null)
+              patch({ model: value === 'custom' ? customModel || 'custom' : value })
+            }}
+            options={[
+              ...provider.models.map((m) => ({
+                value: m.value,
+                label: `${m.label}${m.recommended ? '（推荐）' : ''}`,
+              })),
+              { value: 'custom', label: '自定义模型' },
+            ]}
+          />
+          {selectedModel === 'custom' ? (
             <Input
-              id="ai-key"
-              type={showKey ? 'text' : 'password'}
-              autoComplete="off"
-              spellCheck={false}
-              value={local.apiKey}
+              aria-label="自定义模型名称"
+              value={customModel}
               onChange={(e) => {
-                const apiKey = e.target.value
-                // Entering the first key switches AI on; forgetting the toggle is the usual
-                // reason a configured assistant still says "not configured".
-                const firstKey = !local.apiKey.trim() && apiKey.trim() && !local.enabled
-                patch(firstKey ? { apiKey, enabled: true } : { apiKey })
+                setCustomModel(e.target.value)
+                patch({ model: e.target.value })
               }}
-              placeholder={provider.apiKeyPlaceholder}
-              className="font-mono"
-              trailing={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  className="size-6"
-                  aria-label={showKey ? '隐藏密钥' : '显示密钥'}
-                  onClick={() => setShowKey((v) => !v)}
-                >
-                  {showKey ? <EyeOff /> : <Eye />}
-                </Button>
+              placeholder={
+                isCustomProvider
+                  ? '模型名称，如 llama-3.3-70b'
+                  : `自定义 ${provider.shortLabel} 模型 ID`
               }
             />
-          </Field>
+          ) : null}
+        </Field>
 
-          <Field label="模型" hint={modelPreset?.description}>
-            <Select
-              label="模型"
-              className="w-full"
-              value={selectedModel}
-              onValueChange={(value) => {
-                setTestResult(null)
-                patch({ model: value === 'custom' ? customModel || 'custom' : value })
-              }}
-              options={[
-                ...provider.models.map((m) => ({
-                  value: m.value,
-                  label: `${m.label}${m.recommended ? '（推荐）' : ''}`,
-                })),
-                { value: 'custom', label: '自定义模型' },
-              ]}
-            />
-            {selectedModel === 'custom' ? (
-              <Input
-                aria-label="自定义模型名称"
-                value={customModel}
-                onChange={(e) => {
-                  setCustomModel(e.target.value)
-                  patch({ model: e.target.value })
-                }}
-                placeholder={
-                  isCustomProvider
-                    ? '模型名称，如 llama-3.3-70b'
-                    : `自定义 ${provider.shortLabel} 模型 ID`
-                }
-              />
-            ) : null}
-          </Field>
+        <Field
+          label="API Base URL"
+          htmlFor="ai-base-url"
+          hint={
+            isCustomProvider
+              ? '必须是 OpenAI Chat Completions 兼容接口地址'
+              : '由服务商自动填写；如需代理网关，请选择「自定义兼容接口」'
+          }
+        >
+          <Input
+            id="ai-base-url"
+            value={isCustomProvider ? customBaseUrl : local.baseUrl}
+            readOnly={!isCustomProvider}
+            onChange={(e) => {
+              setCustomBaseUrl(e.target.value)
+              patch({ baseUrl: e.target.value })
+            }}
+            placeholder="https://your-api.com/v1"
+            className="font-mono text-sm read-only:bg-subtle read-only:text-fg-muted"
+          />
+        </Field>
+      </SettingsGroup>
 
-          <Field
-            label="API Base URL"
-            htmlFor="ai-base-url"
-            hint={
-              isCustomProvider
-                ? '必须是 OpenAI Chat Completions 兼容接口地址'
-                : '由服务商自动填写；如需代理网关，请选择「自定义兼容接口」'
-            }
-          >
-            <Input
-              id="ai-base-url"
-              value={isCustomProvider ? customBaseUrl : local.baseUrl}
-              readOnly={!isCustomProvider}
-              onChange={(e) => {
-                setCustomBaseUrl(e.target.value)
-                patch({ baseUrl: e.target.value })
-              }}
-              placeholder="https://your-api.com/v1"
-              className="font-mono text-sm read-only:bg-subtle read-only:text-fg-muted"
-            />
-          </Field>
-        </div>
-
-        <details className="group mt-4">
-          <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-medium text-fg-muted select-none hover:text-fg [&::-webkit-details-marker]:hidden">
-            <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" />
-            高级参数
+      <SettingsGroup>
+        <details className="group/details">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-base text-fg transition-colors duration-100 select-none hover:bg-muted/60 [&::-webkit-details-marker]:hidden">
+            <span className="flex-1">高级参数</span>
+            <ChevronRight className="size-4 text-fg-subtle transition-transform group-open/details:rotate-90" />
           </summary>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 px-4 pt-1 pb-4 sm:grid-cols-2">
             <Field label={`Temperature：${local.temperature}`} hint="越高越有创意，越低越保守">
               <input
                 type="range"
@@ -308,7 +306,7 @@ export function AISettings() {
                 className="mt-2 w-full accent-accent"
               />
             </Field>
-            <Field label="最大 Token 数" hint="单次回复的最大长度" htmlFor="ai-max-tokens">
+            <Field label="最大 Token 数" htmlFor="ai-max-tokens">
               <Input
                 id="ai-max-tokens"
                 type="number"
@@ -321,11 +319,17 @@ export function AISettings() {
             </Field>
           </div>
         </details>
-      </SettingsSection>
+      </SettingsGroup>
 
-      <SettingsSection
+      <SettingsGroup
         title="System Prompt"
-        description="控制 AI 的回答风格、格式和行为，保存后生效。"
+        listClassName="p-2"
+        footer={
+          <div className="flex justify-between gap-4">
+            <span>控制 AI 的回答风格和格式，保存后生效。</span>
+            <span className="shrink-0 tabular-nums">{systemPrompt.length.toLocaleString()} 字</span>
+          </div>
+        }
         action={
           systemPrompt !== DEFAULT_SYSTEM_PROMPT ? (
             <Button
@@ -346,31 +350,29 @@ export function AISettings() {
           rows={8}
           className="font-mono text-xs leading-relaxed"
         />
-        <p className="mt-1.5 text-right text-xs text-fg-subtle tabular-nums">
-          {systemPrompt.length.toLocaleString()} 字
-        </p>
-      </SettingsSection>
+      </SettingsGroup>
 
-      <SettingsSection title="对话记录">
-        <SettingsRow
-          label="清除所有 AI 对话"
+      <SettingsGroup title="对话记录">
+        <ListItem
+          title="清除所有 AI 对话"
           description={`本地保存了 ${sessionCount} 个题目的对话，清除后不可恢复`}
-        >
-          <Button
-            variant="danger-ghost"
-            size="sm"
-            disabled={sessionCount === 0}
-            onClick={() => {
-              if (!window.confirm('确定清除所有 AI 对话记录吗？')) return
-              clearAllSessions()
-              toast('对话记录已清除')
-            }}
-          >
-            <Trash2 />
-            清除
-          </Button>
-        </SettingsRow>
-      </SettingsSection>
+          accessory={
+            <Button
+              variant="danger-ghost"
+              size="sm"
+              disabled={sessionCount === 0}
+              onClick={() => {
+                if (!window.confirm('确定清除所有 AI 对话记录吗？')) return
+                clearAllSessions()
+                toast('对话记录已清除')
+              }}
+            >
+              <Trash2 />
+              清除
+            </Button>
+          }
+        />
+      </SettingsGroup>
     </SettingsBody>
   )
 }

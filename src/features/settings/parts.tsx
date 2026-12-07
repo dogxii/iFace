@@ -1,55 +1,101 @@
 import type { ReactNode } from 'react'
-import { cn } from '@/ui'
+import { cn, List, ListItem, Switch } from '@/ui'
 
-/** A titled group of settings, separated from the next by a hairline. */
-export function SettingsSection({
+/**
+ * A titled group of settings, as in iOS Settings: a small gray title (with an optional action on
+ * the right), the rows in one white card, and an optional footnote. `plain` leaves the card out
+ * for content that brings its own surface.
+ */
+export function SettingsGroup({
   title,
-  description,
   action,
-  children,
+  footer,
+  plain = false,
   className,
+  listClassName,
+  children,
 }: {
-  title: ReactNode
-  description?: ReactNode
+  title?: ReactNode
   action?: ReactNode
-  children?: ReactNode
+  footer?: ReactNode
+  plain?: boolean
   className?: string
+  listClassName?: string
+  children: ReactNode
 }) {
   return (
-    <section className={cn('border-b border-line py-6 first:pt-1 last:border-b-0', className)}>
-      <div className={cn('flex items-start justify-between gap-4', children != null && 'mb-3')}>
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-fg">{title}</h3>
-          {description ? (
-            <p className="mt-0.5 text-xs leading-relaxed text-fg-muted">{description}</p>
-          ) : null}
+    <section className={cn('flex flex-col gap-1.5', className)}>
+      {title || action ? (
+        <div className="flex min-h-7 items-end justify-between gap-4 px-4">
+          {title ? <h3 className="pb-0.5 text-xs font-medium text-fg-subtle">{title}</h3> : null}
+          {action ? <div className="-mr-2 flex shrink-0 items-center gap-1">{action}</div> : null}
         </div>
-        {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
-      </div>
-      {children}
+      ) : null}
+      {plain ? children : <List className={listClassName}>{children}</List>}
+      {footer ? <div className="px-4 text-xs leading-relaxed text-fg-subtle">{footer}</div> : null}
     </section>
   )
 }
 
-/** Label + description on the left, a control on the right. */
-export function SettingsRow({
-  label,
+/** A list row with a switch; the title is the switch's label. */
+export function SwitchItem({
+  id,
+  title,
   description,
+  checked,
+  onCheckedChange,
+  disabled,
+}: {
+  id: string
+  title: ReactNode
+  description?: ReactNode
+  checked: boolean
+  onCheckedChange: (checked: boolean) => void
+  disabled?: boolean
+}) {
+  return (
+    <ListItem
+      title={
+        <label htmlFor={id} className="cursor-pointer">
+          {title}
+        </label>
+      }
+      description={description}
+      accessory={
+        <Switch
+          id={id}
+          checked={checked}
+          onCheckedChange={onCheckedChange}
+          disabled={disabled}
+          className="ml-2"
+        />
+      }
+    />
+  )
+}
+
+/**
+ * A static row inside a `List`: an optional leading element, text, and anything on the right.
+ * The inset separator matches `ListItem`'s.
+ */
+export function StaticRow({
+  leading,
   children,
+  trailing,
   className,
 }: {
-  label: ReactNode
-  description?: ReactNode
+  leading?: ReactNode
   children: ReactNode
+  trailing?: ReactNode
   className?: string
 }) {
   return (
-    <div className={cn('flex items-center justify-between gap-6 py-2.5', className)}>
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-fg">{label}</p>
-        {description ? <p className="mt-0.5 text-xs text-fg-muted">{description}</p> : null}
+    <div className={cn('group/item flex items-center gap-3 pl-4 text-base', className)}>
+      {leading}
+      <div className="flex min-h-11 min-w-0 flex-1 items-center gap-3 py-2.5 pr-4 shadow-[inset_0_-0.5px_0_var(--ds-border)] group-last/item:shadow-none">
+        <div className="min-w-0 flex-1">{children}</div>
+        {trailing ? <div className="flex shrink-0 items-center gap-2">{trailing}</div> : null}
       </div>
-      <div className="flex shrink-0 items-center gap-2">{children}</div>
     </div>
   )
 }
@@ -66,11 +112,11 @@ export function GitHubMark({ className }: { className?: string }) {
 export function SettingsBody({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
     <>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-6 sm:px-6">
-        {children}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-8 sm:px-6">
+        <div className="flex flex-col gap-6">{children}</div>
       </div>
       {footer ? (
-        <div className="shrink-0 border-t border-line bg-elevated px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] sm:px-6 sm:pb-3">
+        <div className="shrink-0 bg-page/85 px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-0.5px_0_var(--ds-border)] backdrop-blur-md sm:px-6 sm:pb-3">
           {footer}
         </div>
       ) : null}

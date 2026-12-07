@@ -9,8 +9,8 @@ import { applyBackup, createBackup } from '@/lib/localBackupIO'
 import { useAIStore } from '@/store/useAIStore'
 import { libraryChanged } from '@/store/useLibraryStore'
 import { useStudyStore } from '@/store/useStudyStore'
-import { Box, Button, Callout, cn, Skeleton, toast } from '@/ui'
-import { SettingsBody, SettingsRow, SettingsSection } from './parts'
+import { Button, ListItem, Skeleton, toast } from '@/ui'
+import { SettingsBody, SettingsGroup } from './parts'
 import {
   type DataStats,
   EMPTY_DATA_STATS,
@@ -179,82 +179,79 @@ export function DataSettings() {
 
   return (
     <SettingsBody>
-      <SettingsSection title="本地数据" description="所有数据都保存在这台设备的浏览器中。">
-        <div className="grid grid-cols-3 overflow-hidden rounded-xl border border-line">
-          {STAT_LABELS.map(({ key, label }, i) => (
-            <div
-              key={key}
-              className={cn(
-                'border-line px-3.5 py-3',
-                i % 3 !== 2 && 'border-r',
-                i < STAT_LABELS.length - 3 && 'border-b',
-              )}
-            >
-              <p className="text-xs text-fg-subtle">{label}</p>
-              {stats ? (
-                <p className="mt-0.5 text-lg font-semibold tracking-tight text-fg tabular-nums">
-                  {stats[key].toLocaleString()}
-                </p>
-              ) : (
-                <Skeleton className="mt-1.5 h-5 w-10" />
-              )}
-            </div>
-          ))}
-        </div>
-      </SettingsSection>
+      <SettingsGroup
+        title="本地数据"
+        footer="所有数据都保存在这台设备的浏览器中。"
+        listClassName="grid grid-cols-3 gap-y-1 px-1 py-2"
+      >
+        {STAT_LABELS.map(({ key, label }) => (
+          <div key={key} className="px-3.5 py-2">
+            <p className="text-xs text-fg-subtle">{label}</p>
+            {stats ? (
+              <p className="mt-0.5 text-lg font-semibold text-fg tabular-nums">
+                {stats[key].toLocaleString()}
+              </p>
+            ) : (
+              <Skeleton className="mt-1.5 h-5 w-10" />
+            )}
+          </div>
+        ))}
+      </SettingsGroup>
 
-      <SettingsSection title="备份与恢复">
-        <div className="divide-y divide-line">
-          <SettingsRow
-            label="导出数据"
-            description="导出为 JSON，包含题库、记录、笔记、AI 对话、模拟面试等；不含 API Key。文件可能包含简历和 JD 文本，请妥善保管。"
-          >
+      <SettingsGroup title="备份与恢复">
+        <ListItem
+          title="导出数据"
+          description="导出为 JSON，包含题库、记录、笔记、AI 对话、模拟面试等；不含 API Key。文件可能包含简历和 JD 文本，请妥善保管。"
+          accessory={
             <Button variant="secondary" size="sm" onClick={handleExport} loading={exporting}>
-              {exporting ? null : <Download />}
+              <Download />
               导出 JSON
             </Button>
-          </SettingsRow>
-          <SettingsRow
-            label="导入数据"
-            description="从备份文件恢复；导入前会先预览新增和覆盖的条目。"
-          >
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".json,application/json"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0]
-                if (file) void handlePickFile(file)
-              }}
-            />
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => fileRef.current?.click()}
-              loading={importing && !preview}
-            >
-              {importing && !preview ? null : <Upload />}
-              选择文件
-            </Button>
-          </SettingsRow>
-        </div>
+          }
+        />
+        <ListItem
+          title="导入数据"
+          description="从备份文件恢复；导入前会先预览新增和覆盖的条目。"
+          accessory={
+            <>
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".json,application/json"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  if (file) void handlePickFile(file)
+                }}
+              />
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => fileRef.current?.click()}
+                loading={importing && !preview}
+              >
+                <Upload />
+                选择文件
+              </Button>
+            </>
+          }
+        />
 
         {preview ? (
-          <Box className="mt-3 overflow-hidden">
-            <div className="flex items-start gap-3 border-b border-line px-4 py-3">
-              <FileJson className="mt-0.5 size-4 shrink-0 text-accent" />
+          <div className="flex flex-col gap-3 px-4 pt-1 pb-4">
+            <div className="flex items-start gap-3">
+              <FileJson className="mt-0.5 size-4 shrink-0 text-fg-subtle" />
               <div className="min-w-0">
-                <p className="text-sm font-medium text-fg">待导入备份</p>
+                <p className="text-base font-medium text-fg">待导入备份</p>
                 <p className="mt-0.5 text-xs break-all text-fg-subtle">
                   {preview.fileName} · 导出于 {formatBackupTime(preview.exportedAt)}
                   {preview.formatVersion ? ` · 格式 v${preview.formatVersion}` : ''}
                 </p>
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-px bg-line sm:grid-cols-5">
+            <div className="grid grid-cols-3 gap-y-1 rounded-xl bg-subtle px-1 py-2 sm:grid-cols-5">
               {previewItems.map((item) => (
-                <div key={item.label} className="bg-canvas px-3 py-2.5">
+                <div key={item.label} className="px-2.5 py-1.5">
                   <p className="text-xs text-fg-subtle">{item.label}</p>
                   <p className="text-base font-semibold text-fg tabular-nums">
                     {item.value.toLocaleString()}
@@ -265,53 +262,59 @@ export function DataSettings() {
                 </div>
               ))}
             </div>
-            <div className="flex flex-col gap-3 border-t border-line px-4 py-3">
-              <p className="text-xs leading-relaxed text-fg-muted">
-                确认后才会写入本地数据；标记为覆盖的同 ID 条目会被备份内容替换。
-                {preview.banks.length > 0
-                  ? ` 本地题库共 ${backupQuestionCount(preview.banks).toLocaleString()} 道题，同名题库会被替换。`
-                  : ''}
-                {preview.upgraded ? ' 这是 2.0 之前的备份，导入时会自动转换为新的题库格式。' : ''}
-              </p>
-              <div className="flex justify-end gap-2">
-                <Button variant="ghost" size="sm" onClick={() => setPreview(null)}>
-                  取消
-                </Button>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={handleConfirmImport}
-                  loading={importing}
-                >
-                  确认导入
-                </Button>
-              </div>
+            <p className="text-xs leading-relaxed text-fg-muted">
+              确认后才会写入本地数据；标记为覆盖的同 ID 条目会被备份内容替换。
+              {preview.banks.length > 0
+                ? ` 本地题库共 ${backupQuestionCount(preview.banks).toLocaleString()} 道题，同名题库会被替换。`
+                : ''}
+              {preview.upgraded ? ' 这是 2.0 之前的备份，导入时会自动转换为新的题库格式。' : ''}
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" size="sm" onClick={() => setPreview(null)}>
+                取消
+              </Button>
+              <Button variant="primary" size="sm" onClick={handleConfirmImport} loading={importing}>
+                确认导入
+              </Button>
             </div>
-          </Box>
+          </div>
         ) : null}
-      </SettingsSection>
+      </SettingsGroup>
 
-      <SettingsSection title="危险操作" description="以下操作不可撤销，建议先导出备份。">
-        <div className="divide-y divide-line rounded-xl border border-danger/30">
-          {(
-            [
-              {
-                id: 'records',
-                label: '清除学习记录',
-                description: '保留题库和笔记，只删除掌握状态和复习进度',
-                action: '清除记录',
-              },
-              {
-                id: 'all',
-                label: '重置全部数据',
-                description: '删除题库、记录、笔记、AI 对话等这台设备上的全部数据',
-                action: '重置全部',
-              },
-            ] as const
-          ).map((item) => (
-            <div key={item.id} className="px-4">
-              <SettingsRow label={item.label} description={item.description}>
-                {confirmReset === item.id ? (
+      <SettingsGroup title="危险操作" footer="以下操作不可撤销，建议先导出备份。">
+        {(
+          [
+            {
+              id: 'records',
+              label: '清除学习记录',
+              description: '保留题库和笔记，只删除掌握状态和复习进度',
+              action: '清除记录',
+            },
+            {
+              id: 'all',
+              label: '重置全部数据',
+              description: '删除题库、记录、笔记、AI 对话等这台设备上的全部数据',
+              action: '重置全部',
+            },
+          ] as const
+        ).map((item) => {
+          const confirming = confirmReset === item.id
+          return (
+            <ListItem
+              key={item.id}
+              title={item.label}
+              description={
+                confirming ? (
+                  <span className="flex items-start gap-1.5 text-danger">
+                    <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
+                    再次点击「确认」后立即执行，无法撤销。
+                  </span>
+                ) : (
+                  item.description
+                )
+              }
+              accessory={
+                confirming ? (
                   <>
                     <Button variant="ghost" size="sm" onClick={() => setConfirmReset(null)}>
                       取消
@@ -324,17 +327,12 @@ export function DataSettings() {
                   <Button variant="danger-ghost" size="sm" onClick={() => setConfirmReset(item.id)}>
                     {item.action}
                   </Button>
-                )}
-              </SettingsRow>
-              {confirmReset === item.id ? (
-                <Callout tone="danger" icon={<TriangleAlert />} className="mb-3 py-2 text-xs">
-                  再次点击「确认」后立即执行，无法撤销。
-                </Callout>
-              ) : null}
-            </div>
-          ))}
-        </div>
-      </SettingsSection>
+                )
+              }
+            />
+          )
+        })}
+      </SettingsGroup>
     </SettingsBody>
   )
 }

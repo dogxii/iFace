@@ -219,13 +219,13 @@ export default function MarketBankPage() {
                 disabled={action === 'invalid' || blocked !== null}
                 onClick={install}
               >
-                {installing ? null : action === 'update' ? <ArrowUpCircle /> : <Download />}
+                {action === 'update' ? <ArrowUpCircle /> : <Download />}
                 {action === 'update' ? '更新' : action === 'invalid' ? '无法安装' : '安装'}
               </Button>
             )}
 
             {meta.length > 0 ? (
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 py-1 text-base">
                 {meta.map(([label, value]) => (
                   <div key={label} className="contents">
                     <dt className="text-fg-subtle">{label}</dt>
@@ -235,7 +235,7 @@ export default function MarketBankPage() {
               </dl>
             ) : null}
 
-            <div className="flex gap-2 border-t border-line pt-4">
+            <div className="flex gap-2">
               {homepage ? (
                 <Button asChild variant="secondary" size="sm" className="flex-1">
                   <a href={homepage} target="_blank" rel="noreferrer">
