@@ -4,15 +4,12 @@ import {
   Check,
   CheckCheck,
   History,
-  Lightbulb,
   Play,
   RotateCcw,
   Target,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { DifficultyBars } from '@/components/DifficultyBars'
-import { ModuleDot } from '@/components/ModuleMark'
 import { relativeTime } from '@/features/question-list/listQuery'
 import { useQuestions } from '@/hooks/useQuestions'
 import { createPracticeSessionPath } from '@/lib/practiceSession'
@@ -21,7 +18,6 @@ import { DIFFICULTY_LABELS } from '@/types'
 import {
   Box,
   Button,
-  Callout,
   cn,
   EmptyState,
   Page,
@@ -92,7 +88,7 @@ export default function WeakPointsPage() {
       <Page>
         <Skeleton className="h-8 w-40" />
         <Skeleton className="mt-6 h-[84px] w-full rounded-xl" />
-        <Box className="mt-6 divide-y divide-line">
+        <Box className="mt-6">
           {Array.from({ length: 6 }, (_, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder rows
             <div key={i} className="flex items-center gap-3 px-4 py-4">
@@ -112,7 +108,6 @@ export default function WeakPointsPage() {
     <Page>
       <PageTitle
         title="薄弱点"
-        description="标记为「待复习」的题目会在第二天到期，优先攻克最久没碰的。"
         actions={
           sessionIds.length > 0 ? (
             <Button variant="primary" onClick={() => startSession()}>
@@ -150,15 +145,13 @@ export default function WeakPointsPage() {
             />
             <StatCard
               icon={<CalendarClock />}
-              tone={stats.due > 0 ? 'danger' : 'neutral'}
+              tone={stats.due > 0 ? 'warning' : 'neutral'}
               label="今天到期"
               value={stats.due}
               unit="道"
-              hint={stats.due > 0 ? '建议今天过一遍' : '明天再来'}
             />
             <StatCard
               icon={<RotateCcw />}
-              tone="accent"
               label="平均复习"
               value={stats.avgReviewCount.toFixed(1)}
               unit="次"
@@ -185,7 +178,6 @@ export default function WeakPointsPage() {
               {modules.map((m) => (
                 <ModuleChip
                   key={m.moduleKey}
-                  moduleKey={m.moduleKey}
                   label={m.module}
                   count={m.count}
                   active={activeModule === m.moduleKey}
@@ -215,7 +207,7 @@ export default function WeakPointsPage() {
             </Button>
           </div>
 
-          <Box className="mt-3 divide-y divide-line overflow-hidden">
+          <Box className="mt-3 overflow-hidden">
             {displayItems.map((item, index) => (
               <WeakRow
                 key={item.question.id}
@@ -229,10 +221,10 @@ export default function WeakPointsPage() {
           </Box>
 
           {displayItems.length >= 10 ? (
-            <Callout tone="accent" icon={<Lightbulb />} className="mt-6" title="分批攻克更有效">
+            <p className="mt-4 px-4 text-sm text-fg-subtle">
               共 {displayItems.length} 道薄弱题，按每天 {dailyGoal} 道的目标，约{' '}
               {daysToClear(displayItems.length, dailyGoal)} 天可以全部过一遍。
-            </Callout>
+            </p>
           ) : null}
         </>
       )}
@@ -241,13 +233,11 @@ export default function WeakPointsPage() {
 }
 
 function ModuleChip({
-  moduleKey,
   label,
   count,
   active,
   onClick,
 }: {
-  moduleKey?: string
   label: string
   count: number
   active: boolean
@@ -259,15 +249,16 @@ function ModuleChip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors',
+        'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
         active
-          ? 'border-accent bg-accent-subtle text-fg'
-          : 'border-line text-fg-muted hover:border-line-strong hover:text-fg',
+          ? 'bg-accent-subtle text-accent'
+          : 'bg-muted text-fg-muted hover:bg-muted-hover hover:text-fg',
       )}
     >
-      {moduleKey ? <ModuleDot moduleKey={moduleKey} /> : null}
       {label}
-      <span className={cn('tabular-nums', active ? 'text-accent' : 'text-fg-subtle')}>{count}</span>
+      <span className={cn('tabular-nums', active ? 'text-accent/70' : 'text-fg-subtle')}>
+        {count}
+      </span>
     </button>
   )
 }
@@ -287,62 +278,49 @@ function WeakRow({
 }) {
   const { question, record, due } = item
   return (
-    <div className="group relative flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-subtle/70">
-      <span
-        className={cn(
-          'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md text-2xs font-semibold tabular-nums',
-          rank <= 3 ? 'bg-danger-subtle text-danger' : 'bg-muted text-fg-subtle',
-        )}
-      >
+    <div className="group/row relative flex items-start gap-3 pl-4 transition-colors duration-100 hover:bg-muted/60">
+      <span className="flex h-[50px] w-5 shrink-0 items-center justify-center self-start text-sm text-fg-subtle tabular-nums">
         {rank}
       </span>
-      <div className="min-w-0 flex-1">
-        <Link
-          to={`/questions/${question.id}`}
-          onClick={(event) => {
-            if (event.metaKey || event.ctrlKey || event.shiftKey) return
-            event.preventDefault()
-            onOpen()
-          }}
-          className="line-clamp-2 text-base font-medium text-fg after:absolute after:inset-0"
-        >
-          {question.question}
-        </Link>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-subtle">
-          <span className="inline-flex items-center gap-1.5 text-fg-muted">
-            <ModuleDot moduleKey={question.moduleKey} />
-            {question.module}
-          </span>
-          <span className="inline-flex items-center">
-            <DifficultyBars value={question.difficulty} />
-            {DIFFICULTY_LABELS[question.difficulty]}
-          </span>
-          <span>{relativeTime(record.lastUpdated, now)}标记</span>
-          {record.reviewCount > 0 ? <span>复习 {record.reviewCount} 次</span> : null}
-          {question.tags.slice(0, 2).map((tag) => (
-            <span key={tag} className="max-sm:hidden">
-              #{tag}
-            </span>
-          ))}
-        </div>
-      </div>
-      <div className="relative z-10 flex shrink-0 items-center gap-1.5 self-center">
-        {due ? null : (
-          <Tooltip content="标记不满一天，明天再复习效果更好">
-            <span className="text-xs text-fg-subtle max-sm:hidden">明天到期</span>
-          </Tooltip>
-        )}
-        <Tooltip content="标为已掌握">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`将「${question.question}」标为已掌握`}
-            onClick={onMastered}
-            className="text-fg-subtle hover:text-success md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+      <div className="flex min-w-0 flex-1 items-center gap-3 py-3.5 pr-3 shadow-[inset_0_-0.5px_0_var(--ds-border)] group-last/row:shadow-none">
+        <div className="min-w-0 flex-1">
+          <Link
+            to={`/questions/${question.id}`}
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey) return
+              event.preventDefault()
+              onOpen()
+            }}
+            className="line-clamp-2 text-md leading-[22px] font-medium text-fg outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
           >
-            <Check />
-          </Button>
-        </Tooltip>
+            {question.question}
+          </Link>
+          <div className="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-fg-subtle">
+            <span className="min-w-0 truncate">
+              {question.module} · {DIFFICULTY_LABELS[question.difficulty]} ·{' '}
+              {relativeTime(record.lastUpdated, now)}标记
+              {record.reviewCount > 0 ? ` · 复习 ${record.reviewCount} 次` : ''}
+            </span>
+          </div>
+        </div>
+        <div className="relative z-10 flex shrink-0 items-center gap-1.5">
+          {due ? null : (
+            <Tooltip content="标记不满一天，明天再复习效果更好">
+              <span className="text-xs text-fg-subtle max-sm:hidden">明天到期</span>
+            </Tooltip>
+          )}
+          <Tooltip content="标为已掌握">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`将「${question.question}」标为已掌握`}
+              onClick={onMastered}
+              className="text-fg-subtle hover:text-success md:opacity-0 md:group-hover/row:opacity-100 md:focus-visible:opacity-100"
+            >
+              <Check />
+            </Button>
+          </Tooltip>
+        </div>
       </div>
     </div>
   )

@@ -1,8 +1,7 @@
 import { ArrowUpDown, FileText, LayoutGrid, Play, Search, SearchX, Star, X } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { DifficultyTag } from '@/components/DifficultyBars'
-import { ModuleDot, ModuleMark } from '@/components/ModuleMark'
+import { ModuleMark } from '@/components/ModuleMark'
 import { dataSource } from '@/data/source'
 import { useQuestions } from '@/hooks/useQuestions'
 import { type BankGroup, groupByBank } from '@/lib/libraryGroups'
@@ -17,9 +16,11 @@ import {
   type StudyStatus,
 } from '@/types'
 import {
+  Box,
   Button,
   cn,
   EmptyState,
+  FluidHover,
   Input,
   Kbd,
   Page,
@@ -28,7 +29,6 @@ import {
   Skeleton,
   StatusDot,
   type StatusTone,
-  Tag,
   Tooltip,
 } from '@/ui'
 import {
@@ -127,6 +127,9 @@ function CategoryPanel({
 }) {
   const single = query.modules.length === 1 ? query.modules[0] : null
   const allActive = query.modules.length === 0 && !query.starredOnly && !query.notesOnly
+  // The gliding highlight rests on one row; other toggled rows keep a static fill.
+  const restKey =
+    single ?? (query.starredOnly ? 'starred' : query.notesOnly ? 'notes' : allActive ? 'all' : '')
   const item = (
     key: string,
     active: boolean,
@@ -138,75 +141,74 @@ function CategoryPanel({
     <button
       key={key}
       type="button"
+      data-fluid-item
+      data-value={key}
       onClick={onClick}
       aria-current={active || undefined}
       className={cn(
-        'flex h-[30px] w-full items-center gap-2.5 rounded-md px-2 text-left text-sm text-fg-muted transition-colors hover:bg-muted/70 hover:text-fg',
-        active && 'bg-muted font-medium text-fg',
+        'relative flex h-[30px] w-full items-center gap-2.5 rounded-md px-2 text-left text-sm text-fg-muted transition-colors outline-none hover:text-fg focus-visible:ring-2 focus-visible:ring-ring',
+        active && 'font-medium text-fg',
+        active && key !== restKey && 'bg-muted',
       )}
     >
       {icon}
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      <span className="text-xs tabular-nums text-fg-subtle">{count}</span>
+      <span className="text-xs font-normal tabular-nums text-fg-subtle">{count}</span>
     </button>
   )
 
   return (
-    <nav aria-label="题库分类" className="flex flex-col gap-px">
-      {item(
-        'all',
-        allActive,
-        <LayoutGrid className="size-4 text-fg-subtle" />,
-        '全部题目',
-        counts.all,
-        () => onSelect({ modules: [], starredOnly: false, notesOnly: false }),
-      )}
-      {item(
-        'starred',
-        query.starredOnly,
-        <Star className="size-4 text-amber-500" />,
-        '重点题',
-        counts.starred,
-        () => onSelect({ starredOnly: !query.starredOnly }),
-      )}
-      {item(
-        'notes',
-        query.notesOnly,
-        <FileText className="size-4 text-fg-subtle" />,
-        '有笔记',
-        counts.notes,
-        () => onSelect({ notesOnly: !query.notesOnly }),
-      )}
-      {groups.map((group) => {
-        const total = group.modules.reduce((sum, m) => sum + m.total, 0)
-        const mastered = group.modules.reduce((sum, m) => sum + m.mastered, 0)
-        return (
-          <div key={group.bankId} className="mt-3">
-            <div className="flex justify-between px-2 pb-1 text-xs text-fg-subtle">
-              <span>{group.name}</span>
-              <span className="tabular-nums">
-                {mastered} / {total}
-              </span>
-            </div>
-            {group.modules.map((m) =>
-              item(
-                m.moduleKey,
-                single === m.moduleKey,
-                <ModuleMark moduleKey={m.moduleKey} size="sm" />,
-                m.module,
-                m.mastered > 0 ? (
-                  <>
-                    <span className="text-success">{m.mastered}</span>/{m.total}
-                  </>
-                ) : (
-                  m.total
+    <nav aria-label="题库分类">
+      <FluidHover activeValue={restKey || undefined} highlightClassName="rounded-md">
+        {item(
+          'all',
+          allActive,
+          <LayoutGrid className="size-4 text-fg-subtle" />,
+          '全部题目',
+          counts.all,
+          () => onSelect({ modules: [], starredOnly: false, notesOnly: false }),
+        )}
+        {item(
+          'starred',
+          query.starredOnly,
+          <Star className="size-4 text-fg-subtle" />,
+          '重点题',
+          counts.starred,
+          () => onSelect({ starredOnly: !query.starredOnly }),
+        )}
+        {item(
+          'notes',
+          query.notesOnly,
+          <FileText className="size-4 text-fg-subtle" />,
+          '有笔记',
+          counts.notes,
+          () => onSelect({ notesOnly: !query.notesOnly }),
+        )}
+        {groups.map((group) => {
+          const total = group.modules.reduce((sum, m) => sum + m.total, 0)
+          const mastered = group.modules.reduce((sum, m) => sum + m.mastered, 0)
+          return (
+            <div key={group.bankId} className="mt-4">
+              <div className="flex justify-between px-2 pb-1 text-xs text-fg-subtle">
+                <span>{group.name}</span>
+                <span className="tabular-nums">
+                  {mastered} / {total}
+                </span>
+              </div>
+              {group.modules.map((m) =>
+                item(
+                  m.moduleKey,
+                  single === m.moduleKey,
+                  <ModuleMark moduleKey={m.moduleKey} size="sm" />,
+                  m.module,
+                  m.mastered > 0 ? `${m.mastered}/${m.total}` : m.total,
+                  () => onSelect({ modules: single === m.moduleKey ? [] : [m.moduleKey] }),
                 ),
-                () => onSelect({ modules: single === m.moduleKey ? [] : [m.moduleKey] }),
-              ),
-            )}
-          </div>
-        )
-      })}
+              )}
+            </div>
+          )
+        })}
+      </FluidHover>
     </nav>
   )
 }
@@ -220,13 +222,14 @@ function ScopeStat({ tone, label, value }: { tone: StatusTone; label: string; va
   )
 }
 
-const STATUS_BAR: Record<StudyStatus, string> = {
-  mastered: 'bg-success',
-  review: 'bg-warning',
-  unlearned: 'bg-line-strong',
+const STATUS_TONE: Record<StudyStatus, StatusTone> = {
+  mastered: 'success',
+  review: 'warning',
+  unlearned: 'neutral',
 }
 
-function QuestionCard({
+/** One row of the list: title, one line of gray metadata, quiet note / star affordances. */
+function QuestionRow({
   question,
   status,
   lastUpdated,
@@ -248,74 +251,72 @@ function QuestionCard({
   onToggleStar: () => void
 }) {
   return (
-    <div className="group relative flex items-start gap-3 rounded-card border border-line bg-canvas py-3.5 pr-3 pl-4 shadow-card transition-[box-shadow,border-color] duration-200 hover:border-line-strong hover:shadow-card-hover">
-      <span
-        role="img"
-        aria-label={STATUS_LABEL[status]}
-        className={cn(
-          'mt-0.5 h-[calc(100%-4px)] min-h-9 w-[3px] shrink-0 self-stretch rounded-full',
-          STATUS_BAR[status],
-        )}
-      />
-      <div className="min-w-0 flex-1">
-        <Link
-          to={`/questions/${question.id}${noteHit ? '?note=1' : ''}`}
-          className="line-clamp-2 text-md leading-6 font-medium text-fg outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:ring-2 focus-visible:after:ring-ring"
-        >
-          <Highlight text={question.question} keyword={keyword} />
-        </Link>
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-fg-subtle">
-          <span className="inline-flex items-center gap-1.5 text-fg-muted">
-            <ModuleDot moduleKey={question.moduleKey} />
-            {question.module}
-          </span>
-          <span aria-hidden className="text-line-strong">
-            ·
-          </span>
-          <DifficultyTag value={question.difficulty} />
-          {noteHit ? (
-            <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-md bg-accent-subtle px-2 py-0.5 text-fg-muted">
-              <FileText className="size-3 shrink-0 text-accent" />
-              <span className="truncate">
-                笔记命中：
-                <Highlight text={noteHit} keyword={keyword} />
-              </span>
-            </span>
-          ) : (
-            question.tags.slice(0, 3).map((tag) => (
-              <Tag key={tag} className="hidden sm:inline-flex">
-                {tag}
-              </Tag>
-            ))
-          )}
-          {lastUpdated ? (
-            <span className="ml-auto hidden pl-2 sm:inline">{relativeTime(lastUpdated, now)}</span>
-          ) : null}
-        </div>
-      </div>
-      <div className="relative z-10 -my-1 flex shrink-0 items-center gap-0.5">
-        {hasNote ? (
-          <Tooltip content="有笔记">
-            <span role="img" aria-label="有笔记" className="grid size-8 place-items-center">
-              <FileText className="size-4 text-fg-subtle" />
-            </span>
-          </Tooltip>
-        ) : null}
-        <Tooltip content={starred ? '取消重点' : '标为重点'}>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={starred ? '取消重点' : '标为重点'}
-            aria-pressed={starred}
-            onClick={onToggleStar}
-            className={cn(
-              !starred &&
-                'opacity-60 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100',
-            )}
+    <div className="group/row relative flex items-start gap-3 pl-4 transition-colors duration-100 hover:bg-muted/60">
+      <span className="flex h-[52px] shrink-0 items-center self-start">
+        <StatusDot tone={STATUS_TONE[status]} size={8} label={STATUS_LABEL[status]} />
+      </span>
+      <div className="flex min-w-0 flex-1 items-start gap-3 py-3.5 pr-3 shadow-[inset_0_-0.5px_0_var(--ds-border)] group-last/row:shadow-none">
+        <div className="min-w-0 flex-1">
+          <Link
+            to={`/questions/${question.id}${noteHit ? '?note=1' : ''}`}
+            className="line-clamp-2 text-md leading-6 font-medium text-fg outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
           >
-            <Star className={cn(starred && 'fill-amber-400 text-amber-500')} />
-          </Button>
-        </Tooltip>
+            <Highlight text={question.question} keyword={keyword} />
+          </Link>
+          <div className="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-fg-subtle">
+            <span className="min-w-0 truncate">
+              {question.module} · {DIFFICULTY_LABELS[question.difficulty]}
+              {noteHit ? null : (
+                <span className="max-sm:hidden">
+                  {question.tags
+                    .slice(0, 3)
+                    .map((tag) => ` · ${tag}`)
+                    .join('')}
+                </span>
+              )}
+            </span>
+            {noteHit ? (
+              <span className="inline-flex min-w-0 items-center gap-1 text-fg-muted">
+                <FileText className="size-3 shrink-0" />
+                <span className="truncate">
+                  笔记命中：
+                  <Highlight text={noteHit} keyword={keyword} />
+                </span>
+              </span>
+            ) : null}
+            {lastUpdated ? (
+              <span className="ml-auto hidden shrink-0 pl-3 text-xs sm:inline">
+                {relativeTime(lastUpdated, now)}
+              </span>
+            ) : null}
+          </div>
+        </div>
+        <div className="relative z-10 -my-0.5 flex shrink-0 items-center gap-0.5">
+          {hasNote ? (
+            <Tooltip content="有笔记">
+              <span role="img" aria-label="有笔记" className="grid size-7 place-items-center">
+                <FileText className="size-4 text-fg-subtle" />
+              </span>
+            </Tooltip>
+          ) : null}
+          <Tooltip content={starred ? '取消重点' : '标为重点'}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={starred ? '取消重点' : '标为重点'}
+              aria-pressed={starred}
+              onClick={onToggleStar}
+              className={cn(
+                'text-fg-subtle',
+                starred
+                  ? 'text-fg-muted'
+                  : 'opacity-60 focus-visible:opacity-100 md:opacity-0 md:group-hover/row:opacity-100',
+              )}
+            >
+              <Star className={cn(starred && 'fill-current')} />
+            </Button>
+          </Tooltip>
+        </div>
       </div>
     </div>
   )
@@ -323,35 +324,28 @@ function QuestionCard({
 
 function ListSkeleton() {
   return (
-    <div className="flex flex-col gap-2.5">
+    <Box className="overflow-hidden">
       {Array.from({ length: 8 }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder rows
-        <Skeleton key={i} className="h-[78px] rounded-card" />
+        <div key={i} className="flex items-start gap-3 px-4 py-4">
+          <Skeleton className="mt-1.5 size-2 rounded-full" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-3 w-1/3" />
+          </div>
+        </div>
       ))}
-    </div>
+    </Box>
   )
 }
 
-const DIFFICULTY_PILL: Record<Difficulty, string> = {
-  1: 'border-success/25 bg-success-subtle text-success',
-  2: 'border-warning/25 bg-warning-subtle text-warning',
-  3: 'border-danger/25 bg-danger-subtle text-danger',
-}
-const STATUS_PILL: Record<StudyStatus, string> = {
-  unlearned: 'border-line-strong bg-muted text-fg-muted',
-  review: 'border-warning/25 bg-warning-subtle text-warning',
-  mastered: 'border-success/25 bg-success-subtle text-success',
-}
-
-/** A toggle pill in the filter rail: neutral until picked, then coloured like its tag. */
+/** A toggle chip in the filter rail: gray until picked, then accent. */
 function FilterPill({
   active,
-  activeClass,
   onClick,
   children,
 }: {
   active: boolean
-  activeClass: string
   onClick: () => void
   children: ReactNode
 }) {
@@ -361,8 +355,10 @@ function FilterPill({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'inline-flex h-7 items-center rounded-lg border px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        active ? activeClass : 'border-line text-fg-muted hover:border-line-strong hover:text-fg',
+        'inline-flex h-7 items-center rounded-lg px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        active
+          ? 'bg-accent-subtle text-accent'
+          : 'bg-muted text-fg-muted hover:bg-muted-hover hover:text-fg',
       )}
     >
       {children}
@@ -628,7 +624,6 @@ export default function QuestionListPage() {
               <FilterPill
                 key={d}
                 active={query.difficulties.includes(d)}
-                activeClass={DIFFICULTY_PILL[d]}
                 onClick={() => update({ difficulties: toggle(query.difficulties, d) })}
               >
                 {DIFFICULTY_LABELS[d]}
@@ -643,7 +638,6 @@ export default function QuestionListPage() {
               <FilterPill
                 key={st}
                 active={query.statuses.includes(st)}
-                activeClass={STATUS_PILL[st]}
                 onClick={() => update({ statuses: toggle(query.statuses, st) })}
               >
                 {STATUS_LABEL[st]}
@@ -728,7 +722,7 @@ export default function QuestionListPage() {
                     if (chip.key === 'q') setSearchText('')
                     update(chip.clear)
                   }}
-                  className="inline-flex h-6 items-center gap-1 rounded-full bg-muted pr-1.5 pl-2.5 text-fg hover:bg-line"
+                  className="inline-flex h-6 items-center gap-1 rounded-md bg-muted pr-1.5 pl-2 text-fg-muted transition-colors hover:bg-muted-hover hover:text-fg"
                 >
                   {chip.label}
                   <X className="size-3 text-fg-subtle" />
@@ -764,9 +758,9 @@ export default function QuestionListPage() {
               }
             />
           ) : (
-            <div className="flex flex-col gap-2.5">
+            <Box className="overflow-hidden">
               {shown.map((question) => (
-                <QuestionCard
+                <QuestionRow
                   key={question.id}
                   question={question}
                   status={records[question.id]?.status ?? 'unlearned'}
@@ -779,7 +773,7 @@ export default function QuestionListPage() {
                   onToggleStar={() => toggleStar(question.id)}
                 />
               ))}
-            </div>
+            </Box>
           )}
 
           {result.questions.length > 0 ? (

@@ -1,11 +1,20 @@
-import { Check, Clock, Download, EyeOff, Play, RotateCcw, Shuffle, Sparkles } from 'lucide-react'
+import {
+  ArrowRight,
+  Check,
+  Clock,
+  Download,
+  EyeOff,
+  Play,
+  RotateCcw,
+  Shuffle,
+  Sparkles,
+} from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { HUE_CLASSES, ModuleMark } from '@/components/ModuleMark'
+import { ModuleMark } from '@/components/ModuleMark'
 import { useDraft } from '@/hooks/useDraft'
 import { useQuestions } from '@/hooks/useQuestions'
 import { groupByBank, type ModuleStat } from '@/lib/libraryGroups'
-import type { ModuleHue } from '@/lib/moduleHue'
 import { createPracticeSessionPath } from '@/lib/practiceSession'
 import { dueRecords } from '@/store/studyLogic'
 import { useLibraryState } from '@/store/useLibraryStore'
@@ -37,14 +46,12 @@ import {
 
 function PresetCard({
   icon,
-  hue,
   title,
   description,
   count,
   onStart,
 }: {
   icon: ReactNode
-  hue: ModuleHue
   title: string
   description: string
   count: number
@@ -55,27 +62,20 @@ function PresetCard({
       type="button"
       onClick={onStart}
       disabled={count === 0}
-      className="group flex flex-col items-start rounded-xl border border-line bg-canvas p-3.5 text-left sm:p-4 transition-colors outline-none hover:border-line-strong hover:bg-subtle/60 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+      className="group flex flex-col items-start rounded-card bg-canvas p-4 text-left shadow-card transition-[box-shadow,transform] duration-200 ease-pk outline-none hover:shadow-card-hover focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] active:duration-75 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-card disabled:active:scale-100 sm:p-5"
     >
-      <span
-        className={cn(
-          'flex size-8 items-center justify-center rounded-lg [&_svg]:size-4',
-          HUE_CLASSES[hue].mark,
-        )}
-      >
-        {icon}
-      </span>
-      <span className="mt-3 text-base font-medium text-fg">{title}</span>
-      <span className="mt-0.5 text-xs text-fg-muted max-sm:hidden">{description}</span>
-      <span className="mt-3 text-xs text-fg-subtle tabular-nums">
+      <span className="flex w-full items-center justify-between">
+        <span className="flex size-8 items-center justify-center rounded-lg bg-muted text-fg-muted [&_svg]:size-4">
+          {icon}
+        </span>
         {count > 0 ? (
-          <>
-            <span className="font-medium text-fg">{count}</span> 道 ·{' '}
-            <span className="text-accent">开始 →</span>
-          </>
-        ) : (
-          '暂无'
-        )}
+          <ArrowRight className="size-4 text-fg-subtle transition-colors group-hover:text-fg" />
+        ) : null}
+      </span>
+      <span className="mt-3 text-md font-medium text-fg">{title}</span>
+      <span className="mt-0.5 text-sm text-fg-muted max-sm:hidden">{description}</span>
+      <span className="mt-2 text-sm text-fg-subtle tabular-nums">
+        {count > 0 ? `${count} 道` : '暂无'}
       </span>
     </button>
   )
@@ -96,25 +96,21 @@ function ModuleToggle({
       aria-pressed={selected}
       onClick={onToggle}
       className={cn(
-        'flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm transition-[background-color,box-shadow] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring',
         selected
-          ? 'border-accent bg-accent-subtle text-fg'
-          : 'border-line text-fg-muted hover:border-line-strong hover:text-fg',
+          ? 'bg-accent-subtle text-fg shadow-[inset_0_0_0_1.5px_var(--ds-accent)]'
+          : 'bg-subtle text-fg-muted hover:bg-muted hover:text-fg',
       )}
     >
       <ModuleMark moduleKey={info.moduleKey} />
       <span className="min-w-0 flex-1 truncate">{info.module}</span>
-      <span className="text-xs tabular-nums text-fg-subtle max-sm:hidden">
-        {info.mastered}/{info.total}
-      </span>
-      <span
-        className={cn(
-          'flex size-4 items-center justify-center rounded border',
-          selected ? 'border-accent bg-accent text-accent-fg' : 'border-line-strong',
-        )}
-      >
-        {selected ? <Check className="size-3" strokeWidth={3} /> : null}
-      </span>
+      {selected ? (
+        <Check className="size-4 shrink-0 text-accent" strokeWidth={2.5} />
+      ) : (
+        <span className="text-xs tabular-nums text-fg-subtle max-sm:hidden">
+          {info.mastered}/{info.total}
+        </span>
+      )}
     </button>
   )
 }
@@ -237,12 +233,11 @@ export default function PracticePage() {
         />
       ) : (
         <>
-          <PageTitle title="练习" description="选一个快速开始，或自由组合模块、难度和状态。" />
+          <PageTitle title="练习" />
 
-          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <PresetCard
               icon={<Clock />}
-              hue="rose"
               title="到期复习"
               description="按复习间隔到期的题，越久越优先"
               count={due.length}
@@ -250,7 +245,6 @@ export default function PracticePage() {
             />
             <PresetCard
               icon={<RotateCcw />}
-              hue="amber"
               title="待复习"
               description="所有标记为没掌握 / 大概会的题"
               count={visibleQuestions.filter((q) => records[q.id]?.status === 'review').length}
@@ -271,7 +265,6 @@ export default function PracticePage() {
             />
             <PresetCard
               icon={<Sparkles />}
-              hue="violet"
               title="学新题"
               description={`随机 ${dailyGoal} 道还没学过的题`}
               count={unlearned.length}
@@ -279,7 +272,6 @@ export default function PracticePage() {
             />
             <PresetCard
               icon={<Shuffle />}
-              hue="teal"
               title="随机抽查"
               description="从全部题目随机 10 道"
               count={visibleQuestions.length}
@@ -287,8 +279,8 @@ export default function PracticePage() {
             />
           </div>
 
-          <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <div className="min-w-0">
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <Box padding="md" className="min-w-0">
               <SectionHeader
                 title="选择模块"
                 action={
@@ -336,7 +328,7 @@ export default function PracticePage() {
                   )
                 })}
               </div>
-            </div>
+            </Box>
 
             <aside className="lg:sticky lg:top-20 lg:self-start">
               <Box padding="md" className="space-y-5">
@@ -392,7 +384,7 @@ export default function PracticePage() {
                     ]}
                   />
                 </div>
-                <div className="border-y border-line">
+                <div>
                   <SwitchRow
                     id="practice-shuffle"
                     label="随机顺序"
@@ -448,7 +440,7 @@ export default function PracticePage() {
           </div>
 
           {/* On stacked layouts the start button would sit below every module: keep it in reach. */}
-          <div className="sticky bottom-0 z-10 -mx-4 mt-6 flex items-center gap-3 border-t border-line bg-canvas/90 px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] backdrop-blur-md sm:-mx-8 sm:px-8 lg:hidden">
+          <div className="sticky bottom-0 z-10 -mx-4 mt-6 flex items-center gap-3 bg-page/85 px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] shadow-[0_-0.5px_0_var(--ds-border)] backdrop-blur-md sm:-mx-8 sm:px-8 lg:hidden">
             <p className="min-w-0 flex-1 truncate text-xs text-fg-muted">
               {options.modules.length > 0 ? `${options.modules.length} 个模块 · ` : '全部模块 · '}
               本次 <span className="font-semibold text-fg tabular-nums">{sessionIds.length}</span>{' '}

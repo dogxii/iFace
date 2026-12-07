@@ -1,11 +1,4 @@
-import {
-  ArrowRight,
-  CornerDownLeft,
-  FileQuestion,
-  type LucideIcon,
-  Search,
-  Settings,
-} from 'lucide-react'
+import { CornerDownLeft, FileQuestion, type LucideIcon, Search, Settings } from 'lucide-react'
 import { Dialog as D } from 'radix-ui'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -43,10 +36,10 @@ export function CommandPalette() {
   return (
     <D.Root open={open} onOpenChange={setOpen}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-50 bg-overlay/60 data-[state=open]:animate-fade-in" />
+        <D.Overlay className="fixed inset-0 z-50 bg-overlay/60 data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out" />
         <D.Content
           aria-describedby={undefined}
-          className="fixed top-[12dvh] left-1/2 z-50 flex max-h-[min(560px,76dvh)] w-[min(640px,calc(100vw-24px))] -translate-x-1/2 flex-col overflow-hidden rounded-2xl border border-line bg-elevated shadow-popover outline-none data-[state=open]:animate-scale-in"
+          className="fixed top-[12dvh] left-1/2 z-50 flex max-h-[min(560px,76dvh)] w-[min(640px,calc(100vw-24px))] -translate-x-1/2 flex-col overflow-hidden rounded-2xl bg-canvas shadow-popover outline-none data-[state=open]:animate-scale-in data-[state=closed]:animate-pop-out"
         >
           <D.Title className="sr-only">命令面板</D.Title>
           {open ? <PaletteBody onClose={() => setOpen(false)} /> : null}
@@ -148,7 +141,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <div className="flex h-13 shrink-0 items-center gap-2.5 border-b border-line px-4">
+      <div className="flex h-13 shrink-0 items-center gap-2.5 px-4 shadow-[inset_0_-0.5px_0_var(--ds-border)]">
         <Search className="size-4 shrink-0 text-fg-subtle" />
         <input
           value={query}
@@ -187,7 +180,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
             return (
               <div key={item.id}>
                 {header ? (
-                  <p className="px-2.5 pt-2.5 pb-1 text-2xs font-medium text-fg-subtle">{header}</p>
+                  <p className="px-2.5 pt-2.5 pb-1.5 text-xs text-fg-subtle">{header}</p>
                 ) : null}
                 <div
                   id={`palette-${item.id}`}
@@ -198,12 +191,12 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
                   onMouseMove={() => setActive(index)}
                   onClick={item.run}
                   className={cn(
-                    'flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm',
+                    'flex h-10 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-base transition-colors duration-75',
                     selected ? 'bg-muted text-fg' : 'text-fg-muted',
                   )}
                 >
                   <item.icon
-                    className={cn('size-4 shrink-0', selected ? 'text-accent' : 'text-fg-subtle')}
+                    className={cn('size-4 shrink-0', selected ? 'text-fg-muted' : 'text-fg-subtle')}
                   />
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>
                   {item.hint ? (
@@ -219,7 +212,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
         )}
       </div>
 
-      <div className="flex shrink-0 items-center gap-4 border-t border-line px-4 py-2 text-xs text-fg-subtle max-sm:hidden">
+      <div className="flex shrink-0 items-center gap-4 px-4 pt-1 pb-3 text-xs text-fg-subtle max-sm:hidden">
         <span className="flex items-center gap-1">
           <Kbd>↑</Kbd>
           <Kbd>↓</Kbd>
@@ -229,8 +222,8 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
           <Kbd>↵</Kbd>
           打开
         </span>
-        <span className="ml-auto flex items-center gap-1">
-          <ArrowRight className="size-3" />共 {visibleQuestions.length.toLocaleString()} 道题可搜索
+        <span className="ml-auto tabular-nums">
+          共 {visibleQuestions.length.toLocaleString()} 道题可搜索
         </span>
       </div>
     </>

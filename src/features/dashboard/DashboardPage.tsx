@@ -13,8 +13,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { DifficultyTag } from '@/components/DifficultyBars'
-import { ModuleDot, ModuleMark } from '@/components/ModuleMark'
+import { ModuleMark } from '@/components/ModuleMark'
 import { dataSource } from '@/data/source'
 import { useQuestions } from '@/hooks/useQuestions'
 import { createPracticeSessionPath } from '@/lib/practiceSession'
@@ -40,7 +39,6 @@ import {
   StatusDot,
   type StatusTone,
   StepProgress,
-  Tag,
 } from '@/ui'
 import {
   type ActivityDay,
@@ -108,7 +106,7 @@ function ContinueCard({
   const remaining = Math.max(0, dailyGoal - todayCount)
 
   return (
-    <Box className="grid overflow-hidden md:grid-cols-[minmax(0,1fr)_240px]">
+    <Box className="grid md:grid-cols-[minmax(0,1fr)_240px]">
       <div className="p-6">
         {question ? (
           <>
@@ -116,19 +114,22 @@ function ContinueCard({
               <Clock className="size-3.5" />
               {status === 'unlearned' ? '推荐从这里开始' : '继续上次'}
             </p>
-            <h3 className="mt-2.5 text-lg leading-relaxed font-semibold tracking-tight text-fg">
+            <h3 className="mt-2.5 text-lg leading-relaxed font-semibold text-fg">
               {question.question}
             </h3>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              <Tag className="pl-1">
-                <ModuleMark moduleKey={question.moduleKey} size="sm" />
-                {question.module}
-              </Tag>
-              <DifficultyTag value={question.difficulty} />
+            <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm text-fg-subtle">
+              <ModuleMark moduleKey={question.moduleKey} size="sm" />
+              <span>
+                {question.module} · {DIFFICULTY_LABELS[question.difficulty]}
+              </span>
               {status !== 'unlearned' ? (
-                <Tag dot={STATUS_TONE[status]}>{STATUS_TEXT[status]}</Tag>
+                <>
+                  <span aria-hidden>·</span>
+                  <StatusDot tone={STATUS_TONE[status]} />
+                  <span>{STATUS_TEXT[status]}</span>
+                </>
               ) : null}
-            </div>
+            </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Button variant="primary" asChild>
                 <Link to={`/questions/${question.id}`}>
@@ -145,7 +146,7 @@ function ContinueCard({
           </>
         ) : (
           <EmptyState
-            className="border-0 py-6"
+            className="py-6"
             title="还没有学习记录"
             description="从今日推荐开始第一道题吧。"
             action={
@@ -156,13 +157,11 @@ function ContinueCard({
           />
         )}
       </div>
-      <div className="flex flex-col border-t border-line bg-subtle/60 p-6 md:border-t-0 md:border-l">
+      <div className="m-2 mt-0 flex flex-col rounded-xl bg-subtle p-5 md:mt-2 md:ml-0">
         <p className="text-xs text-fg-subtle">今日目标</p>
-        <p className="mt-1.5 text-3xl font-semibold tracking-tight tabular-nums">
+        <p className="mt-1.5 text-3xl font-semibold tabular-nums">
           {Math.min(todayCount, dailyGoal)}
-          <span className="ml-1 text-md font-normal tracking-normal text-fg-subtle">
-            / {dailyGoal}
-          </span>
+          <span className="ml-1 text-md font-normal text-fg-subtle">/ {dailyGoal}</span>
         </p>
         <StepProgress steps={steps} className="mt-3" label="今日目标进度" />
         <p className="mt-3 text-sm text-fg-muted">
@@ -223,7 +222,7 @@ function ModuleList({ modules }: { modules: ModuleProgress[] }) {
         <Link
           key={m.moduleKey}
           to={`/questions?module=${encodeURIComponent(m.moduleKey)}`}
-          className="-mx-2 grid grid-cols-[minmax(0,120px)_1fr_48px] items-center gap-3 rounded-md px-2 py-[7px] text-sm transition-colors hover:bg-subtle"
+          className="-mx-2 grid grid-cols-[minmax(0,120px)_1fr_48px] items-center gap-3 rounded-lg px-2 py-[7px] text-sm transition-colors duration-100 hover:bg-muted/60"
         >
           <span className="flex min-w-0 items-center gap-2">
             <ModuleMark moduleKey={m.moduleKey} />
@@ -399,14 +398,12 @@ export default function DashboardPage() {
             />
             <StatCard
               icon={<RotateCcw />}
-              tone="warning"
+              tone={counts.review > 0 ? 'warning' : 'neutral'}
               label="待复习"
               value={counts.review}
-              hint={counts.review > 0 ? '优先复习这些题' : '暂无堆积'}
             />
             <StatCard
               icon={<Hourglass />}
-              tone="accent"
               label="预计完成"
               value={Math.ceil((counts.total - counts.mastered) / Math.max(1, dailyGoal))}
               unit="天"
@@ -427,35 +424,30 @@ export default function DashboardPage() {
                 masteredThisWeek={counts.masteredThisWeek}
               />
 
-              <Box className="overflow-hidden">
-                <BoxHeader
-                  className="px-5 pt-5 pb-3"
-                  title="今日推荐"
-                  description="优先待复习，其次未学的高频题"
-                />
+              <Box>
+                <BoxHeader className="px-5 pt-5 pb-2" title="今日推荐" />
                 {dailyQuestions.length === 0 ? (
                   <div className="px-5 pt-4 pb-10 text-center text-sm text-fg-subtle">
                     今天没有推荐的题目了。
                   </div>
                 ) : (
-                  <div className="divide-y divide-line border-t border-line">
+                  <div className="flex flex-col px-2 pb-2">
                     {dailyQuestions.map((question) => {
                       const status = records[question.id]?.status ?? 'unlearned'
                       return (
                         <Link
                           key={question.id}
                           to={createPracticeSessionPath(question.id, dailyIds)}
-                          className="grid grid-cols-[auto_1fr_auto] items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-subtle sm:grid-cols-[auto_1fr_120px_56px]"
+                          className="grid min-h-11 grid-cols-[auto_1fr_auto] items-center gap-3 rounded-lg px-3 py-2.5 text-base transition-colors duration-100 hover:bg-muted/60 sm:grid-cols-[auto_1fr_128px_48px]"
                         >
                           <StatusDot tone={STATUS_TONE[status]} />
                           <span className="truncate text-fg">{question.question}</span>
-                          <span className="hidden min-w-0 items-center gap-1.5 text-xs text-fg-subtle sm:flex">
-                            <ModuleDot moduleKey={question.moduleKey} />
+                          <span className="hidden min-w-0 items-center gap-1.5 text-sm text-fg-subtle sm:flex">
                             <span className="truncate">
                               {question.module} · {DIFFICULTY_LABELS[question.difficulty]}
                             </span>
                           </span>
-                          <span className="text-right text-xs text-fg-muted">
+                          <span className="text-right text-sm text-fg-subtle">
                             {STATUS_TEXT[status]}
                           </span>
                         </Link>
@@ -468,7 +460,11 @@ export default function DashboardPage() {
               <Box padding="md">
                 <BoxHeader
                   title="最近笔记"
-                  description={noteCount > 0 ? `共 ${noteCount} 条` : '记录后的题目会在这里出现'}
+                  action={
+                    noteCount > 0 ? (
+                      <span className="text-sm text-fg-subtle tabular-nums">共 {noteCount} 条</span>
+                    ) : undefined
+                  }
                 />
                 {recentNotes.length > 0 ? (
                   <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -478,7 +474,7 @@ export default function DashboardPage() {
                         <Link
                           key={note.questionId}
                           to={`/questions/${note.questionId}`}
-                          className="rounded-xl border border-line bg-subtle/60 p-3.5 transition-colors hover:border-line-strong hover:bg-subtle"
+                          className="rounded-xl bg-subtle p-3.5 transition-colors duration-100 hover:bg-muted"
                         >
                           <p className="line-clamp-2 text-sm font-medium text-fg">
                             {question?.question}
@@ -491,7 +487,7 @@ export default function DashboardPage() {
                     })}
                   </div>
                 ) : (
-                  <p className="mt-4 flex items-center gap-1.5 rounded-xl border border-dashed border-line bg-subtle/60 px-4 py-3.5 text-xs text-fg-subtle">
+                  <p className="mt-4 flex items-center gap-1.5 rounded-xl bg-subtle px-4 py-3.5 text-sm text-fg-subtle">
                     <FileText className="size-3.5" />
                     在题目页按 <Kbd>N</Kbd> 打开笔记，复盘内容会汇总到这里。
                   </p>
@@ -554,7 +550,7 @@ export default function DashboardPage() {
               <Box padding="md">
                 <BoxHeader
                   title="活跃度"
-                  action={<span className="text-xs text-fg-subtle">近 6 个月</span>}
+                  action={<span className="text-sm text-fg-subtle">近 6 个月</span>}
                 />
                 <div className="mt-4">
                   <ActivityHeatmap days={activity} />
