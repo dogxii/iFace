@@ -53,12 +53,12 @@ export function BoxHeader({
   )
 }
 
-/** A row of stats separated by hairlines, as on the dashboard. */
+/** A row of stats on one card, separated by space only. */
 export function StatGroup({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        'grid divide-x divide-line rounded-card bg-canvas shadow-card [grid-template-columns:repeat(auto-fit,minmax(0,1fr))]',
+        'grid rounded-card bg-canvas shadow-card [grid-template-columns:repeat(auto-fit,minmax(0,1fr))]',
         className,
       )}
       {...props}
