@@ -6,9 +6,9 @@ iFace is a Vite React 19 + TypeScript app. Main code lives in `src/`:
 
 - `src/app/` holds the app shell (sticky top navigation bar, phone menu sheet), error boundary and PWA update prompt. Pages render inside `Page` (the centered 1160px column) with a `PageTitle` row from `src/ui`. Sizing rules for the detail page's docked panels live in `src/app/layout.ts`; use `ResizeHandle` from `src/ui` for any new resizable panel and register new localStorage keys in `src/lib/storage.ts`.
 - `src/features/<feature>/` holds route screens and their logic, e.g. `dashboard/`, `question-list/`, `question-detail/`, `practice/`, `settings/`. Keep pure logic in a sibling `*.ts` module with a `*.test.ts` next to it, and keep the page component focused on layout.
-- `src/ui/` is the v1.5 component library (Radix primitives + Tailwind, variants via `cva`). Use it for all UI.
+- `src/ui/` is the component library (Radix primitives + Tailwind, variants via `cva`), ported from Dogxi's PawKit (https://ui.dogxi.me). Use it for all UI, and follow the rules and recipes in `docs/design/PAWKIT.md`: no bordered containers, gray steps instead of lines, one blue accent, gray metadata text instead of tag pills.
 - `src/components/ui/` holds the Markdown renderer (element styles in `src/styles/markdown.css`) and the speech input button; do not add new components there.
-- `src/styles/tokens.css` defines design tokens (`bg-canvas`, `text-fg-muted`, `border-line`, `bg-accent`, …) for light and dark themes. Prefer tokens over inline `style={{}}` and raw colors.
+- `src/styles/tokens.css` defines design tokens (`bg-page`, `bg-canvas`, `bg-muted`, `text-fg-muted`, `border-line`, `bg-accent`, …) for light and dark themes, with PawKit's values. Prefer tokens over inline `style={{}}` and raw colors.
 - `src/pages/DesignSystem.tsx` is the dev-only `/design` showcase.
 - `src/store/` contains app stores, and `src/hooks/` contains React hooks. Use `useDraft` for form input that would hurt to lose (saved under `iface_draft:<scope>`).
 - `src/lib/` contains IndexedDB, question loading, and sync helpers.
@@ -39,13 +39,13 @@ Use Bun for package and script commands.
 
 Biome is the source of truth. Use 2-space indentation, 100-character lines, single quotes, no required semicolons, trailing commas in JavaScript/TypeScript, and no trailing commas in JSON. Name components and pages in `PascalCase`, hooks as `useSomething`, and stores as `useSomethingState` (in files named `useSomethingStore.ts`). Keep route screens in `src/features/` and reusable UI in `src/ui/`.
 
-Keep the app fast and calm: no entrance animations on page content (question switches, cards, messages, lists). Motion is for overlays only (dialogs, sheets, menus, toasts) and stays short. Delay loading placeholders with `useDelayedFlag` so fast loads never flash a spinner or skeleton.
+Keep the app fast and calm: no entrance animations on page content (question switches, cards, messages, lists). Motion is for overlays (dialogs, sheets, menus, toasts, which spring in), press feedback (buttons scale to 0.97) and gliding selection highlights, and nothing runs longer than 400ms. Delay loading placeholders with `useDelayedFlag` so fast loads never flash a spinner or skeleton.
 
 ## Testing Guidelines
 
 Before submitting changes, run `bun run check`, `bun run test` and `bun run build`; run `bun run test:e2e` for changes that touch pages or data flow. Place unit tests next to the code under test as `*.test.ts`. For UI changes, also manually verify importing into a local bank, practicing, viewing details, settings, and AI configuration paths in both themes.
 
-The visual direction is documented in `docs/REFACTOR_PLAN.md` and `docs/design/mockup.html`.
+The visual direction is documented in `docs/design/PAWKIT.md`.
 
 ## Commit & Pull Request Guidelines
 
