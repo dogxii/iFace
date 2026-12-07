@@ -2,7 +2,7 @@ import { Eraser, MessageSquarePlus, X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { AnswerAnnotationColor, QuestionAnswerAnnotation } from '@/types'
-import { Button, cn } from '@/ui'
+import { Button, cn, fieldFocus } from '@/ui'
 
 // ─── Answer Annotations ──────────────────────────────────────────────────────
 
@@ -478,7 +478,7 @@ export function AnswerAnnotationToolbar({
       role="toolbar"
       aria-label="批注工具"
       className={cn(
-        'fixed z-[46] flex flex-col gap-1 border border-line bg-elevated/95 shadow-popover backdrop-blur-md',
+        'fixed z-[46] flex flex-col gap-1 bg-elevated/95 shadow-popover backdrop-blur-md',
         isBottomToolbar
           ? 'inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] rounded-2xl p-1.5'
           : 'max-w-[min(360px,calc(100vw-24px))] rounded-xl p-1',
@@ -533,7 +533,7 @@ export function AnswerAnnotationToolbar({
         >
           <Eraser className={isBottomToolbar ? 'size-4' : 'size-3.5'} />
         </button>
-        <span className="mx-1 h-4 w-px bg-line" />
+        <span aria-hidden className="w-1" />
         <button
           type="button"
           onMouseDown={(event) => event.preventDefault()}
@@ -573,7 +573,8 @@ export function AnswerAnnotationToolbar({
             placeholder="写批注…"
             aria-label="批注内容"
             className={cn(
-              'min-w-0 flex-1 rounded-md border border-line-strong bg-canvas px-2.5 text-fg outline-none placeholder:text-fg-subtle focus:border-accent',
+              'min-w-0 flex-1 rounded-md bg-muted px-2.5 text-fg outline-none placeholder:text-fg-subtle',
+              fieldFocus,
               isBottomToolbar ? 'h-9 text-[16px]' : 'h-7 text-xs',
             )}
           />
@@ -761,7 +762,7 @@ export function AnswerCommentMarkers({
             ref={layerRef}
             onMouseEnter={cancelClose}
             onMouseLeave={() => scheduleClose()}
-            className="fixed z-[46] w-[min(264px,calc(100vw-24px))] rounded-xl border border-line bg-elevated p-2.5 shadow-popover"
+            className="fixed z-[46] w-[min(264px,calc(100vw-24px))] rounded-xl bg-elevated p-2.5 shadow-popover"
             style={{
               left: activeTarget.popoverLeft,
               top: activeTarget.popoverTop,

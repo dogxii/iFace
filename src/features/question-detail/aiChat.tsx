@@ -1,15 +1,4 @@
-import {
-  ArrowUp,
-  Bot,
-  Check,
-  Copy,
-  RotateCcw,
-  Settings,
-  Sparkles,
-  Square,
-  Trash2,
-  Zap,
-} from 'lucide-react'
+import { ArrowUp, Bot, Check, Copy, RotateCcw, Settings, Square, Trash2, Zap } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MarkdownRenderer } from '@/components/ui/LazyMarkdownRenderer'
 import { useBufferedText } from '@/hooks/useBufferedText'
@@ -22,11 +11,13 @@ import {
 import type { Question } from '@/types'
 import {
   Button,
+  Composer,
   cn,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  EmptyState,
   Tooltip,
   toast,
 } from '@/ui'
@@ -39,7 +30,7 @@ function TypingDots() {
       {[0, 1, 2].map((i) => (
         <span
           key={i}
-          className="inline-block size-[5px] animate-[ai-dot-bounce_1.2s_ease-in-out_infinite] rounded-full bg-accent"
+          className="inline-block size-[5px] animate-[ai-dot-bounce_1.2s_ease-in-out_infinite] rounded-full bg-fg-subtle"
           style={{ animationDelay: `${i * 0.2}s` }}
         />
       ))}
@@ -160,13 +151,10 @@ function EmptyChat({
 
   return (
     <div className="flex flex-1 flex-col justify-end gap-4 px-4 pt-8 pb-4">
-      <div>
-        <p className="flex items-center gap-2 text-sm font-semibold text-fg">
-          <Sparkles className="size-4 text-accent" />
-          围绕这道题问 AI
-        </p>
+      <div className="px-1">
+        <p className="text-md font-semibold text-fg">围绕这道题问 AI</p>
         <p className="mt-1 text-xs leading-relaxed text-fg-subtle">
-          分析考点、梳理答题结构、预测追问。题目{hasAnswer ? '和参考答案' : ''}会自动作为上下文。
+          题目{hasAnswer ? '和参考答案' : ''}会自动作为上下文。
         </p>
       </div>
       <div className="flex flex-col gap-1.5">
@@ -175,7 +163,7 @@ function EmptyChat({
             type="button"
             key={item.id}
             onClick={() => onQuickAction(item.prompt)}
-            className="group flex items-center gap-2.5 rounded-lg border border-line px-3 py-2 text-left text-sm text-fg-muted transition-colors hover:border-line-strong hover:bg-subtle hover:text-fg"
+            className="group flex min-h-10 items-center gap-2.5 rounded-xl bg-subtle px-3 py-2 text-left text-sm text-fg-muted transition-colors hover:bg-muted hover:text-fg"
           >
             <span aria-hidden className="text-base leading-none">
               {item.icon}
@@ -191,21 +179,18 @@ function EmptyChat({
 
 function NotConfigured({ onOpenSettings }: { onOpenSettings: () => void }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-3.5 p-6 text-center">
-      <div className="flex size-11 items-center justify-center rounded-xl bg-muted text-fg-subtle [&_svg]:size-5">
-        <Bot />
-      </div>
-      <div>
-        <p className="mb-1 text-sm font-semibold text-fg">AI 助手未配置</p>
-        <p className="max-w-[240px] text-xs leading-normal text-fg-subtle">
-          在设置里填好 API Key 并启用 AI，就能围绕题目提问。Key 只保存在本机浏览器。
-        </p>
-      </div>
-      <Button size="sm" variant="secondary" onClick={onOpenSettings}>
-        <Settings />
-        前往设置
-      </Button>
-    </div>
+    <EmptyState
+      className="flex-1"
+      icon={<Bot />}
+      title="AI 助手未配置"
+      description="在设置里填好 API Key 并启用 AI，就能围绕题目提问。Key 只保存在本机浏览器。"
+      action={
+        <Button size="sm" variant="secondary" onClick={onOpenSettings}>
+          <Settings />
+          前往设置
+        </Button>
+      }
+    />
   )
 }
 
@@ -507,7 +492,7 @@ export function AIChatPanel({ question, answerVisible, onOpenSettings }: AIChatP
             {error && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-lg border border-danger/20 bg-danger-subtle px-3 py-2.5 text-xs leading-normal text-danger"
+                className="flex items-start gap-2 rounded-xl bg-danger-subtle px-3 py-2.5 text-xs leading-normal text-danger"
               >
                 <p className="min-w-0 flex-1">
                   <span className="font-semibold">出错了：</span>
@@ -529,62 +514,62 @@ export function AIChatPanel({ question, answerVisible, onOpenSettings }: AIChatP
       </div>
 
       <div className="shrink-0 px-3 pt-1 pb-3">
-        <div className="rounded-xl border border-line-strong bg-canvas transition-[border-color,box-shadow] focus-within:border-accent focus-within:ring-3 focus-within:ring-ring/40">
-          <textarea
-            ref={inputRef}
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value)
-              e.target.style.height = 'auto'
-              e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`
-            }}
-            onKeyDown={handleKeyDown}
-            placeholder={isStreaming ? 'AI 正在回复…' : '问点什么… Enter 发送，Shift+Enter 换行'}
-            aria-label="向 AI 提问"
-            disabled={isStreaming}
-            rows={2}
-            className="block max-h-40 min-h-12 w-full resize-none overflow-y-auto bg-transparent px-3.5 pt-3 pb-1 text-sm leading-normal text-fg outline-none placeholder:text-fg-subtle"
-          />
-          <div className="flex items-center gap-1 px-1.5 pb-1.5">
-            <QuickActionMenu
-              hasAnswer={answerVisible}
-              onAction={handleQuickAction}
-              disabled={isStreaming}
-            />
-            {hasMessages ? (
-              <Tooltip content="清空对话">
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="清空当前题目 AI 会话"
-                  className="text-fg-subtle hover:bg-danger-subtle hover:text-danger"
-                  onClick={handleClear}
-                >
-                  <Trash2 />
-                </Button>
-              </Tooltip>
-            ) : null}
-            <span className="ml-auto max-w-[45%] truncate px-1 font-mono text-2xs text-fg-subtle">
-              {config.model}
-            </span>
-            <button
-              type="button"
-              onClick={isStreaming ? abortStream : () => void handleSend()}
-              disabled={!isStreaming && !canSend}
-              aria-label={isStreaming ? '停止生成' : '发送'}
-              className={cn(
-                'flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors [&_svg]:size-4',
-                isStreaming
-                  ? 'bg-fg text-canvas'
-                  : canSend
-                    ? 'bg-accent text-accent-fg hover:bg-accent-hover'
-                    : 'bg-muted text-fg-subtle',
-              )}
-            >
-              {isStreaming ? <Square className="size-3! fill-current" /> : <ArrowUp />}
-            </button>
-          </div>
-        </div>
+        <Composer
+          ref={inputRef}
+          value={input}
+          onChange={(e) => {
+            setInput(e.target.value)
+            e.target.style.height = 'auto'
+            e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`
+          }}
+          onKeyDown={handleKeyDown}
+          placeholder={isStreaming ? 'AI 正在回复…' : '问点什么… Enter 发送，Shift+Enter 换行'}
+          aria-label="向 AI 提问"
+          disabled={isStreaming}
+          rows={2}
+          textareaClassName="max-h-40 min-h-12 overflow-y-auto px-3.5 pt-3 pb-1 text-sm leading-normal"
+          toolbar={
+            <>
+              <QuickActionMenu
+                hasAnswer={answerVisible}
+                onAction={handleQuickAction}
+                disabled={isStreaming}
+              />
+              {hasMessages ? (
+                <Tooltip content="清空对话">
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="清空当前题目 AI 会话"
+                    className="text-fg-subtle hover:bg-danger-subtle hover:text-danger"
+                    onClick={handleClear}
+                  >
+                    <Trash2 />
+                  </Button>
+                </Tooltip>
+              ) : null}
+              <span className="ml-auto max-w-[45%] truncate px-1 font-mono text-2xs text-fg-subtle">
+                {config.model}
+              </span>
+              <button
+                type="button"
+                onClick={isStreaming ? abortStream : () => void handleSend()}
+                disabled={!isStreaming && !canSend}
+                aria-label={isStreaming ? '停止生成' : '发送'}
+                className={cn(
+                  'flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors [&_svg]:size-4',
+                  isStreaming
+                    ? 'bg-fg text-canvas'
+                    : canSend
+                      ? 'bg-accent text-accent-fg hover:bg-accent-hover'
+                      : 'bg-muted-hover text-fg-subtle',
+                )}
+              >
+                {isStreaming ? <Square className="size-3! fill-current" /> : <ArrowUp />}
+              </button>
+            </>
+          }
+        />
         <p className="mt-1.5 text-center text-2xs text-fg-subtle">AI 回答仅供参考</p>
       </div>
     </div>

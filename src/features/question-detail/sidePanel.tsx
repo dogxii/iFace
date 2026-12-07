@@ -5,9 +5,10 @@ import { useMediaQuery, useViewportWidth } from '@/hooks/useMediaQuery'
 import { isEditableTarget } from '@/lib/dom'
 import { type SidePanelTab, useUIState } from '@/store/useUIStore'
 import type { Question } from '@/types'
-import { Button, cn, Kbd, ResizeHandle, SegmentedControl, Sheet, SheetContent, Tooltip } from '@/ui'
+import { Button, ResizeHandle, SegmentedControl, Sheet, SheetContent, Tooltip } from '@/ui'
 import { AIChatPanel } from './aiChat'
 import { QuestionNotes } from './notes'
+import { PillTab, PillTabList } from './pillTabs'
 
 const DESKTOP_QUERY = '(min-width: 1024px)'
 
@@ -57,32 +58,21 @@ const TABS: { value: SidePanelTab; label: string; icon: ReactNode; key: string }
 function PanelTabs({ tab }: { tab: SidePanelTab }) {
   const setSidePanel = useUIState((s) => s.setSidePanel)
   return (
-    <div role="tablist" aria-label="侧栏内容" className="flex items-center gap-0.5">
-      {TABS.map((item) => {
-        const selected = item.value === tab
-        return (
-          <Tooltip key={item.value} content={item.label} shortcut={item.key} side="bottom">
-            <button
-              type="button"
-              role="tab"
-              id={`side-panel-tab-${item.value}`}
-              aria-selected={selected}
-              aria-controls={`side-panel-${item.value}`}
-              onClick={() => setSidePanel(item.value)}
-              className={cn(
-                'flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4',
-                selected
-                  ? 'bg-muted font-medium text-fg [&_svg]:text-accent'
-                  : 'text-fg-muted hover:bg-muted/60 hover:text-fg [&_svg]:text-fg-subtle',
-              )}
-            >
-              {item.icon}
-              {item.label}
-            </button>
-          </Tooltip>
-        )
-      })}
-    </div>
+    <PillTabList label="侧栏内容" selected={tab}>
+      {TABS.map((item) => (
+        <Tooltip key={item.value} content={item.label} shortcut={item.key} side="bottom">
+          <PillTab
+            id={`side-panel-tab-${item.value}`}
+            selected={item.value === tab}
+            aria-controls={`side-panel-${item.value}`}
+            onClick={() => setSidePanel(item.value)}
+          >
+            {item.icon}
+            {item.label}
+          </PillTab>
+        </Tooltip>
+      ))}
+    </PillTabList>
   )
 }
 
@@ -201,7 +191,7 @@ export function DetailSidePanel({
       ref={panelRef}
       aria-label="笔记与 AI 助手"
       style={{ width: layout.width }}
-      className="fixed top-13 right-0 bottom-0 z-30 flex flex-col border-l border-line bg-canvas"
+      className="fixed top-13 right-0 bottom-0 z-30 flex flex-col bg-canvas shadow-card"
     >
       <ResizeHandle
         edge="left"
@@ -214,19 +204,19 @@ export function DetailSidePanel({
         }
         onReset={() => setSidePanelWidth(SIDE_PANEL.default)}
       />
-      <header className="flex h-13 shrink-0 items-center gap-2 border-b border-line pr-2 pl-2.5">
+      <header className="flex h-13 shrink-0 items-center gap-2 pr-2 pl-3">
         <PanelTabs tab={tab} />
-        <div className="ml-auto flex items-center gap-1">
-          <Kbd className="max-xl:hidden">Esc</Kbd>
+        <Tooltip content="关闭侧栏" shortcut="Esc" side="bottom">
           <Button
             variant="ghost"
             size="icon-sm"
             aria-label="关闭侧栏"
+            className="ml-auto"
             onClick={() => setSidePanel(null)}
           >
             <X />
           </Button>
-        </div>
+        </Tooltip>
       </header>
       {content}
     </aside>

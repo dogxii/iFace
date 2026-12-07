@@ -141,7 +141,7 @@ export function splitFeedbackScore(markdown: string): {
 
 export function FeedbackScorePanel({ score }: { score: FeedbackScoreSummary }) {
   return (
-    <div className="not-prose mt-3 border-t border-dashed border-line-strong pt-3 text-fg-muted">
+    <div className="not-prose mt-4 text-fg-muted">
       <div className="mb-2 flex items-center gap-2 text-xs">
         <span className="font-semibold text-fg">参考评分</span>
         <span className="font-semibold text-fg tabular-nums">{score.total}/100</span>
@@ -338,9 +338,7 @@ export function MyAnswerInput({
   const feedbackContent = parsedFeedback?.content || displayFeedback
   const feedbackScore = parsedFeedback?.score ?? null
 
-  const wrapperClass = compact
-    ? 'mt-1 border-t border-line pt-3.5'
-    : 'overflow-hidden rounded-card border border-line bg-canvas shadow-card'
+  const wrapperClass = compact ? 'mt-1' : 'overflow-hidden rounded-card bg-canvas shadow-card'
 
   if (collapsed) {
     return (
@@ -349,8 +347,10 @@ export function MyAnswerInput({
           type="button"
           onClick={() => setCollapsed(false)}
           className={cn(
-            'flex w-full items-center gap-2 text-left text-sm text-fg-subtle transition-colors hover:bg-accent-subtle hover:text-accent',
-            compact ? 'rounded-lg border border-dashed border-line-strong px-3 py-2' : 'px-4 py-3',
+            'flex w-full items-center gap-2 text-left text-sm text-fg-subtle transition-colors hover:text-fg',
+            compact
+              ? 'rounded-xl bg-subtle px-3.5 py-2.5 hover:bg-muted'
+              : 'px-5 py-3.5 hover:bg-muted/60',
           )}
         >
           <PenLine className="size-3.5" />
@@ -362,25 +362,14 @@ export function MyAnswerInput({
 
   return (
     <div className={wrapperClass}>
-      <div
-        className={cn(
-          'flex items-center justify-between',
-          compact ? 'pb-2.5' : 'border-b border-line px-4 py-2.5',
-        )}
-      >
-        <span className="flex items-center gap-2 text-sm font-semibold text-fg">
-          <PenLine className="size-3.5 text-accent" />
-          我的作答
-          <span className="text-xs font-normal text-fg-subtle max-sm:hidden">
-            先写再看，记得更牢
-          </span>
-        </span>
+      <div className={cn('flex items-center justify-between', compact ? 'pb-1' : 'pt-3 pr-3 pl-5')}>
+        <span className="text-md font-semibold text-fg">我的作答</span>
         <Button variant="ghost" size="sm" className="h-7 text-fg-subtle" onClick={handleCollapse}>
           收起
         </Button>
       </div>
 
-      <div className={cn('flex flex-col gap-2.5', compact ? 'pt-2.5' : 'p-3')}>
+      <div className={cn('flex flex-col gap-2.5', compact ? 'pt-2' : 'p-3 pt-2')}>
         {!displayFeedback ? (
           <Composer
             ref={textareaRef}
@@ -407,9 +396,7 @@ export function MyAnswerInput({
                     >
                       正在识别：{speech.interimTranscript}
                     </span>
-                  ) : isAiEnabled ? (
-                    <span className="text-fg-subtle max-sm:hidden">提交后由 AI 点评</span>
-                  ) : (
+                  ) : isAiEnabled ? null : (
                     <Button
                       variant="link"
                       size="sm"
@@ -437,22 +424,21 @@ export function MyAnswerInput({
         ) : null}
 
         {displayFeedback || isStreaming ? (
-          <div className="overflow-hidden rounded-xl border border-line bg-subtle/60">
-            <div className="border-b border-line px-3.5 py-2.5">
-              <p className="mb-1 text-2xs font-medium text-fg-subtle">我的作答</p>
+          <div className="flex flex-col gap-4 rounded-xl bg-subtle p-4">
+            <div>
+              <p className="mb-1 text-xs font-medium text-fg-subtle">我的作答</p>
               <p className="text-sm leading-relaxed whitespace-pre-wrap text-fg-muted">{text}</p>
             </div>
 
-            <div className="px-3.5 py-3">
-              <div className="mb-2 flex items-center gap-2 text-xs font-medium text-fg">
-                <Sparkles className="size-3.5 text-accent" />
+            <div>
+              <div className="mb-2 flex items-center gap-2 text-xs font-medium text-fg-subtle">
                 AI 点评
                 {isStreaming ? (
                   <span className="ml-1 inline-flex gap-[3px]">
                     {[0, 1, 2].map((i) => (
                       <span
                         key={i}
-                        className="inline-block size-1 rounded-full bg-accent"
+                        className="inline-block size-1 rounded-full bg-fg-subtle"
                         style={{ animation: `ai-dot-bounce 1.2s ease-in-out ${i * 0.2}s infinite` }}
                       />
                     ))}
@@ -468,7 +454,7 @@ export function MyAnswerInput({
             </div>
 
             {feedback && !isStreaming ? (
-              <div className="flex flex-wrap items-center gap-1.5 border-t border-line px-3 py-2">
+              <div className="-mx-1.5 -mb-1.5 flex flex-wrap items-center gap-1.5">
                 <Button
                   size="sm"
                   variant={noteSaved ? 'ghost' : 'secondary'}
@@ -477,8 +463,8 @@ export function MyAnswerInput({
                   loading={savingNote}
                   className={cn(noteSaved && 'text-success disabled:opacity-100')}
                 >
-                  {savingNote ? null : noteSaved ? <Check /> : <Save />}
-                  {savingNote ? '保存中…' : noteSaved ? '已保存到笔记' : '保存为复盘笔记'}
+                  {noteSaved ? <Check /> : <Save />}
+                  {noteSaved ? '已保存到笔记' : '保存为复盘笔记'}
                 </Button>
                 {noteSaved && onOpenNote ? (
                   <Button size="sm" variant="ghost" onClick={onOpenNote}>

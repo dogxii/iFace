@@ -1,8 +1,7 @@
-import { ChevronDown, ChevronRight, Eye, NotebookPen, RotateCcw, Star } from 'lucide-react'
+import { ChevronDown, ChevronRight, Eye, NotebookPen, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { DifficultyTag } from '@/components/DifficultyBars'
 import { ModuleMark } from '@/components/ModuleMark'
-import type { Question, StudyStatus } from '@/types'
+import { DIFFICULTY_LABELS, type Question, type StudyStatus } from '@/types'
 import { Kbd, Tag, Tooltip, Button as UIButton } from '@/ui'
 
 export function DetailBreadcrumb({
@@ -25,7 +24,7 @@ export function DetailBreadcrumb({
       <Link to="/questions" className="shrink-0 hover:text-fg">
         题库
       </Link>
-      <ChevronRight className="size-3.5 shrink-0 text-line-strong" />
+      <ChevronRight className="size-3.5 shrink-0 text-fg-subtle/60" />
       <button
         type="button"
         onClick={onOpenModule}
@@ -38,7 +37,7 @@ export function DetailBreadcrumb({
         <span className="truncate">{module}</span>
         <ChevronDown className="size-3.5 shrink-0" />
       </button>
-      <ChevronRight className="size-3.5 shrink-0 text-line-strong" />
+      <ChevronRight className="size-3.5 shrink-0 text-fg-subtle/60" />
       <span className="shrink-0 font-medium tabular-nums text-fg">{position}</span>
     </nav>
   )
@@ -68,20 +67,24 @@ export function QuestionIntro({
 }) {
   const noteLabel = hasNote ? '打开题目笔记' : '添加题目笔记'
   const starLabel = starred ? '取消重点题' : '标记为重点题'
+  const meta = [question.module, DIFFICULTY_LABELS[question.difficulty]]
+  const footnote = [
+    ...question.tags.map((tag) => `#${tag}`),
+    ...(reviewCount > 0 ? [`复习 ${reviewCount} 次`] : []),
+  ]
   return (
-    <header className="flex flex-col gap-3.5 rounded-card border border-line bg-canvas p-5 shadow-card sm:p-6">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Tag variant="soft" className="pl-1">
+    <header className="flex flex-col gap-3 rounded-card bg-canvas p-5 shadow-card sm:p-6">
+      <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2 text-sm text-fg-muted">
           <ModuleMark moduleKey={question.moduleKey} size="sm" />
-          {question.module}
-        </Tag>
-        <DifficultyTag value={question.difficulty} />
-        {status !== 'unlearned' && (
-          <Tag variant={status === 'mastered' ? 'success' : 'warning'}>
-            {status === 'mastered' ? '已掌握' : '待复习'}
-          </Tag>
-        )}
-        <div className="-my-1 -mr-1.5 ml-auto flex items-center gap-0.5">
+          <span className="truncate">{meta.join(' · ')}</span>
+          {status !== 'unlearned' && (
+            <Tag variant={status === 'mastered' ? 'success' : 'warning'}>
+              {status === 'mastered' ? '已掌握' : '待复习'}
+            </Tag>
+          )}
+        </div>
+        <div className="-my-1.5 -mr-2 flex shrink-0 items-center gap-0.5">
           <Tooltip content={starLabel}>
             <UIButton
               variant="ghost"
@@ -90,7 +93,7 @@ export function QuestionIntro({
               aria-pressed={starred}
               aria-label={starLabel}
             >
-              <Star className={starred ? 'fill-amber-400 text-amber-500' : undefined} />
+              <Star className={starred ? 'fill-warning text-warning' : undefined} />
             </UIButton>
           </Tooltip>
           <Tooltip content={noteLabel} shortcut="N">
@@ -101,7 +104,7 @@ export function QuestionIntro({
               aria-label={noteLabel}
               className="relative"
             >
-              <NotebookPen className={hasNote ? 'text-accent' : undefined} />
+              <NotebookPen />
               {hasNote ? (
                 <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-accent" />
               ) : null}
@@ -112,27 +115,15 @@ export function QuestionIntro({
 
       <h1 className="text-[17px] leading-[1.6] font-semibold text-fg">{question.question}</h1>
 
-      {(question.tags.length > 0 || reviewCount > 0) && (
-        <div className="flex flex-wrap items-center gap-1.5 text-xs text-fg-subtle">
-          {question.tags.map((tag) => (
-            <Tag key={tag} className="h-5 px-1.5 text-2xs font-normal text-fg-subtle">
-              #{tag}
-            </Tag>
-          ))}
-          {reviewCount > 0 && (
-            <span className="ml-1 inline-flex items-center gap-1">
-              <RotateCcw className="size-3.5" />
-              复习 {reviewCount} 次
-            </span>
-          )}
-        </div>
+      {footnote.length > 0 && (
+        <p className="text-xs leading-relaxed text-fg-subtle">{footnote.join(' · ')}</p>
       )}
 
       {!answerVisible && (
         <button
           type="button"
           onClick={onReveal}
-          className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed border-line-strong py-4 text-md font-medium text-fg-muted transition-colors hover:border-accent hover:bg-accent-subtle hover:text-accent"
+          className="mt-2 flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-muted text-md font-medium text-fg-muted transition-colors duration-150 ease-pk hover:bg-muted-hover hover:text-fg"
         >
           <Eye className="size-4" />
           查看参考答案

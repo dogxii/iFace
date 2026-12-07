@@ -5,9 +5,9 @@ import { Button, cn, Kbd, Spinner, Tooltip } from '@/ui'
 import { MASTERY_OPTIONS, type MasteryKey, type MasteryOption, masteryHint } from './mastery'
 
 const TONE = {
-  danger: { dot: 'bg-danger', on: 'border-danger/50 bg-danger-subtle text-danger' },
-  warning: { dot: 'bg-warning', on: 'border-warning/50 bg-warning-subtle text-warning' },
-  success: { dot: 'bg-success', on: 'border-success/50 bg-success-subtle text-success' },
+  danger: { dot: 'bg-danger', on: 'bg-danger-subtle text-danger hover:bg-danger-subtle' },
+  warning: { dot: 'bg-warning', on: 'bg-warning-subtle text-warning hover:bg-warning-subtle' },
+  success: { dot: 'bg-success', on: 'bg-success-subtle text-success hover:bg-success-subtle' },
 } as const
 
 interface MasteryProps {
@@ -40,7 +40,7 @@ function MasteryChoice({
       disabled={disabled}
       onClick={() => onMark(option.status, option.key)}
       className={cn(
-        'inline-flex min-w-0 items-center justify-center gap-2 rounded-lg border border-line-strong bg-canvas text-sm font-medium text-fg transition-colors outline-none hover:bg-subtle focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+        'inline-flex min-w-0 items-center justify-center gap-2 rounded-lg bg-muted text-sm font-medium text-fg transition-colors outline-none hover:bg-muted-hover focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
         active && TONE[option.tone].on,
         className,
       )}
@@ -81,18 +81,18 @@ export function MasteryFooter({
         ? '之前已掌握，可以再确认一次'
         : status === 'review'
           ? '之前标记为待复习'
-          : '按 1 / 2 / 3 快速标记，决定下次什么时候复习'
+          : null
 
   return (
     <section
       aria-label="掌握程度"
       className={cn(
-        'flex flex-col gap-3 border-t border-line pt-4 @lg/detail:flex-row @lg/detail:items-center @lg/detail:justify-between',
+        'mt-3 flex flex-col gap-3 @lg/detail:flex-row @lg/detail:items-center @lg/detail:justify-between',
         className,
       )}
     >
       <div className="min-w-0">
-        <p className="text-sm font-medium text-fg">掌握得怎么样？</p>
+        <p className="text-md font-semibold text-fg">掌握得怎么样？</p>
         <p className="mt-0.5 flex items-center gap-1.5 text-xs text-fg-subtle" aria-live="polite">
           {marking ? <Spinner size="sm" /> : null}
           {hint}
@@ -123,7 +123,7 @@ export function MasteryHeaderControl({ activeKey, reviewCount, marking, onMark }
   return (
     <fieldset
       aria-label="标记掌握程度"
-      className="flex items-center gap-0.5 rounded-lg border border-line p-0.5"
+      className="flex items-center gap-0.5 rounded-[10px] bg-muted p-[3px]"
     >
       {MASTERY_OPTIONS.map((option) => {
         const active = activeKey === option.key
@@ -141,8 +141,8 @@ export function MasteryHeaderControl({ activeKey, reviewCount, marking, onMark }
               disabled={marking}
               onClick={() => onMark(option.status, option.key)}
               className={cn(
-                'grid size-7 place-items-center rounded-md transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
-                active && TONE[option.tone].on,
+                'grid size-7 place-items-center rounded-[7px] transition-colors outline-none hover:bg-muted-hover focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+                active && 'bg-elevated shadow-card hover:bg-elevated',
               )}
             >
               <span
@@ -150,7 +150,7 @@ export function MasteryHeaderControl({ activeKey, reviewCount, marking, onMark }
                 className={cn(
                   'size-2.5 rounded-full',
                   TONE[option.tone].dot,
-                  !active && 'opacity-70',
+                  !active && 'opacity-60',
                 )}
               />
             </button>
@@ -184,7 +184,7 @@ export function MobileQuestionNav({
   return (
     <nav
       aria-label="题目切换"
-      className="fixed inset-x-0 bottom-0 z-[35] grid grid-cols-[40px_minmax(0,1fr)_40px] gap-1.5 border-t border-line bg-canvas/90 px-2 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] backdrop-blur-md sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-[35] grid grid-cols-[40px_minmax(0,1fr)_40px] gap-1.5 bg-page/85 px-2 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] shadow-[0_-0.5px_0_var(--ds-border)] backdrop-blur-md sm:hidden"
     >
       <Button
         variant="secondary"

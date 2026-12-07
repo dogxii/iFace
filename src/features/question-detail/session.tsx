@@ -1,6 +1,6 @@
 import { ArrowLeft, RotateCcw } from 'lucide-react'
 import { useEffect } from 'react'
-import { Button, cn, Kbd, Progress, ProgressRing, Stat, StatGroup } from '@/ui'
+import { Box, Button, cn, Kbd, Progress, ProgressRing, Stat } from '@/ui'
 
 // ─── Session Progress ─────────────────────────────────────────────────────────
 
@@ -65,18 +65,18 @@ export function StreakCelebration({ streak, onDone }: StreakCelebrationProps) {
     return () => clearTimeout(t)
   }, [onDone])
 
-  const milestones: Record<number, { emoji: string; message: string; tone: string }> = {
-    3: { emoji: '🔥', message: '连续 3 题！保持住！', tone: 'bg-warning' },
-    5: { emoji: '⚡', message: '5 连击！状态很好！', tone: 'bg-accent' },
-    10: { emoji: '🚀', message: '10 连击！你太厉害了！', tone: 'bg-success' },
-    20: { emoji: '👑', message: '20 连击！无人能挡！', tone: 'bg-warning' },
-    50: { emoji: '🏆', message: '50 连击！传说级别！', tone: 'bg-danger' },
+  const milestones: Record<number, { emoji: string; message: string }> = {
+    3: { emoji: '🔥', message: '连续 3 题！保持住！' },
+    5: { emoji: '⚡', message: '5 连击！状态很好！' },
+    10: { emoji: '🚀', message: '10 连击！你太厉害了！' },
+    20: { emoji: '👑', message: '20 连击！无人能挡！' },
+    50: { emoji: '🏆', message: '50 连击！传说级别！' },
   }
 
   const hit = [50, 20, 10, 5, 3].find((l) => streak === l)
   if (!hit) return null
 
-  const { emoji, message, tone } = milestones[hit]
+  const { emoji, message } = milestones[hit]
 
   return (
     <output
@@ -84,12 +84,7 @@ export function StreakCelebration({ streak, onDone }: StreakCelebrationProps) {
       style={{ animation: 'streak-pop 2.2s var(--ease-spring) both' }}
     >
       <span className="text-6xl leading-none drop-shadow-lg">{emoji}</span>
-      <span
-        className={cn(
-          'rounded-full px-5 py-2 text-base font-semibold text-white shadow-popover',
-          tone,
-        )}
-      >
+      <span className="rounded-full bg-elevated px-5 py-2 text-base font-semibold text-fg shadow-popover">
         {message}
       </span>
     </output>
@@ -130,24 +125,14 @@ export function SessionCompletionCard({
   ]
 
   return (
-    <div
-      className={cn(
-        'flex flex-col gap-5 rounded-2xl border bg-canvas p-5',
-        allMastered ? 'border-success/30' : 'border-line',
-      )}
-    >
-      <div className="flex items-start justify-between gap-4">
+    <Box padding="md" className="flex flex-col gap-5 sm:p-6">
+      <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="mb-1 text-2xs font-semibold tracking-wider text-fg-subtle uppercase">
-            本轮完成
-          </p>
-          <h2 className="text-lg font-semibold tracking-tight text-fg">
-            {hasRetry ? '还有可巩固的题目' : '这一轮全部掌握'}
-          </h2>
+          <h2 className="text-lg font-semibold text-fg">本轮完成</h2>
           <p className="mt-1 text-sm leading-relaxed text-fg-muted">
             {hasRetry
-              ? `建议立即重练 ${retryCount} 道未完全掌握的题，趁记忆还热。`
-              : '可以结束本轮，或者回到练习配置继续挑战新的题目。'}
+              ? `还有 ${retryCount} 道没完全掌握，趁记忆还热重练一遍。`
+              : '这一轮全部掌握。'}
           </p>
         </div>
         <div className="relative grid size-16 shrink-0 place-items-center">
@@ -169,7 +154,7 @@ export function SessionCompletionCard({
         </div>
       </div>
 
-      <StatGroup className="grid-cols-3">
+      <div className="grid grid-cols-3 rounded-xl bg-subtle">
         {stats.map((item) => (
           <Stat
             key={item.label}
@@ -177,7 +162,7 @@ export function SessionCompletionCard({
             value={<span className={item.tone}>{item.value}</span>}
           />
         ))}
-      </StatGroup>
+      </div>
 
       <div className="flex flex-wrap gap-2 max-sm:flex-col">
         <Button variant="primary" onClick={hasRetry ? onRetry : onBackToPractice}>
@@ -193,6 +178,6 @@ export function SessionCompletionCard({
           回概览
         </Button>
       </div>
-    </div>
+    </Box>
   )
 }

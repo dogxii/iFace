@@ -528,7 +528,7 @@ export function QuestionNotes({
         className="hidden"
       />
 
-      <div className="flex h-10 shrink-0 items-center gap-1 border-b border-line px-2">
+      <div className="flex h-10 shrink-0 items-center gap-1 px-2">
         {mode === 'edit' ? (
           <div
             role="toolbar"
@@ -552,7 +552,7 @@ export function QuestionNotes({
             />
           </div>
         ) : (
-          <p className="min-w-0 flex-1 truncate px-1.5 text-xs text-fg-subtle">点击正文开始编辑</p>
+          <div className="flex-1" />
         )}
         <Tooltip content={mode === 'edit' ? '预览 ⌘↵' : '编辑'}>
           <Button
@@ -596,7 +596,7 @@ export function QuestionNotes({
         </div>
       )}
 
-      <div className="flex h-9 shrink-0 items-center gap-2 border-t border-line pr-1.5 pl-4 text-xs text-fg-subtle">
+      <div className="flex h-10 shrink-0 items-center gap-2 pr-2 pl-4 text-xs text-fg-subtle">
         <output
           className={cn(
             'inline-flex min-w-0 items-center gap-1.5',

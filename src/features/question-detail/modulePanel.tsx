@@ -79,7 +79,7 @@ export function ModuleQuestionPanel({
       <aside
         aria-label="本模块题目"
         style={{ width: layout.moduleWidth }}
-        className="fixed top-13 bottom-0 left-0 z-20 flex flex-col border-r border-line bg-canvas"
+        className="fixed top-13 bottom-0 left-0 z-20 flex flex-col bg-canvas shadow-card"
         onKeyDown={(event) => {
           if (event.key !== 'Escape' || event.defaultPrevented) return
           // Don't also close the side panel on the right.
@@ -87,7 +87,7 @@ export function ModuleQuestionPanel({
           pin(false)
         }}
       >
-        <header className="flex h-13 shrink-0 items-center gap-2.5 border-b border-line pr-2 pl-4">
+        <header className="flex h-13 shrink-0 items-center gap-2.5 pr-2 pl-4">
           <ModuleMark moduleKey={list.question.moduleKey} />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-sm font-medium text-fg">{list.question.module}</p>
@@ -230,7 +230,7 @@ function ModuleQuestionList({
 
   return (
     <>
-      <div className="flex shrink-0 flex-col gap-2.5 border-b border-line px-3 py-3">
+      <div className="flex shrink-0 flex-col gap-2.5 px-3 pt-1 pb-2">
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -285,9 +285,7 @@ function ModuleQuestionList({
         className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain p-1.5 outline-none"
       >
         {filteredQuestions.length === 0 ? (
-          <p className="m-2 rounded-xl border border-dashed border-line-strong p-6 text-center text-sm text-fg-subtle">
-            没有匹配的题目
-          </p>
+          <p className="px-4 py-10 text-center text-sm text-fg-subtle">没有匹配的题目</p>
         ) : (
           filteredQuestions.map((item) => {
             const itemStatus = records[item.id]?.status ?? 'unlearned'
@@ -302,13 +300,13 @@ function ModuleQuestionList({
                 onClick={(event) => handleItemClick(event, item.id)}
                 className={cn(
                   'group grid w-full grid-cols-[24px_minmax(0,1fr)] gap-2.5 rounded-lg px-2 py-2 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  active ? 'bg-accent-subtle' : 'hover:bg-subtle',
+                  active ? 'bg-accent-subtle' : 'hover:bg-muted/60',
                 )}
               >
                 <span
                   className={cn(
-                    'mt-px grid h-5 place-items-center rounded text-2xs font-semibold tabular-nums',
-                    active ? 'bg-accent text-accent-fg' : 'text-fg-subtle',
+                    'mt-px grid h-5 place-items-center text-xs font-medium tabular-nums',
+                    active ? 'text-accent' : 'text-fg-subtle',
                   )}
                 >
                   {itemIndex + 1}
@@ -322,20 +320,15 @@ function ModuleQuestionList({
                   >
                     {item.question}
                   </span>
-                  <span className="flex min-w-0 items-center gap-2.5 text-xs text-fg-subtle">
-                    <span className="inline-flex shrink-0 items-center gap-1.5">
-                      <StatusDot tone={STATUS_TONE[itemStatus]} />
-                      {FILTER_LABEL[itemStatus]}
+                  <span className="flex min-w-0 items-center gap-1.5 text-xs text-fg-subtle">
+                    <StatusDot tone={STATUS_TONE[itemStatus]} />
+                    <span className="truncate">
+                      {[
+                        FILTER_LABEL[itemStatus],
+                        DIFFICULTY_LABELS[item.difficulty],
+                        ...item.tags.slice(0, 2).map((tag) => `#${tag}`),
+                      ].join(' · ')}
                     </span>
-                    <span className="shrink-0">{DIFFICULTY_LABELS[item.difficulty]}</span>
-                    {item.tags.length > 0 ? (
-                      <span className="truncate">
-                        {item.tags
-                          .slice(0, 2)
-                          .map((tag) => `#${tag}`)
-                          .join('  ')}
-                      </span>
-                    ) : null}
                   </span>
                 </span>
               </button>

@@ -1,5 +1,6 @@
 import { formatReviewNoteTime } from '@/lib/feedbackNote'
 import { Button, cn, Textarea } from '@/ui'
+import { PillTab, PillTabList } from './pillTabs'
 
 export type AnswerOverrideSaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
@@ -84,13 +85,13 @@ export function AnswerOverrideHeaderMeta({
 }: AnswerOverrideHeaderMetaProps) {
   return (
     <div className="inline-flex min-w-0 flex-wrap items-center gap-1.5">
-      <span className="text-2xs whitespace-nowrap text-fg-subtle">
+      <span className="text-xs whitespace-nowrap text-fg-subtle">
         {updatedAt ? formatReviewNoteTime(updatedAt) : '已自定义'}
       </span>
       <button
         type="button"
         onClick={onToggleOriginal}
-        className="rounded-full border border-line px-2 py-px text-2xs text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
+        className="rounded-md px-1.5 py-0.5 text-xs text-fg-muted transition-colors hover:bg-muted hover:text-fg"
       >
         {showingOriginal ? '看自定义' : '看参考答案'}
       </button>
@@ -113,32 +114,17 @@ export function AnswerPanelTabs({ activeView, answerLabel, onChange }: AnswerPan
   ]
 
   return (
-    <div
-      role="tablist"
-      aria-label="答案学习视图"
-      className="inline-flex min-w-0 items-center gap-1"
-    >
-      {items.map((item) => {
-        const active = activeView === item.view
-        return (
-          <button
-            key={item.view}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            onClick={() => onChange(item.view)}
-            className={cn(
-              'inline-flex h-7 items-center justify-center rounded-lg px-3 text-sm whitespace-nowrap transition-colors',
-              active
-                ? 'bg-accent-subtle font-semibold text-accent'
-                : 'text-fg-muted hover:bg-muted hover:text-fg',
-            )}
-          >
-            {item.label}
-          </button>
-        )
-      })}
-    </div>
+    <PillTabList label="答案学习视图" selected={activeView}>
+      {items.map((item) => (
+        <PillTab
+          key={item.view}
+          selected={activeView === item.view}
+          onClick={() => onChange(item.view)}
+        >
+          {item.label}
+        </PillTab>
+      ))}
+    </PillTabList>
   )
 }
 
@@ -162,9 +148,7 @@ export function AnswerAIButton({
       aria-pressed={active}
       className={cn(
         'inline-flex size-7 items-center justify-center rounded-md transition-colors [&_svg]:size-3.5',
-        active
-          ? 'bg-accent-subtle text-accent'
-          : 'text-fg-subtle hover:bg-accent-subtle hover:text-accent',
+        active ? 'bg-accent-subtle text-accent' : 'text-fg-subtle hover:bg-muted hover:text-fg',
       )}
     >
       {children}

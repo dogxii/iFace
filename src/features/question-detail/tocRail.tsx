@@ -96,7 +96,7 @@ export function AnswerTocRail({ rootRef }: { rootRef: RefObject<HTMLElement | nu
         className="sticky top-33 max-h-[calc(100dvh-172px)] overflow-y-auto overscroll-contain"
       >
         <p className="mb-2 text-xs font-medium text-fg-subtle">目录</p>
-        <ol className="flex flex-col border-l border-line">
+        <ol className="flex flex-col">
           {entries.map((entry, index) => (
             <li key={entry.id}>
               <button
@@ -104,11 +104,9 @@ export function AnswerTocRail({ rootRef }: { rootRef: RefObject<HTMLElement | nu
                 onClick={() => jumpTo(index)}
                 aria-current={index === active ? 'location' : undefined}
                 className={cn(
-                  '-ml-px block w-full border-l py-1 pr-1 text-left text-xs leading-snug transition-colors',
-                  depths[index] === 0 ? 'pl-3' : depths[index] === 1 ? 'pl-6' : 'pl-9',
-                  index === active
-                    ? 'border-accent font-medium text-fg'
-                    : 'border-transparent text-fg-subtle hover:text-fg',
+                  'block w-full py-1 pr-1 text-left text-xs leading-snug transition-colors',
+                  depths[index] === 0 ? 'pl-0' : depths[index] === 1 ? 'pl-3' : 'pl-6',
+                  index === active ? 'font-medium text-fg' : 'text-fg-subtle hover:text-fg-muted',
                 )}
               >
                 <span className="line-clamp-2">{entry.text}</span>

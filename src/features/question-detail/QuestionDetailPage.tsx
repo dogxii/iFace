@@ -1,5 +1,4 @@
 import {
-  BookOpenCheck,
   ChevronLeft,
   ChevronRight,
   Flame,
@@ -516,21 +515,17 @@ export default function QuestionDetail() {
               </UIButton>
             </Tooltip>
             {answerVisible ? (
-              <>
-                <span className="mx-1 hidden h-5 w-px bg-line sm:block" />
-                <div className="max-sm:hidden">
-                  <MasteryHeaderControl {...mastery} />
-                </div>
-              </>
+              <div className="ml-2 max-sm:hidden">
+                <MasteryHeaderControl {...mastery} />
+              </div>
             ) : null}
-            <span className="mx-1 hidden h-5 w-px bg-line sm:block" />
             <Tooltip content={sidePanel === 'notes' ? '关闭笔记' : '笔记'} shortcut="N">
               <UIButton
                 variant={sidePanel === 'notes' ? 'secondary' : 'ghost'}
                 size="icon"
                 aria-label="笔记"
                 aria-pressed={sidePanel === 'notes'}
-                className="hidden sm:inline-flex"
+                className="ml-2 hidden sm:inline-flex"
                 onClick={() => toggleSidePanel('notes')}
               >
                 <NotebookPen />
@@ -586,8 +581,8 @@ export default function QuestionDetail() {
 
           {answerVisible && (
             // On phones the answer drops its card chrome so text and code get the full width.
-            <div className="relative flex flex-col gap-5 sm:rounded-card sm:border sm:border-line sm:bg-canvas sm:p-6 sm:shadow-card">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3.5">
+            <div className="relative flex flex-col gap-5 sm:rounded-card sm:bg-canvas sm:p-6 sm:shadow-card">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex min-w-0 flex-auto flex-wrap items-center gap-2.5">
                   {hasLearningCheck ? (
                     <AnswerPanelTabs
@@ -602,10 +597,7 @@ export default function QuestionDetail() {
                       }}
                     />
                   ) : (
-                    <h2 className="flex items-center gap-2 text-sm font-semibold text-fg">
-                      <BookOpenCheck className="size-4 text-accent" />
-                      {answerHeading}
-                    </h2>
+                    <h2 className="text-md font-semibold text-fg">{answerHeading}</h2>
                   )}
                   {answer.hasCustom && !answer.editMode && (
                     <AnswerOverrideHeaderMeta
@@ -727,14 +719,12 @@ export default function QuestionDetail() {
           )}
 
           {streak.currentStreak >= 2 && (
-            <p className="flex w-fit items-center gap-1.5 rounded-full border border-line bg-subtle px-3 py-1 text-xs text-fg-muted">
-              <Flame className="size-3.5 text-warning" />
-              <span className="font-semibold tabular-nums text-fg">{streak.currentStreak}</span>
+            <p className="flex items-center gap-1.5 text-xs text-fg-subtle">
+              <Flame className="size-3.5" />
+              <span className="font-medium tabular-nums text-fg-muted">{streak.currentStreak}</span>
               连击
-              {streak.bestStreak > streak.currentStreak && (
-                <span className="text-fg-subtle">· 最高 {streak.bestStreak}</span>
-              )}
-              <span className="text-fg-subtle">· 今日 {streak.todayCount} 题</span>
+              {streak.bestStreak > streak.currentStreak && <span>· 最高 {streak.bestStreak}</span>}
+              <span>· 今日 {streak.todayCount} 题</span>
             </p>
           )}
 
@@ -742,10 +732,7 @@ export default function QuestionDetail() {
 
           <nav
             aria-label="题目导航"
-            className={cn(
-              'flex items-center justify-between border-t border-line pt-4',
-              hideOnPhone,
-            )}
+            className={cn('flex items-center justify-between', hideOnPhone)}
           >
             <UIButton variant="ghost" disabled={!prevId} onClick={goPrev}>
               <ChevronLeft />
@@ -811,7 +798,7 @@ export default function QuestionDetail() {
             type="button"
             onClick={() => setSidePanel('ai')}
             aria-label="打开 AI 助手"
-            className="fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-[36] grid size-12 place-items-center rounded-full border border-line bg-elevated text-accent shadow-raised transition-transform hover:scale-105 active:scale-95 lg:hidden"
+            className="fixed right-4 bottom-[calc(16px+env(safe-area-inset-bottom))] z-[36] grid size-12 place-items-center rounded-full bg-elevated text-fg shadow-raised transition-transform hover:scale-105 active:scale-95 lg:hidden"
           >
             <Sparkles className="size-5" />
           </button>

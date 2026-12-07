@@ -19,10 +19,10 @@ function CheckMarkdown({ content }: { content: string }) {
 }
 
 function optionClasses(selected: boolean, correct: boolean, submitted: boolean): string {
-  if (submitted && correct) return 'border-success/35 bg-success-subtle text-fg'
-  if (submitted && selected) return 'border-danger/35 bg-danger-subtle text-fg'
-  if (selected) return 'border-accent/40 bg-accent-subtle text-fg'
-  return 'border-line bg-subtle text-fg-muted hover:border-line-strong hover:text-fg'
+  if (submitted && correct) return 'bg-success-subtle text-fg'
+  if (submitted && selected) return 'bg-danger-subtle text-fg'
+  if (selected) return 'bg-accent-subtle text-fg shadow-[inset_0_0_0_1.5px_var(--ds-accent)]'
+  return 'bg-subtle text-fg-muted enabled:hover:bg-muted enabled:hover:text-fg'
 }
 
 function Summary({
@@ -44,26 +44,23 @@ function Summary({
     <div className="flex flex-col gap-4">
       <div
         className={cn(
-          'flex items-center gap-4 rounded-xl border border-line p-4',
+          'flex items-center gap-4 rounded-xl p-4',
           passed ? 'bg-success-subtle' : 'bg-subtle',
         )}
       >
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-fg-subtle">检验结果</p>
-          <h3 className="mt-1 text-lg font-semibold text-fg">
+          <h3 className="text-lg font-semibold text-fg">
             {passed ? '这组检验全部通过' : '还有几个点值得回看'}
           </h3>
-          <p className="mt-1 text-sm text-fg-muted">
-            {passed
-              ? '说明你已经抓住这道题的核心主线，可以继续下一题。'
-              : '先看错题解释，再回参考答案补一下薄弱处。'}
-          </p>
+          {passed ? null : (
+            <p className="mt-1 text-sm text-fg-muted">先看错题解释，再回参考答案补一下薄弱处。</p>
+          )}
         </div>
-        <div className="flex size-18 shrink-0 flex-col items-center justify-center rounded-2xl border border-line bg-canvas">
+        <div className="flex shrink-0 flex-col items-end">
           <span
             className={cn(
-              'text-2xl leading-none font-bold tabular-nums',
-              passed ? 'text-success' : 'text-accent',
+              'text-2xl leading-none font-semibold tabular-nums',
+              passed ? 'text-success' : 'text-fg',
             )}
           >
             {percent}%
@@ -78,7 +75,7 @@ function Summary({
         {checks.map((check, index) => {
           const correct = isLearningCheckAnswerCorrect(check, responses[check.id] ?? [])
           return (
-            <li key={check.id} className="rounded-xl border border-line bg-subtle px-3.5 py-3">
+            <li key={check.id} className="rounded-xl bg-subtle px-4 py-3">
               <div className="mb-1.5 flex items-center gap-2">
                 <span
                   className={cn(
@@ -167,9 +164,7 @@ export function LearningCheckPanel({ checks }: { checks: LearningCheckQuestion[]
 
   if (checks.length === 0) {
     return (
-      <p className="rounded-xl border border-line bg-subtle p-4 text-sm text-fg-muted">
-        这道题暂时还没有检验题。
-      </p>
+      <p className="rounded-xl bg-subtle p-4 text-sm text-fg-muted">这道题暂时还没有检验题。</p>
     )
   }
   if (summaryVisible) {
@@ -196,7 +191,7 @@ export function LearningCheckPanel({ checks }: { checks: LearningCheckQuestion[]
                   ? 'bg-accent'
                   : index === currentIndex
                     ? 'bg-accent/35'
-                    : 'bg-line-strong',
+                    : 'bg-muted-hover',
               )}
             />
           ))}
@@ -204,17 +199,10 @@ export function LearningCheckPanel({ checks }: { checks: LearningCheckQuestion[]
       </div>
 
       <div>
-        <div className="mb-2.5 flex items-center gap-2">
-          <span
-            className={cn(
-              'inline-flex h-5.5 items-center rounded-full px-2 text-2xs font-semibold',
-              multiple ? 'bg-warning-subtle text-warning' : 'bg-accent-subtle text-accent',
-            )}
-          >
-            {multiple ? '多选' : '单选'}
-          </span>
-          <span className="text-xs text-fg-subtle">{current.focus}</span>
-        </div>
+        <p className="mb-2 text-xs text-fg-subtle">
+          <span className="font-medium text-fg-muted">{multiple ? '多选' : '单选'}</span>
+          {current.focus ? ` · ${current.focus}` : null}
+        </p>
         <div className="text-[15px] leading-relaxed text-fg">
           <CheckMarkdown content={current.prompt} />
         </div>
@@ -232,17 +220,21 @@ export function LearningCheckPanel({ checks }: { checks: LearningCheckQuestion[]
               disabled={submitted}
               aria-pressed={selected}
               className={cn(
-                'grid min-h-11.5 w-full grid-cols-[26px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors disabled:cursor-default',
+                'grid min-h-11.5 w-full grid-cols-[26px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-[background-color,color,box-shadow] disabled:cursor-default',
                 optionClasses(selected, correct, submitted),
               )}
             >
               <span
                 className={cn(
-                  'flex size-6 items-center justify-center border text-xs font-semibold',
+                  'flex size-6 items-center justify-center text-xs font-semibold',
                   multiple ? 'rounded-md' : 'rounded-full',
-                  selected
-                    ? 'border-current bg-canvas text-accent'
-                    : 'border-line-strong text-fg-subtle',
+                  !selected
+                    ? 'bg-elevated text-fg-subtle shadow-card'
+                    : !submitted
+                      ? 'bg-accent text-accent-fg'
+                      : correct
+                        ? 'bg-success text-accent-fg'
+                        : 'bg-danger text-accent-fg',
                 )}
               >
                 {option.id.toUpperCase()}
@@ -279,10 +271,8 @@ export function LearningCheckPanel({ checks }: { checks: LearningCheckQuestion[]
       {submitted && (
         <div
           className={cn(
-            'rounded-xl border p-3.5',
-            currentCorrect
-              ? 'border-success/30 bg-success-subtle'
-              : 'border-danger/30 bg-danger-subtle',
+            'rounded-xl p-4',
+            currentCorrect ? 'bg-success-subtle' : 'bg-danger-subtle',
           )}
         >
           <p
