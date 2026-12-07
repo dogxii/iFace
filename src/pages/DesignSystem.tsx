@@ -5,7 +5,6 @@ import {
   Ellipsis,
   Eye,
   FileText,
-  Hourglass,
   Inbox,
   Lightbulb,
   Mic,
@@ -43,8 +42,12 @@ import {
   DropdownMenuTrigger,
   EmptyState,
   Field,
+  FluidHover,
   Input,
   Kbd,
+  ListIcon,
+  ListItem,
+  ListSection,
   PageHeader,
   PageTitle,
   Popover,
@@ -61,13 +64,12 @@ import {
   Skeleton,
   Spinner,
   Stat,
-  StatCard,
   StatGroup,
   StatusDot,
   StepProgress,
+  Switch,
   SwitchRow,
   Tabs,
-  TabsContent,
   TabsList,
   TabsTrigger,
   Tag,
@@ -77,11 +79,13 @@ import {
 } from '@/ui'
 
 const COLOR_TOKENS = [
+  ['page', 'bg-page'],
   ['canvas', 'bg-canvas'],
   ['subtle', 'bg-subtle'],
   ['muted', 'bg-muted'],
+  ['muted-hover', 'bg-muted-hover'],
+  ['elevated', 'bg-elevated'],
   ['line', 'bg-line'],
-  ['line-strong', 'bg-line-strong'],
   ['fg-subtle', 'bg-fg-subtle'],
   ['fg-muted', 'bg-fg-muted'],
   ['fg', 'bg-fg'],
@@ -90,15 +94,12 @@ const COLOR_TOKENS = [
   ['success', 'bg-success'],
   ['warning', 'bg-warning'],
   ['danger', 'bg-danger'],
-  ['highlight', 'bg-highlight'],
 ] as const
 
 const TYPE_SCALE = [
-  ['3xl · 28', 'text-3xl font-semibold tracking-tight', '什么是 AI Agent？'],
-  ['2xl · 24', 'text-2xl font-semibold tracking-tight', '早上好，今天有 5 道题到期'],
-  ['xl · 20', 'text-xl font-semibold', 'React 中 useEffect 的执行时机'],
-  ['lg · 17', 'text-lg font-semibold', '核心结论'],
-  ['md · 15', 'text-md', '答案正文：Agent 不仅会回答，还会行动、调用工具、管理状态。'],
+  ['2xl · 24', 'text-2xl font-semibold', '早上好，今天有 5 道题到期'],
+  ['md · 15 · 标题', 'text-md font-semibold', 'React 中 useEffect 的执行时机'],
+  ['md · 15 · 正文', 'text-md', '答案正文：Agent 不仅会回答，还会行动、调用工具、管理状态。'],
   ['base · 14', 'text-base', '默认正文与表单文字'],
   ['sm · 13', 'text-sm text-fg-muted', '列表、按钮、导航'],
   ['xs · 12', 'text-xs text-fg-subtle', '辅助信息 · 3 天前 · #标签'],
@@ -106,8 +107,8 @@ const TYPE_SCALE = [
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-20 border-t border-line py-10 first:border-t-0">
-      <h2 className="mb-6 text-lg font-semibold tracking-tight">{title}</h2>
+    <section id={id} className="scroll-mt-20 pt-14 first:pt-8">
+      <h2 className="mb-5 text-lg font-semibold">{title}</h2>
       {children}
     </section>
   )
@@ -128,6 +129,7 @@ const NAV = [
   ['tags', '标签与状态'],
   ['forms', '表单'],
   ['controls', '选择控件'],
+  ['lists', '列表与悬停'],
   ['progress', '进度'],
   ['surfaces', '容器与数据'],
   ['feedback', '反馈'],
@@ -143,6 +145,10 @@ export default function DesignSystem() {
   const [mastery, setMastery] = useState<'danger' | 'warning' | 'success'>('success')
   const [toggles, setToggles] = useState({ voice: true, fab: false })
   const [showHidden, setShowHidden] = useState(true)
+  const [section, setSection] = useState<string>(NAV[0][0])
+  const [choice, setChoice] = useState('technical')
+  const [chips, setChips] = useState<string[]>(['React'])
+  const [hovered, setHovered] = useState('questions')
   const modules = useLibraryState((s) => s.modules)
   const moduleKeys = useLibraryState((s) => s.moduleOrder)
   useEffect(() => {
@@ -154,15 +160,16 @@ export default function DesignSystem() {
   }, [dark])
 
   return (
-    <div className="min-h-dvh bg-canvas font-sans text-fg antialiased">
+    <div className="min-h-dvh bg-page font-sans text-fg antialiased">
       <PageHeader
+        className="sticky top-0"
         title={<Breadcrumb items={[{ label: 'iFace' }, { label: '设计系统' }]} />}
         actions={
           <>
-            <Tag variant="soft">v1.5 · dev only</Tag>
+            <span className="text-xs text-fg-subtle">PawKit · dev only</span>
             <Tooltip content={dark ? '切换到亮色' : '切换到暗色'}>
               <Button
-                variant="secondary"
+                variant="ghost"
                 size="icon"
                 aria-label="切换主题"
                 onClick={() => setDark((value) => !value)}
@@ -174,29 +181,37 @@ export default function DesignSystem() {
         }
       />
       <div className="mx-auto flex max-w-6xl gap-12 px-8">
-        <nav className="sticky top-13 hidden h-[calc(100dvh-52px)] w-40 shrink-0 py-10 lg:block">
-          {NAV.map(([id, label]) => (
-            <a
-              key={id}
-              href={`#${id}`}
-              className="block border-l border-line py-1 pl-3 text-sm text-fg-subtle hover:border-fg hover:text-fg"
-            >
-              {label}
-            </a>
-          ))}
+        <nav
+          aria-label="设计系统目录"
+          className="sticky top-13 hidden h-[calc(100dvh-52px)] w-40 shrink-0 py-8 lg:block"
+        >
+          <FluidHover activeValue={section} className="gap-px">
+            {NAV.map(([id, label]) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                data-fluid-item=""
+                data-value={id}
+                onClick={() => setSection(id)}
+                className={cn(
+                  'relative z-10 flex h-8 items-center rounded-lg px-3 text-sm transition-colors',
+                  section === id ? 'text-fg' : 'text-fg-muted hover:text-fg',
+                )}
+              >
+                {label}
+              </a>
+            ))}
+          </FluidHover>
         </nav>
 
-        <main className="min-w-0 flex-1 py-10">
-          <PageTitle
-            title="设计系统"
-            description="现代简约：中性色为主，主色只用于强调；1px 细边框与留白分组；Inter + 系统中文字体。"
-          />
+        <main className="min-w-0 flex-1 pt-8 pb-20">
+          <PageTitle title="设计系统" />
 
           <Section id="tokens" title="设计 Token">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
               {COLOR_TOKENS.map(([name, bg]) => (
                 <div key={name}>
-                  <div className={`h-14 rounded-lg border border-line ${bg}`} />
+                  <div className={`h-14 rounded-lg shadow-card ${bg}`} />
                   <div className="mt-1.5 text-xs text-fg-muted">{name}</div>
                 </div>
               ))}
@@ -204,28 +219,30 @@ export default function DesignSystem() {
             <div className="mt-8 space-y-3">
               {TYPE_SCALE.map(([label, cls, sample]) => (
                 <div key={label} className="flex items-baseline gap-6">
-                  <span className="w-20 shrink-0 text-xs text-fg-subtle tabular-nums">{label}</span>
+                  <span className="w-24 shrink-0 text-xs text-fg-subtle tabular-nums">{label}</span>
                   <span className={cls}>{sample}</span>
                 </div>
               ))}
             </div>
             <div className="mt-8 flex flex-wrap gap-4">
-              {['rounded-md · 6', 'rounded-lg · 8', 'rounded-xl · 12', 'rounded-2xl · 16'].map(
+              {['rounded-md · 9', 'rounded-lg · 12', 'rounded-xl · 18', 'rounded-2xl · 24'].map(
                 (r) => (
                   <div
                     key={r}
-                    className={`flex h-16 w-28 items-end border border-line-strong bg-subtle p-2 text-xs text-fg-muted ${r.split(' ')[0]}`}
+                    className={`flex h-16 w-28 items-end bg-muted p-2 text-xs text-fg-muted ${r.split(' ')[0]}`}
                   >
                     {r}
                   </div>
                 ),
               )}
-              <div className="flex h-16 w-28 items-end rounded-xl bg-elevated p-2 text-xs text-fg-muted shadow-raised">
-                shadow-raised
-              </div>
-              <div className="flex h-16 w-28 items-end rounded-xl bg-elevated p-2 text-xs text-fg-muted shadow-popover">
-                shadow-popover
-              </div>
+              {['shadow-card', 'shadow-card-hover', 'shadow-popover'].map((shadow) => (
+                <div
+                  key={shadow}
+                  className={`flex h-16 w-28 items-end rounded-card bg-canvas p-2 text-xs text-fg-muted ${shadow}`}
+                >
+                  {shadow}
+                </div>
+              ))}
             </div>
           </Section>
 
@@ -233,6 +250,8 @@ export default function DesignSystem() {
             <Row label="变体">
               <Button variant="primary">开始练习</Button>
               <Button variant="secondary">随机一题</Button>
+              <Button variant="solid">继续上次</Button>
+              <Button variant="surface">筛选</Button>
               <Button variant="ghost">取消</Button>
               <Button variant="danger">删除</Button>
               <Button variant="danger-ghost">
@@ -266,29 +285,35 @@ export default function DesignSystem() {
               <Button size="icon" aria-label="搜索">
                 <Search />
               </Button>
-              <Button size="icon-lg" variant="secondary" aria-label="设置">
+              <Button size="icon-lg" variant="surface" aria-label="设置">
                 <Settings />
               </Button>
             </Row>
             <Row label="状态">
-              <Button loading>保存中</Button>
+              <Button loading>
+                <Check />
+                保存
+              </Button>
               <Button variant="primary" loading>
-                同步中
+                <RotateCcw />
+                同步
               </Button>
               <Button disabled>不可用</Button>
             </Row>
           </Section>
 
           <Section id="tags" title="标签与状态">
+            <Row label="元数据">
+              <span className="text-sm text-fg-subtle">React · 中级 · 3 天前</span>
+            </Row>
             <Row label="标签">
               <Tag>Agent 架构</Tag>
-              <Tag dot="success">初级</Tag>
-              <Tag dot="warning">模糊</Tag>
-              <Tag variant="soft">#上下文</Tag>
+              <Tag dot="warning">待复习</Tag>
+              <Tag variant="soft">草稿</Tag>
               <Tag variant="accent">新题</Tag>
               <Tag variant="success">已掌握</Tag>
               <Tag variant="warning">待复习</Tag>
-              <Tag variant="danger">不会</Tag>
+              <Tag variant="danger">失败</Tag>
             </Row>
             <Row label="状态点">
               {(['success', 'warning', 'danger', 'accent', 'neutral', 'current'] as const).map(
@@ -318,7 +343,7 @@ export default function DesignSystem() {
           </Section>
 
           <Section id="forms" title="表单">
-            <div className="grid max-w-3xl gap-6 md:grid-cols-2">
+            <Box padding="lg" className="grid max-w-3xl gap-6 md:grid-cols-2">
               <Field label="搜索" htmlFor="ds-search">
                 <Input
                   id="ds-search"
@@ -336,9 +361,8 @@ export default function DesignSystem() {
               <Field label="系统提示词" htmlFor="ds-prompt">
                 <Textarea id="ds-prompt" placeholder="你是 iFace 的技术面试教练…" />
               </Field>
-            </div>
-            <div className="mt-6 max-w-3xl">
               <Composer
+                className="md:col-span-2"
                 placeholder="先用自己的话写下理解，不用完整……"
                 toolbar={
                   <>
@@ -350,14 +374,13 @@ export default function DesignSystem() {
                       <Lightbulb />
                       提示
                     </Button>
-                    <span className="ml-auto text-xs text-fg-subtle">⌘↵ 提交</span>
-                    <Button variant="primary" size="sm">
+                    <Button variant="primary" size="sm" className="ml-auto" shortcut="⌘↵">
                       获取 AI 点评
                     </Button>
                   </>
                 }
               />
-            </div>
+            </Box>
           </Section>
 
           <Section id="controls" title="选择控件">
@@ -384,6 +407,22 @@ export default function DesignSystem() {
                 ]}
               />
             </Row>
+            <Row label="标签页">
+              <Tabs defaultValue="ai">
+                <TabsList>
+                  <TabsTrigger value="general">通用</TabsTrigger>
+                  <TabsTrigger value="ai">AI 助手</TabsTrigger>
+                  <TabsTrigger value="data">数据与同步</TabsTrigger>
+                </TabsList>
+              </Tabs>
+              <Tabs defaultValue="answer">
+                <TabsList variant="underline">
+                  <TabsTrigger value="answer">参考答案</TabsTrigger>
+                  <TabsTrigger value="notes">笔记</TabsTrigger>
+                  <TabsTrigger value="ai">AI 讲解</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </Row>
             <Row label="下拉选择">
               <Select
                 label="状态"
@@ -408,41 +447,139 @@ export default function DesignSystem() {
                 ]}
               />
             </Row>
-            <div className="mb-6 max-w-md divide-y divide-line rounded-xl border border-line px-4">
-              <SwitchRow
-                id="ds-voice"
-                label="语音输入"
-                description="使用浏览器语音识别，在作答框中口述答案"
-                checked={toggles.voice}
-                onCheckedChange={(voice) => setToggles((t) => ({ ...t, voice }))}
-              />
-              <SwitchRow
-                id="ds-fab"
-                label="显示 AI 悬浮按钮"
-                checked={toggles.fab}
-                onCheckedChange={(fab) => setToggles((t) => ({ ...t, fab }))}
-              />
+            <Row label="筛选标签">
+              {['React', 'Vue', '网络', '算法'].map((chip) => {
+                const on = chips.includes(chip)
+                return (
+                  <button
+                    key={chip}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() =>
+                      setChips((prev) => (on ? prev.filter((c) => c !== chip) : [...prev, chip]))
+                    }
+                    className={cn(
+                      'h-7 rounded-md px-2.5 text-sm font-medium transition-colors',
+                      on
+                        ? 'bg-accent-subtle text-accent'
+                        : 'bg-muted text-fg-muted hover:bg-muted-hover',
+                    )}
+                  >
+                    {chip}
+                  </button>
+                )
+              })}
+            </Row>
+            <Box padding="sm" className="grid max-w-xl gap-2 sm:grid-cols-3">
+              {[
+                ['technical', '技术面', '基础、原理与场景题'],
+                ['project', '项目面', '围绕简历项目连续追问'],
+                ['comprehensive', '综合面', '技术 + 项目 + 软素质'],
+              ].map(([value, title, body]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={choice === value}
+                  onClick={() => setChoice(value)}
+                  className={cn(
+                    'rounded-xl px-3 py-2.5 text-left transition-[background-color,box-shadow] duration-150 ease-pk',
+                    choice === value
+                      ? 'bg-accent-subtle shadow-[inset_0_0_0_1.5px_var(--ds-accent)]'
+                      : 'bg-subtle hover:bg-muted',
+                  )}
+                >
+                  <span className="block text-sm font-medium">{title}</span>
+                  <span className="block text-xs text-fg-subtle">{body}</span>
+                </button>
+              ))}
+            </Box>
+          </Section>
+
+          <Section id="lists" title="列表与悬停">
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="space-y-6">
+                <ListSection title="通用" footer="语音输入使用浏览器自带的识别，不会上传录音。">
+                  <ListItem
+                    icon={
+                      <ListIcon color="var(--ds-hue-blue)">
+                        <Mic />
+                      </ListIcon>
+                    }
+                    title="语音输入"
+                    accessory={
+                      <Switch
+                        aria-label="语音输入"
+                        checked={toggles.voice}
+                        onCheckedChange={(voice) => setToggles((t) => ({ ...t, voice }))}
+                      />
+                    }
+                  />
+                  <ListItem
+                    icon={
+                      <ListIcon color="var(--ds-hue-violet)">
+                        <Sparkles />
+                      </ListIcon>
+                    }
+                    title="显示 AI 悬浮按钮"
+                    accessory={
+                      <Switch
+                        aria-label="显示 AI 悬浮按钮"
+                        checked={toggles.fab}
+                        onCheckedChange={(fab) => setToggles((t) => ({ ...t, fab }))}
+                      />
+                    }
+                  />
+                </ListSection>
+                <ListSection title="数据">
+                  <ListItem
+                    icon={
+                      <ListIcon color="var(--ds-hue-green)">
+                        <RotateCcw />
+                      </ListIcon>
+                    }
+                    title="GitHub Gist 同步"
+                    value="已连接"
+                  />
+                  <ListItem
+                    icon={
+                      <ListIcon color="var(--ds-hue-orange)">
+                        <BookOpen />
+                      </ListIcon>
+                    }
+                    title="题库管理"
+                    description="3 个题库 · 865 道题"
+                  />
+                </ListSection>
+              </div>
+              <div className="space-y-2">
+                <p className="px-1 text-xs font-medium text-fg-subtle">FluidHover</p>
+                <Box padding="sm">
+                  <FluidHover activeValue={hovered}>
+                    {[
+                      ['questions', '题库', <BookOpen key="i" />],
+                      ['practice', '练习', <Play key="i" />],
+                      ['review', '薄弱点', <RotateCcw key="i" />],
+                      ['notes', '笔记', <FileText key="i" />],
+                    ].map(([value, label, icon]) => (
+                      <button
+                        key={value as string}
+                        type="button"
+                        data-fluid-item=""
+                        data-value={value as string}
+                        onClick={() => setHovered(value as string)}
+                        className={cn(
+                          'relative z-10 flex h-9 items-center gap-2.5 rounded-lg px-3 text-left text-base [&_svg]:size-4',
+                          hovered === value ? 'text-fg' : 'text-fg-muted',
+                        )}
+                      >
+                        <span className="text-fg-subtle">{icon}</span>
+                        {label}
+                      </button>
+                    ))}
+                  </FluidHover>
+                </Box>
+              </div>
             </div>
-            <Tabs defaultValue="ai" className="max-w-xl">
-              <TabsList variant="underline">
-                <TabsTrigger value="general">通用</TabsTrigger>
-                <TabsTrigger value="ai">AI 助手</TabsTrigger>
-                <TabsTrigger value="bank">题库</TabsTrigger>
-                <TabsTrigger value="data">数据与同步</TabsTrigger>
-              </TabsList>
-              <TabsContent value="general" className="pt-4 text-sm text-fg-muted">
-                通用设置
-              </TabsContent>
-              <TabsContent value="ai" className="pt-4 text-sm text-fg-muted">
-                选择模型服务商、填写 API Key。
-              </TabsContent>
-              <TabsContent value="bank" className="pt-4 text-sm text-fg-muted">
-                启用或关闭题库分类。
-              </TabsContent>
-              <TabsContent value="data" className="pt-4 text-sm text-fg-muted">
-                导入导出、GitHub Gist 同步。
-              </TabsContent>
-            </Tabs>
           </Section>
 
           <Section id="progress" title="进度">
@@ -490,40 +627,10 @@ export default function DesignSystem() {
                 value="17"
                 hint="今日到期 5"
               />
-              <Stat
-                label="笔记"
-                indicator={<StatusDot />}
-                value="42"
-                hint="+4 本周"
-                hintTone="positive"
-              />
-              <Stat
-                label="连续学习"
-                indicator={<StatusDot tone="accent" />}
-                value="6"
-                unit="天"
-                hint="最长 14 天"
-              />
+              <Stat label="笔记" value="42" hint="+4 本周" hintTone="positive" />
+              <Stat label="连续学习" value="6" unit="天" hint="最长 14 天" />
             </StatGroup>
-            <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-              <StatCard icon={<BookOpen />} label="题目总数" value="1222" />
-              <StatCard
-                icon={<Check />}
-                tone="success"
-                label="已掌握"
-                value="128"
-                hint="占比 10%"
-              />
-              <StatCard
-                icon={<RotateCcw />}
-                tone="warning"
-                label="待复习"
-                value="17"
-                hint="今日到期 5"
-              />
-              <StatCard icon={<Hourglass />} tone="accent" label="预计完成" value="110" unit="天" />
-            </div>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-3">
               <Box padding="md">
                 <BoxHeader
                   title="今日复习"
@@ -534,16 +641,20 @@ export default function DesignSystem() {
                     </Button>
                   }
                 />
+                <div className="mt-4 rounded-xl bg-subtle px-4 py-3 text-sm text-fg-muted">
+                  卡片里的嵌套块用 bg-subtle，不加边框。
+                </div>
               </Box>
-              <Box padding="md" interactive elevation="raised">
+              <Box padding="md" interactive>
                 <p className="text-xs text-fg-subtle">继续上次 · 2 小时前</p>
                 <p className="mt-2 text-md font-semibold">
                   React 中 useEffect 与 useLayoutEffect 的执行时机有什么区别？
                 </p>
-                <div className="mt-3 flex gap-1.5">
-                  <Tag>React</Tag>
-                  <Tag dot="warning">模糊</Tag>
-                </div>
+                <p className="mt-3 text-xs text-fg-subtle">React · 中级 · 模糊</p>
+              </Box>
+              <Box padding="md" elevation="flat">
+                <p className="text-sm font-medium">elevation=&quot;flat&quot;</p>
+                <p className="mt-1 text-sm text-fg-muted">卡片内的一级灰色，用于侧栏或嵌套块。</p>
               </Box>
             </div>
           </Section>
@@ -554,7 +665,7 @@ export default function DesignSystem() {
                 <Callout tone="success" icon={<Lightbulb />} title="面试这样说">
                   聊天机器人解决“说什么”，Agent 进一步解决“怎么做、做完没有、下一步是什么”。
                 </Callout>
-                <Callout tone="warning" title="尚未配置 AI">
+                <Callout icon={<Settings />} title="还没有配置 AI">
                   在设置中填写 API Key 后即可使用 AI 点评。
                 </Callout>
                 <Callout tone="danger">同步失败：GitHub 返回 401，请重新登录。</Callout>
@@ -578,7 +689,7 @@ export default function DesignSystem() {
                   </Button>
                 </div>
               </div>
-              <div className="space-y-3">
+              <Box>
                 {showHidden ? (
                   <EmptyState
                     icon={<Inbox />}
@@ -586,21 +697,21 @@ export default function DesignSystem() {
                     description="在题目页按 N 打开笔记，复盘内容会自动汇总到这里。"
                     action={
                       <Button size="sm" onClick={() => setShowHidden(false)}>
-                        去题库
+                        看看骨架屏
                       </Button>
                     }
                   />
                 ) : (
-                  <Box padding="md" className="space-y-3">
+                  <div className="space-y-3 p-5">
                     <Skeleton className="h-4 w-2/3" />
                     <Skeleton className="h-4 w-full" />
                     <Skeleton className="h-4 w-5/6" />
                     <Button size="sm" variant="ghost" onClick={() => setShowHidden(true)}>
                       恢复空状态
                     </Button>
-                  </Box>
+                  </div>
                 )}
-              </div>
+              </Box>
             </div>
           </Section>
 
@@ -625,7 +736,7 @@ export default function DesignSystem() {
                     </>
                   }
                 >
-                  <Callout tone="warning">建议先在「数据与同步」中导出一份备份。</Callout>
+                  <Callout>建议先在「数据与同步」中导出一份备份。</Callout>
                 </DialogContent>
               </Dialog>
 
@@ -689,15 +800,12 @@ export default function DesignSystem() {
                 </PopoverTrigger>
                 <PopoverContent>
                   <p className="text-sm font-medium">题目页显示</p>
-                  <p className="mt-1 text-xs text-fg-muted">调整题目页的默认展示方式。</p>
-                  <div className="mt-3 divide-y divide-line">
-                    <SwitchRow
-                      id="ds-pop-voice"
-                      label="默认展开答案"
-                      checked={toggles.voice}
-                      onCheckedChange={(voice) => setToggles((t) => ({ ...t, voice }))}
-                    />
-                  </div>
+                  <SwitchRow
+                    id="ds-pop-voice"
+                    label="默认展开答案"
+                    checked={toggles.voice}
+                    onCheckedChange={(voice) => setToggles((t) => ({ ...t, voice }))}
+                  />
                 </PopoverContent>
               </Popover>
 
@@ -710,17 +818,15 @@ export default function DesignSystem() {
           </Section>
 
           <Section id="shell" title="应用外壳">
-            <div className="flex h-[360px] flex-col overflow-hidden rounded-xl border border-line">
-              <div className="flex h-13 shrink-0 items-center gap-1 border-b border-line bg-canvas/85 px-5">
-                <span className="mr-2 flex items-center text-md font-semibold tracking-tight">
-                  iFace
-                </span>
+            <div className="flex h-[360px] flex-col overflow-hidden rounded-card bg-page shadow-card">
+              <div className="flex h-13 shrink-0 items-center gap-1 bg-page/85 px-5 shadow-[0_0.5px_0_var(--ds-border)]">
+                <span className="mr-2 flex items-center text-md font-semibold">iFace</span>
                 {['概览', '题库', '练习', '薄弱点', '模拟面试', '工具'].map((label) => (
                   <span
                     key={label}
                     className={cn(
                       'flex h-8 items-center rounded-lg px-3 text-sm font-medium',
-                      label === '题库' ? 'bg-accent-subtle text-accent' : 'text-fg-muted',
+                      label === '题库' ? 'bg-muted text-fg' : 'text-fg-muted',
                     )}
                   >
                     {label}
@@ -760,7 +866,7 @@ export default function DesignSystem() {
 
           <Section id="patterns" title="组合示例">
             <SectionHeader title="题目列表" action="12 个结果" />
-            <Box className="mb-8 divide-y divide-line">
+            <Box className="mb-8 divide-y divide-line overflow-hidden">
               {[
                 [
                   'warning',
@@ -773,20 +879,21 @@ export default function DesignSystem() {
               ].map(([tone, title, level, time]) => (
                 <div
                   key={title}
-                  className="flex items-center gap-4 px-4 py-3 text-sm hover:bg-subtle/60"
+                  className="flex min-h-11 items-center gap-4 px-4 py-3 text-base transition-colors hover:bg-muted/60"
                 >
                   <StatusDot tone={tone as 'warning'} />
-                  <span className="min-w-0 flex-1 truncate font-medium">{title}</span>
-                  <span className="w-14 text-xs text-fg-subtle">{level}</span>
-                  <span className="w-14 text-xs text-fg-subtle">{time}</span>
+                  <span className="min-w-0 flex-1 truncate">{title}</span>
+                  <span className="shrink-0 text-xs text-fg-subtle">
+                    {level} · {time}
+                  </span>
                   <Star className="size-4 text-fg-subtle" />
                 </div>
               ))}
             </Box>
 
             <SectionHeader title="掌握程度悬浮条" />
-            <div className="flex justify-center rounded-xl border border-dashed border-line-strong bg-subtle py-10">
-              <div className="flex items-center gap-1 rounded-2xl border border-line-strong bg-elevated p-1.5 shadow-popover">
+            <div className="flex justify-center rounded-xl bg-subtle py-10">
+              <div className="flex items-center gap-1 rounded-2xl bg-elevated p-1.5 shadow-popover">
                 <span className="px-2 text-xs text-fg-subtle">掌握程度</span>
                 <SegmentedControl
                   label="掌握程度"

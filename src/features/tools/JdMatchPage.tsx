@@ -2,7 +2,6 @@ import {
   CircleAlert,
   Copy,
   FileSearch,
-  History,
   Plus,
   Settings2,
   Sparkles,
@@ -32,7 +31,6 @@ import {
   PageTitle,
   ProgressRing,
   Spinner,
-  Tag,
   Textarea,
   toast,
 } from '@/ui'
@@ -277,7 +275,6 @@ export default function JdMatchPage() {
       <PageTitle
         back={{ label: 'AI 工具箱', onClick: () => navigate('/tools') }}
         title="简历 JD 诊断"
-        description="对照目标岗位，找出简历里的匹配点、风险点和面试官可能的追问。"
         actions={
           <Button onClick={handleNewDiagnosis}>
             <Plus />
@@ -287,7 +284,7 @@ export default function JdMatchPage() {
       />
 
       {!aiReady ? (
-        <Callout tone="warning" icon={<Settings2 />} className="mt-6" title="还没有配置 AI">
+        <Callout icon={<Settings2 />} className="mt-6" title="还没有配置 AI">
           在设置中填入 API Key 并启用 AI 后才能生成诊断。
           <Button
             variant="link"
@@ -303,18 +300,16 @@ export default function JdMatchPage() {
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(320px,400px)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
           <Box className="flex flex-col">
-            <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+            <div className="flex items-center justify-between gap-2 px-5 pt-4">
               <h2 className="text-sm font-semibold text-fg">诊断材料</h2>
               {aiReady ? (
-                <Tag variant="soft" className="max-w-40 truncate font-mono text-2xs">
+                <span className="max-w-40 truncate font-mono text-2xs text-fg-subtle">
                   {config.model}
-                </Tag>
-              ) : (
-                <Tag variant="warning">AI 未配置</Tag>
-              )}
+                </span>
+              ) : null}
             </div>
 
-            <div className="flex flex-col gap-4 p-4">
+            <div className="flex flex-col gap-4 px-5 pt-4 pb-5">
               <Field label="目标岗位" htmlFor="jd-role">
                 <Input
                   id="jd-role"
@@ -343,7 +338,7 @@ export default function JdMatchPage() {
               <ResumeInput id="jd-resume" value={resume} onChange={setResume} onError={setError} />
             </div>
 
-            <div className="flex gap-2 border-t border-line p-4">
+            <div className="flex gap-2 px-5 pb-5">
               {analyzing ? (
                 <Button variant="secondary" className="flex-1" onClick={handleStop}>
                   <Square />
@@ -364,11 +359,8 @@ export default function JdMatchPage() {
           </Box>
 
           <Box>
-            <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-fg">
-                <History className="size-4 text-fg-subtle" />
-                历史记录
-              </h2>
+            <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-1">
+              <h2 className="text-sm font-semibold text-fg">历史记录</h2>
               <span className="text-xs text-fg-subtle tabular-nums">{savedReports.length}</span>
             </div>
             {savedReports.length === 0 ? (
@@ -383,7 +375,7 @@ export default function JdMatchPage() {
                       key={item.id}
                       className={cn(
                         'group flex items-center gap-1 rounded-lg transition-colors',
-                        active ? 'bg-accent-subtle' : 'hover:bg-subtle',
+                        active ? 'bg-accent-subtle' : 'hover:bg-muted/60',
                       )}
                     >
                       <button
@@ -395,7 +387,7 @@ export default function JdMatchPage() {
                       >
                         <span
                           className={cn(
-                            'flex size-8 shrink-0 items-center justify-center rounded-md border border-line bg-canvas text-xs font-semibold tabular-nums',
+                            'flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-semibold tabular-nums',
                             itemScore === null
                               ? 'text-fg-subtle'
                               : SCORE_TEXT[scoreTone(itemScore)],
@@ -404,26 +396,19 @@ export default function JdMatchPage() {
                           {itemScore ?? '—'}
                         </span>
                         <span className="min-w-0">
-                          <span
-                            className={cn(
-                              'block truncate text-sm',
-                              active ? 'font-medium text-fg' : 'text-fg',
-                            )}
-                          >
-                            {item.title}
-                          </span>
+                          <span className="block truncate text-sm text-fg">{item.title}</span>
                           <span className="block truncate text-xs text-fg-subtle">
                             {item.roleTitle} · {formatReportTime(item.updatedAt)}
                           </span>
                         </span>
                       </button>
                       <Button
-                        variant="danger-ghost"
+                        variant="ghost"
                         size="icon-sm"
                         aria-label={`删除 ${item.title}`}
                         disabled={analyzing}
                         onClick={() => handleDeleteReport(item)}
-                        className="mr-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-sm:opacity-100"
+                        className="mr-1 text-fg-subtle opacity-0 group-hover:opacity-100 hover:text-danger focus-visible:opacity-100 max-sm:opacity-100"
                       >
                         <Trash2 />
                       </Button>
@@ -436,10 +421,10 @@ export default function JdMatchPage() {
         </div>
 
         <Box ref={reportRef} className="min-h-[320px] scroll-mt-28 lg:min-h-[560px]">
-          <div className="flex items-center justify-between gap-2 border-b border-line px-5 py-3">
+          <div className="flex min-h-12 items-center justify-between gap-2 px-5 pt-3">
             <h2 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-fg">
               <span className="truncate">{activeReport?.title ?? '诊断结果'}</span>
-              {analyzing ? <Spinner size="sm" className="text-accent" /> : null}
+              {analyzing ? <Spinner size="sm" className="text-fg-subtle" /> : null}
             </h2>
             {displayReport && !analyzing ? (
               <Button variant="ghost" size="sm" onClick={handleCopy}>
@@ -450,7 +435,7 @@ export default function JdMatchPage() {
           </div>
 
           {score !== null && !analyzing ? (
-            <div className="flex items-center gap-4 border-b border-line px-5 py-4">
+            <div className="mx-5 mt-3 flex items-center gap-4 rounded-xl bg-subtle px-4 py-3.5">
               <div className="relative">
                 <ProgressRing
                   value={score}
@@ -479,7 +464,7 @@ export default function JdMatchPage() {
             </div>
           ) : null}
 
-          <div className="px-5 py-5">
+          <div className="px-5 pt-3 pb-5">
             {error ? (
               <Callout tone="danger" icon={<CircleAlert />} className="mb-4">
                 {error}
@@ -494,7 +479,7 @@ export default function JdMatchPage() {
               </p>
             ) : (
               <EmptyState
-                className="border-0 py-20"
+                className="py-20"
                 icon={<FileSearch />}
                 title="等待诊断"
                 description="填入 JD 和简历后生成匹配报告，结果会自动保存到历史记录。"

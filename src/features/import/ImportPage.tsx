@@ -30,7 +30,6 @@ import {
   SegmentedControl,
   Select,
   Spinner,
-  Tag,
   Textarea,
   toast,
 } from '@/ui'
@@ -162,7 +161,6 @@ export default function ImportPage() {
     <Page>
       <PageTitle
         title="导入题库"
-        description="把 JSON、Markdown 或 iface-bank 题库包导入为本地题库，数据只保存在本地浏览器。"
         actions={
           <Button asChild>
             <Link to="/prompt">
@@ -175,7 +173,7 @@ export default function ImportPage() {
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-5">
           <Box>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4">
               <SegmentedControl
                 value={mode}
                 onValueChange={setMode}
@@ -284,18 +282,14 @@ function FileDrop({ busy, onFiles }: { busy: boolean; onFiles: (files: File[]) =
           if (files.length > 0) onFiles(files)
         }}
         className={cn(
-          'flex w-full flex-col items-center gap-2 rounded-xl border border-dashed px-6 py-12 text-center transition-colors',
+          'flex w-full flex-col items-center gap-2 rounded-xl px-6 py-12 text-center transition-[background-color,box-shadow] duration-150 ease-pk',
           dragging
-            ? 'border-accent bg-accent-subtle'
-            : 'border-line-strong hover:border-accent hover:bg-subtle',
+            ? 'bg-accent-subtle shadow-[inset_0_0_0_1.5px_var(--ds-accent)]'
+            : 'bg-subtle hover:bg-muted',
         )}
       >
-        <span className="flex size-10 items-center justify-center rounded-full border border-line bg-canvas">
-          {busy ? (
-            <Spinner className="text-accent" />
-          ) : (
-            <Upload className="size-4.5 text-fg-muted" />
-          )}
+        <span className="mb-1 flex size-10 items-center justify-center rounded-xl bg-canvas text-fg-muted shadow-card">
+          {busy ? <Spinner size="sm" /> : <Upload className="size-4.5" />}
         </span>
         <span className="text-md font-medium text-fg">
           {busy ? '正在导入…' : dragging ? '松开即可导入' : '拖入文件，或点击选择'}
@@ -361,13 +355,18 @@ function PastePanel({
             题目内容
           </label>
           {format ? (
-            <span className="flex items-center gap-2 text-xs text-fg-subtle">
-              <Tag variant="soft">{format === 'json' ? 'JSON' : 'Markdown'}</Tag>
-              {preview?.ok
-                ? preview.kind === 'package'
-                  ? `题库包「${preview.name}」· ${preview.count} 道题`
-                  : `识别到 ${preview.count} 道题`
-                : null}
+            <span className="flex items-center gap-1 text-xs text-fg-subtle">
+              <span>{format === 'json' ? 'JSON' : 'Markdown'}</span>
+              {preview?.ok ? (
+                <>
+                  <span aria-hidden>·</span>
+                  <span>
+                    {preview.kind === 'package'
+                      ? `题库包「${preview.name}」· ${preview.count} 道题`
+                      : `识别到 ${preview.count} 道题`}
+                  </span>
+                </>
+              ) : null}
             </span>
           ) : null}
         </div>
@@ -456,10 +455,10 @@ function IssueList({
   items: string[]
 }) {
   return (
-    <details className="group border-t border-line" open={items.length <= 3}>
+    <details className="group mx-3 mb-3 rounded-xl bg-subtle" open={items.length <= 3}>
       <summary
         className={cn(
-          'flex cursor-pointer list-none items-center gap-1.5 px-4 py-2 text-xs font-medium select-none',
+          'flex cursor-pointer list-none items-center gap-1.5 px-3 py-2 text-xs font-medium select-none',
           tone === 'warning' ? 'text-warning' : 'text-danger',
         )}
       >
@@ -467,7 +466,7 @@ function IssueList({
         {title}
         <span className="ml-auto text-fg-subtle group-open:hidden">展开</span>
       </summary>
-      <ul className="max-h-48 overflow-y-auto px-4 pb-3 text-xs leading-relaxed text-fg-muted">
+      <ul className="max-h-48 overflow-y-auto px-3 pb-2.5 text-xs leading-relaxed text-fg-muted">
         {items.map((item, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: messages may repeat
           <li key={i} className="py-0.5">
@@ -483,30 +482,33 @@ function IssueList({
 
 function LocalBanksCard({ banks }: { banks: InstalledBank[] }) {
   return (
-    <Box>
-      <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-        <h2 className="text-sm font-semibold text-fg">本地题库</h2>
-        <span className="text-xs text-fg-subtle tabular-nums">{banks.length}</span>
-      </div>
-      {banks.length === 0 ? (
-        <p className="px-4 py-5 text-sm text-fg-subtle">导入的题目会放进本地题库。</p>
-      ) : (
-        <ul className="flex flex-col gap-0.5 p-1.5">
-          {banks.map((bank) => (
-            <li key={bank.id} className="flex items-center gap-2 rounded-lg py-1.5 pr-1 pl-2.5">
-              <span className="min-w-0 flex-1 truncate text-sm text-fg">{bank.name}</span>
-              <span className="shrink-0 text-xs text-fg-subtle tabular-nums">
-                {bank.questionCount} 题
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="border-t border-line px-4 py-2.5">
-        <Link to="/banks" className="text-xs text-accent hover:underline">
-          导出、移除或安装 GitHub 题库 →
-        </Link>
-      </div>
-    </Box>
+    <section className="flex flex-col gap-2">
+      <Box>
+        <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-1">
+          <h2 className="text-sm font-semibold text-fg">本地题库</h2>
+          <span className="text-xs text-fg-subtle tabular-nums">{banks.length}</span>
+        </div>
+        {banks.length === 0 ? (
+          <p className="px-4 pt-2 pb-2 text-sm text-fg-subtle">导入的题目会放进本地题库。</p>
+        ) : (
+          <ul className="flex flex-col gap-0.5 p-1.5">
+            {banks.map((bank) => (
+              <li key={bank.id} className="flex items-center gap-2 rounded-lg py-1.5 pr-1 pl-2.5">
+                <span className="min-w-0 flex-1 truncate text-sm text-fg">{bank.name}</span>
+                <span className="shrink-0 text-xs text-fg-subtle tabular-nums">
+                  {bank.questionCount} 题
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="px-4 pt-1 pb-3.5">
+          <Link to="/banks" className="text-xs text-accent hover:underline">
+            导出、移除或安装 GitHub 题库 →
+          </Link>
+        </div>
+      </Box>
+      <p className="px-4 text-xs text-fg-subtle">题库只保存在这个浏览器里。</p>
+    </section>
   )
 }

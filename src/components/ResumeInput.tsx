@@ -73,8 +73,8 @@ export function ResumeInput({
       />
 
       {value.fileName ? (
-        <div className="flex items-center gap-2.5 rounded-lg border border-line bg-subtle px-3 py-2">
-          <FileText className="size-4 shrink-0 text-accent" />
+        <div className="flex items-center gap-2.5 rounded-xl bg-subtle py-2 pr-2 pl-3">
+          <FileText className="size-4 shrink-0 text-fg-subtle" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm text-fg">{value.fileName}</p>
             <p className="truncate text-xs text-fg-subtle">{note}</p>
@@ -105,14 +105,14 @@ export function ResumeInput({
             if (file) handleFile(file)
           }}
           className={cn(
-            'flex flex-col items-center gap-1 rounded-lg border border-dashed px-3 py-4 text-center transition-colors',
+            'flex flex-col items-center gap-1 rounded-xl px-3 py-4 text-center transition-[background-color,box-shadow] duration-150 ease-pk',
             dragging
-              ? 'border-accent bg-accent-subtle'
-              : 'border-line-strong hover:border-accent hover:bg-subtle',
+              ? 'bg-accent-subtle shadow-[inset_0_0_0_1.5px_var(--ds-accent)]'
+              : 'bg-subtle hover:bg-muted',
           )}
         >
           {parsing ? (
-            <Spinner size="sm" className="text-accent" />
+            <Spinner size="sm" className="text-fg-subtle" />
           ) : (
             <FileUp className="size-4 text-fg-subtle" />
           )}

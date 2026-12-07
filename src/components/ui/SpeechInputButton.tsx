@@ -39,7 +39,7 @@ export function SpeechInputButton({
         showLabel ? 'px-2' : 'w-7',
         listening
           ? 'bg-accent-subtle text-accent'
-          : 'text-fg-subtle enabled:hover:bg-muted enabled:hover:text-accent',
+          : 'text-fg-muted enabled:hover:bg-muted enabled:hover:text-fg',
         className,
       )}
     >

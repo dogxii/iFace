@@ -42,16 +42,16 @@ export function SchemaGuide() {
   return (
     <Box className="overflow-hidden">
       <details className="group">
-        <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-3 select-none hover:bg-subtle">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 px-4 py-3 transition-colors select-none hover:bg-muted/60">
           <FileCode2 className="size-4 text-fg-subtle" />
           <span className="text-sm font-semibold text-fg">格式说明</span>
           <span className="text-xs text-fg-subtle max-sm:hidden">JSON 字段与 Markdown 写法</span>
           <ChevronDown className="ml-auto size-4 text-fg-subtle transition-transform group-open:rotate-180" />
         </summary>
-        <div className="flex flex-col gap-4 border-t border-line p-4">
-          <div className="overflow-x-auto rounded-lg border border-line">
+        <div className="flex flex-col gap-4 px-4 pt-1 pb-4">
+          <div className="overflow-x-auto rounded-xl bg-subtle">
             <table className="w-full min-w-[520px] text-left text-xs">
-              <thead className="bg-subtle text-fg-muted">
+              <thead className="text-fg-subtle">
                 <tr>
                   <th className="px-3 py-2 font-medium">字段</th>
                   <th className="px-3 py-2 font-medium">类型</th>
@@ -86,7 +86,7 @@ export function SchemaGuide() {
                 ]}
               />
             </div>
-            <pre className="overflow-x-auto rounded-lg border border-line bg-subtle px-4 py-3 font-mono text-xs leading-relaxed text-fg">
+            <pre className="overflow-x-auto rounded-xl bg-subtle px-4 py-3 font-mono text-xs leading-relaxed text-fg">
               {format === 'json' ? JSON_EXAMPLE : MARKDOWN_EXAMPLE}
             </pre>
           </div>

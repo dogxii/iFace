@@ -17,7 +17,6 @@ import {
   Page,
   PageTitle,
   Spinner,
-  Tag,
   Textarea,
   toast,
 } from '@/ui'
@@ -151,7 +150,6 @@ function AIToolView({ tool }: { tool: AIToolConfig }) {
       <PageTitle
         back={{ label: 'AI 工具箱', onClick: () => navigate('/tools') }}
         title={tool.title}
-        description={tool.description}
         actions={
           dirty ? (
             <Button variant="ghost" onClick={handleClear}>
@@ -163,7 +161,7 @@ function AIToolView({ tool }: { tool: AIToolConfig }) {
       />
 
       {!aiReady ? (
-        <Callout tone="warning" icon={<Settings2 />} className="mt-6" title="还没有配置 AI">
+        <Callout icon={<Settings2 />} className="mt-6" title="还没有配置 AI">
           在设置中填入 API Key 并启用 AI 后才能生成。
           <Button
             variant="link"
@@ -178,23 +176,21 @@ function AIToolView({ tool }: { tool: AIToolConfig }) {
 
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(320px,400px)_minmax(0,1fr)]">
         <Box className="flex flex-col">
-          <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+          <div className="flex items-center justify-between gap-2 px-5 pt-4">
             <h2 className="text-sm font-semibold text-fg">输入材料</h2>
             {aiReady ? (
-              <Tag variant="soft" className="max-w-40 truncate font-mono text-2xs">
+              <span className="max-w-40 truncate font-mono text-2xs text-fg-subtle">
                 {config.model}
-              </Tag>
-            ) : (
-              <Tag variant="warning">AI 未配置</Tag>
-            )}
+              </span>
+            ) : null}
           </div>
-          <div className="flex flex-col gap-4 p-4">
+          <div className="flex flex-col gap-4 px-5 pt-4 pb-5">
             {tool.fields.map((field) => {
               const id = `ai-tool-${field.id}`
               const label = (
                 <>
                   {field.label}
-                  {field.required ? <span className="ml-0.5 text-danger">*</span> : null}
+                  {field.required ? <span className="ml-0.5 text-fg-subtle">*</span> : null}
                 </>
               )
               return (
@@ -221,7 +217,7 @@ function AIToolView({ tool }: { tool: AIToolConfig }) {
               )
             })}
           </div>
-          <div className="flex gap-2 border-t border-line p-4">
+          <div className="flex gap-2 px-5 pb-5">
             {generating ? (
               <Button variant="secondary" className="flex-1" onClick={handleStop}>
                 <Square />
@@ -242,10 +238,10 @@ function AIToolView({ tool }: { tool: AIToolConfig }) {
         </Box>
 
         <Box className="min-h-[280px] lg:min-h-[480px]">
-          <div className="flex items-center justify-between gap-2 border-b border-line px-5 py-3">
+          <div className="flex min-h-12 items-center justify-between gap-2 px-5 pt-3">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-fg">
               生成结果
-              {generating ? <Spinner size="sm" className="text-accent" /> : null}
+              {generating ? <Spinner size="sm" className="text-fg-subtle" /> : null}
             </h2>
             {displayResult && !generating ? (
               <Button variant="ghost" size="sm" onClick={handleCopy}>
@@ -254,7 +250,7 @@ function AIToolView({ tool }: { tool: AIToolConfig }) {
               </Button>
             ) : null}
           </div>
-          <div className="px-5 py-5">
+          <div className="px-5 pt-2 pb-5">
             {error ? (
               <Callout tone="danger" icon={<CircleAlert />} className="mb-4">
                 {error}
@@ -269,7 +265,7 @@ function AIToolView({ tool }: { tool: AIToolConfig }) {
               </p>
             ) : (
               <EmptyState
-                className="border-0 py-20"
+                className="py-20"
                 icon={<FileText />}
                 title={tool.emptyTitle}
                 description={tool.emptyDescription}

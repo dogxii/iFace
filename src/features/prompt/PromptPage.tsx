@@ -180,7 +180,6 @@ export default function PromptPage() {
     <Page>
       <PageTitle
         title="AI 出题"
-        description="用现成的 Prompt 让任意 AI 批量生成面试题，再导入到 iFace 练习。"
         actions={
           <Button asChild>
             <Link to="/import">
@@ -191,17 +190,12 @@ export default function PromptPage() {
         }
       />
 
-      <ol className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+      <ol className="mt-5 grid grid-cols-3 gap-3 sm:gap-6">
         {steps.map((step, index) => (
-          <li
-            key={step.title}
-            className="flex flex-col items-center gap-1.5 rounded-xl border border-line px-2 py-2.5 text-center sm:flex-row sm:items-start sm:gap-3 sm:px-4 sm:py-3 sm:text-left"
-          >
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-fg text-2xs font-semibold text-canvas tabular-nums">
-              {index + 1}
-            </span>
+          <li key={step.title} className="flex min-w-0 gap-2">
+            <span className="text-sm text-fg-subtle tabular-nums">{index + 1}</span>
             <div className="min-w-0">
-              <p className="text-xs font-medium text-fg sm:text-sm">{step.title}</p>
+              <p className="text-xs text-fg-muted sm:text-sm">{step.title}</p>
               <p className="text-xs text-fg-subtle max-sm:hidden">{step.body}</p>
             </div>
           </li>
@@ -223,7 +217,7 @@ export default function PromptPage() {
           />
 
           {mode === 'preset' ? (
-            <div className="flex flex-col gap-2">
+            <Box className="flex flex-col gap-1.5 p-2">
               {PRESETS.map((p) => {
                 const active = p.id === presetId
                 return (
@@ -233,22 +227,19 @@ export default function PromptPage() {
                     aria-pressed={active}
                     onClick={() => setPresetId(p.id)}
                     className={cn(
-                      'flex items-start gap-3 rounded-xl border px-4 py-3 text-left transition-colors',
+                      'flex items-start gap-3 rounded-xl px-4 py-3 text-left transition-[background-color,box-shadow] duration-150 ease-pk',
                       active
-                        ? 'border-accent bg-accent-subtle'
-                        : 'border-line hover:border-line-strong hover:bg-subtle',
+                        ? 'bg-accent-subtle shadow-[inset_0_0_0_1.5px_var(--ds-accent)]'
+                        : 'bg-subtle hover:bg-muted',
                     )}
                   >
-                    <span
+                    <p.icon
+                      aria-hidden
                       className={cn(
-                        'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border',
-                        active
-                          ? 'border-transparent bg-accent text-accent-fg'
-                          : 'border-line bg-canvas text-fg-muted',
+                        'mt-0.5 size-4 shrink-0',
+                        active ? 'text-accent' : 'text-fg-subtle',
                       )}
-                    >
-                      <p.icon className="size-4" />
-                    </span>
+                    />
                     <span className="min-w-0">
                       <span className="block text-sm font-medium text-fg">{p.title}</span>
                       <span className="mt-0.5 block text-xs leading-relaxed text-fg-subtle">
@@ -258,14 +249,10 @@ export default function PromptPage() {
                   </button>
                 )
               })}
-            </div>
+            </Box>
           ) : (
             <Box padding="md" className="flex flex-col gap-4">
-              <Field
-                label={agent ? '主题' : '模块'}
-                htmlFor="prompt-module"
-                hint="可选建议，也可以填任意方向"
-              >
+              <Field label={agent ? '主题' : '模块'} htmlFor="prompt-module">
                 <Input
                   id="prompt-module"
                   list="prompt-module-options"
@@ -316,7 +303,7 @@ export default function PromptPage() {
         </div>
 
         <Box className="flex min-w-0 flex-col overflow-hidden lg:sticky lg:top-20">
-          <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+          <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
             <div className="min-w-0">
               <h2 className="truncate text-sm font-semibold text-fg">{promptTitle}</h2>
               <p className="text-xs text-fg-subtle tabular-nums">
@@ -328,10 +315,10 @@ export default function PromptPage() {
               {copied ? '已复制' : '复制 Prompt'}
             </Button>
           </div>
-          <pre className="max-h-[min(640px,70dvh)] overflow-auto bg-subtle/50 px-4 py-3.5 font-mono text-xs leading-relaxed whitespace-pre-wrap text-fg-muted">
+          <pre className="mx-2 max-h-[min(640px,70dvh)] overflow-auto rounded-xl bg-subtle px-3.5 py-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-fg-muted">
             {prompt}
           </pre>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
             {agent ? (
               <>
                 <p className="text-xs text-fg-subtle">
@@ -363,7 +350,7 @@ export default function PromptPage() {
         </Box>
       </div>
 
-      <div className="sticky bottom-0 z-10 -mx-4 mt-4 border-t border-line bg-canvas/90 px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
+      <div className="sticky bottom-0 z-10 -mx-4 mt-4 bg-page/85 px-4 shadow-[0_-0.5px_0_var(--ds-border)] pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
         <Button variant="primary" className="w-full" onClick={copy}>
           {copied ? <Check /> : <ClipboardCopy />}
           {copied
@@ -373,10 +360,10 @@ export default function PromptPage() {
       </div>
 
       <section className="mt-10">
-        <h2 className="text-base font-semibold text-fg">小技巧</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <h2 className="px-1 text-sm font-medium text-fg-muted">小技巧</h2>
+        <div className="mt-3 grid gap-x-6 gap-y-5 px-1 sm:grid-cols-2 lg:grid-cols-3">
           {TIPS.map((tip) => (
-            <div key={tip.title} className="flex gap-3 rounded-xl border border-line px-4 py-3">
+            <div key={tip.title} className="flex gap-3">
               <tip.icon className="mt-0.5 size-4 shrink-0 text-fg-subtle" />
               <div className="min-w-0">
                 <p className="text-sm font-medium text-fg">{tip.title}</p>

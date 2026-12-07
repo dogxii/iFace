@@ -404,7 +404,7 @@ export default function MockInterviewPage() {
     active?.status === 'interviewing' && active.turns.at(-1)?.kind === 'closing' && !isBusy
 
   const aiCallout = !aiReady ? (
-    <Callout tone="warning" icon={<Settings2 />} title="还没有配置 AI">
+    <Callout icon={<Settings2 />} title="还没有配置 AI">
       模拟面试需要 AI 扮演面试官，先在设置中填入 API Key 并启用 AI。
       <Button
         variant="link"
@@ -437,10 +437,7 @@ export default function MockInterviewPage() {
     <Page ref={topRef} className="scroll-mt-20">
       {!active ? (
         <>
-          <PageTitle
-            title="模拟面试"
-            description="AI 扮演面试官，基于岗位 JD 和简历一问一答，结束后给出评分与改进建议。"
-          />
+          <PageTitle title="模拟面试" />
           <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
             <div className="flex min-w-0 flex-col gap-4">
               {aiCallout}
@@ -489,7 +486,7 @@ export default function MockInterviewPage() {
                   {active.status === 'completed' ? (
                     <Tag variant="success">已完成</Tag>
                   ) : active.status === 'interviewing' ? (
-                    <Tag variant="accent">进行中</Tag>
+                    <Tag dot="accent">进行中</Tag>
                   ) : null}
                 </span>
               }
@@ -505,7 +502,11 @@ export default function MockInterviewPage() {
                       结束面试
                     </Button>
                   ) : null}
-                  <Button variant="primary" disabled={isBusy} onClick={handleNew}>
+                  <Button
+                    variant={active.status === 'completed' ? 'primary' : 'secondary'}
+                    disabled={isBusy}
+                    onClick={handleNew}
+                  >
                     <Plus />
                     新面试
                   </Button>
@@ -529,12 +530,7 @@ export default function MockInterviewPage() {
             {errorCallout ? <div className="mt-6">{errorCallout}</div> : null}
 
             {awaitingReview ? (
-              <Callout
-                tone="accent"
-                icon={<Sparkles />}
-                className="mt-6"
-                title="面试已结束，复盘报告还没有生成"
-              >
+              <Callout icon={<Sparkles />} className="mt-6" title="面试已结束，复盘报告还没有生成">
                 <Button
                   variant="primary"
                   size="sm"
@@ -559,7 +555,7 @@ export default function MockInterviewPage() {
             ) : null}
 
             {active.status === 'interviewing' && !awaitingReview ? (
-              <div className="sticky bottom-0 z-10 -mx-1 mt-6 bg-gradient-to-t from-canvas from-70% to-transparent px-1 pt-4 pb-4">
+              <div className="sticky bottom-0 z-10 -mx-1 mt-6 bg-page/85 px-1 pt-3 pb-4 backdrop-blur-md">
                 <Composer
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
@@ -578,7 +574,7 @@ export default function MockInterviewPage() {
                       : '像真实面试一样作答，可以用语音输入…'
                   }
                   rows={3}
-                  className="shadow-raised"
+                  className="bg-canvas shadow-raised"
                   textareaClassName="min-h-20 max-h-[40dvh] resize-y"
                   toolbar={
                     <>

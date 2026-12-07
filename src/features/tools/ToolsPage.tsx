@@ -21,10 +21,9 @@ interface Tool {
   icon: LucideIcon
 }
 
-const SECTIONS: { title: string; description: string; tools: Tool[] }[] = [
+const SECTIONS: { title: string; tools: Tool[] }[] = [
   {
     title: '面试核心',
-    description: '最接近真实面试的两件事',
     tools: [
       {
         title: '模拟面试',
@@ -42,7 +41,6 @@ const SECTIONS: { title: string; description: string; tools: Tool[] }[] = [
   },
   {
     title: '准备打磨',
-    description: '把经历讲清楚、讲出亮点',
     tools: [
       {
         title: '项目深挖',
@@ -66,7 +64,6 @@ const SECTIONS: { title: string; description: string; tools: Tool[] }[] = [
   },
   {
     title: '复盘提升',
-    description: '每场面试都变成下一场的准备',
     tools: [
       {
         title: '复盘解析',
@@ -96,11 +93,9 @@ function ToolCard({ tool }: { tool: Tool }) {
       to={tool.href}
       onPointerEnter={() => preloadPath(tool.href)}
       onFocus={() => preloadPath(tool.href)}
-      className="group relative flex flex-col gap-3 rounded-xl border border-line bg-canvas p-4 transition-colors outline-none hover:border-line-strong hover:bg-subtle/60 focus-visible:ring-2 focus-visible:ring-ring"
+      className="group relative flex flex-col gap-3 rounded-card bg-canvas p-5 shadow-card transition-[box-shadow,transform] duration-200 ease-pk outline-none hover:shadow-card-hover focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] active:duration-75"
     >
-      <span className="grid size-9 place-items-center rounded-lg border border-line bg-subtle text-fg-muted transition-colors group-hover:border-accent/30 group-hover:bg-accent-subtle group-hover:text-accent">
-        <tool.icon className="size-4.5" />
-      </span>
+      <tool.icon aria-hidden className="size-5 text-fg-subtle" />
       <span className="min-w-0">
         <span className="block text-md font-medium text-fg">{tool.title}</span>
         <span className="mt-1 block text-sm leading-relaxed text-fg-muted">{tool.description}</span>
@@ -113,17 +108,11 @@ function ToolCard({ tool }: { tool: Tool }) {
 export default function ToolsPage() {
   return (
     <Page>
-      <PageTitle
-        title="AI 工具箱"
-        description="面试前后关键时刻用得上的 AI 辅助。需要先在设置中配置 AI。"
-      />
-      <div className="mt-8 flex flex-col gap-8">
+      <PageTitle title="AI 工具箱" />
+      <div className="mt-7 flex flex-col gap-8">
         {SECTIONS.map((section) => (
           <section key={section.title}>
-            <div className="mb-3 flex items-baseline gap-2">
-              <h2 className="text-base font-semibold text-fg">{section.title}</h2>
-              <span className="text-sm text-fg-subtle">{section.description}</span>
-            </div>
+            <h2 className="mb-2.5 px-1 text-sm font-medium text-fg-muted">{section.title}</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {section.tools.map((tool) => (
                 <ToolCard key={tool.href} tool={tool} />

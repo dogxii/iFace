@@ -7,7 +7,6 @@ import {
   MessagesSquare,
   Play,
   Trash2,
-  UserRound,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ResumeInput } from '@/components/ResumeInput'
@@ -32,7 +31,6 @@ import {
   SegmentedControl,
   Select,
   Spinner,
-  Tag,
   Textarea,
 } from '@/ui'
 import {
@@ -107,10 +105,10 @@ export function SetupPanel({
                   aria-pressed={active}
                   onClick={() => onChange({ interviewType: value })}
                   className={cn(
-                    'flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-colors',
+                    'flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition-[background-color,box-shadow] duration-150 ease-pk',
                     active
-                      ? 'border-accent bg-accent-subtle'
-                      : 'border-line hover:border-line-strong hover:bg-subtle',
+                      ? 'bg-accent-subtle shadow-[inset_0_0_0_1.5px_var(--ds-accent)]'
+                      : 'bg-subtle hover:bg-muted',
                   )}
                 >
                   <Icon
@@ -185,7 +183,7 @@ export function SetupPanel({
           onError={onError}
         />
       </div>
-      <div className="border-t border-line p-4">{footer}</div>
+      <div className="px-5 pb-5">{footer}</div>
     </Box>
   )
 }
@@ -197,22 +195,20 @@ export function HowItWorks() {
     { title: '复盘报告', body: '结束后给出总分、分维度评价和推荐练习题。' },
   ]
   return (
-    <Box padding="md">
-      <h2 className="text-sm font-semibold text-fg">流程</h2>
-      <ol className="mt-3 flex flex-col gap-3">
+    <section className="px-1">
+      <h2 className="text-xs font-medium text-fg-subtle">流程</h2>
+      <ol className="mt-2.5 flex flex-col gap-2.5">
         {steps.map((step, index) => (
-          <li key={step.title} className="flex gap-3">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-2xs font-semibold text-fg-muted tabular-nums">
-              {index + 1}
-            </span>
+          <li key={step.title} className="flex gap-2.5">
+            <span className="w-3 shrink-0 text-sm text-fg-subtle tabular-nums">{index + 1}</span>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-fg">{step.title}</p>
+              <p className="text-sm text-fg">{step.title}</p>
               <p className="text-xs text-fg-subtle">{step.body}</p>
             </div>
           </li>
         ))}
       </ol>
-    </Box>
+    </section>
   )
 }
 
@@ -222,7 +218,7 @@ export function ScoreBadge({ score }: { score: number | null | undefined }) {
   return (
     <span
       className={cn(
-        'flex size-8 shrink-0 items-center justify-center rounded-md border border-line bg-canvas text-xs font-semibold tabular-nums',
+        'flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-semibold tabular-nums',
         score == null ? 'text-fg-subtle' : SCORE_TEXT[scoreTone(score)],
       )}
     >
@@ -246,7 +242,7 @@ export function HistoryList({
 }) {
   return (
     <Box>
-      <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+      <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-1">
         <h2 className="text-sm font-semibold text-fg">历史面试</h2>
         <span className="text-xs text-fg-subtle tabular-nums">{sessions.length}</span>
       </div>
@@ -261,7 +257,7 @@ export function HistoryList({
                 key={session.id}
                 className={cn(
                   'group flex items-center gap-1 rounded-lg transition-colors',
-                  active ? 'bg-accent-subtle' : 'hover:bg-subtle',
+                  active ? 'bg-accent-subtle' : 'hover:bg-muted/60',
                 )}
               >
                 <button
@@ -281,12 +277,12 @@ export function HistoryList({
                   </span>
                 </button>
                 <Button
-                  variant="danger-ghost"
+                  variant="ghost"
                   size="icon-sm"
                   aria-label={`删除 ${session.title}`}
                   disabled={disabled}
                   onClick={() => onDelete(session)}
-                  className="mr-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-sm:opacity-100"
+                  className="mr-1 text-fg-subtle opacity-0 group-hover:opacity-100 hover:text-danger focus-visible:opacity-100 max-sm:opacity-100"
                 >
                   <Trash2 />
                 </Button>
@@ -341,17 +337,11 @@ export function SessionOverview({
         ) : null}
       </dl>
       {session.plan ? (
-        <div className="border-t border-line pt-4">
-          <p className="text-xs font-medium text-fg-muted">面试重点</p>
-          <p className="mt-1.5 text-sm text-fg">{session.plan.summary}</p>
+        <div>
+          <p className="text-xs text-fg-subtle">面试重点</p>
+          <p className="mt-1 text-sm text-fg">{session.plan.summary}</p>
           {session.plan.focusAreas.length > 0 ? (
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {session.plan.focusAreas.map((item) => (
-                <Tag key={item} variant="soft">
-                  {item}
-                </Tag>
-              ))}
-            </div>
+            <p className="mt-1.5 text-xs text-fg-muted">{session.plan.focusAreas.join(' · ')}</p>
           ) : null}
         </div>
       ) : null}
@@ -369,16 +359,8 @@ const KIND_LABELS: Partial<Record<MockInterviewTurn['kind'], string>> = {
 
 function InterviewerAvatar() {
   return (
-    <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full border border-line bg-subtle text-fg-muted">
+    <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-fg-muted">
       <MessagesSquare className="size-4" />
-    </span>
-  )
-}
-
-function CandidateAvatar() {
-  return (
-    <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-accent-fg">
-      <UserRound className="size-4" />
     </span>
   )
 }
@@ -395,7 +377,7 @@ export function TurnBubble({
     turn.kind === 'question' && questionNumber ? `第 ${questionNumber} 题` : KIND_LABELS[turn.kind]
   return (
     <div className={cn('flex gap-3', !fromInterviewer && 'flex-row-reverse')}>
-      {fromInterviewer ? <InterviewerAvatar /> : <CandidateAvatar />}
+      {fromInterviewer ? <InterviewerAvatar /> : null}
       <div
         className={cn(
           'flex min-w-0 max-w-[min(560px,85%)] flex-col gap-1',
@@ -411,7 +393,7 @@ export function TurnBubble({
           className={cn(
             'rounded-2xl px-4 py-2.5 text-md leading-relaxed whitespace-pre-wrap break-words',
             fromInterviewer
-              ? 'rounded-tl-md border border-line bg-subtle text-fg'
+              ? 'rounded-tl-md bg-canvas text-fg shadow-card'
               : 'rounded-tr-md bg-accent-subtle text-fg',
             turn.kind === 'closing' && 'text-fg-muted',
           )}
@@ -433,9 +415,9 @@ export function PendingBubble({ busy, text }: { busy: BusyState; text: string })
       <div className="flex min-w-0 max-w-[min(560px,85%)] flex-col gap-1">
         <div className="flex items-center gap-2 text-xs text-fg-subtle">
           <span className="font-medium text-fg-muted">{label}</span>
-          <Spinner size="sm" className="size-3 text-accent" />
+          <Spinner size="sm" className="size-3 text-fg-subtle" />
         </div>
-        <div className="rounded-2xl rounded-tl-md border border-line bg-subtle px-4 py-2.5 text-md leading-relaxed whitespace-pre-wrap break-words text-fg">
+        <div className="rounded-2xl rounded-tl-md bg-canvas px-4 py-2.5 shadow-card text-md leading-relaxed whitespace-pre-wrap break-words text-fg">
           {text && busy === 'interviewing' ? (
             text
           ) : (
@@ -474,7 +456,7 @@ export function ReportView({
   const score = report?.overallScore ?? null
   return (
     <Box ref={ref} className="scroll-mt-20 overflow-hidden">
-      <div className="flex items-center gap-4 border-b border-line px-5 py-4">
+      <div className="flex items-center gap-4 px-5 pt-5">
         {score !== null ? (
           <div className="relative">
             <ProgressRing
@@ -494,8 +476,8 @@ export function ReportView({
             </span>
           </div>
         ) : (
-          <span className="flex size-14 items-center justify-center rounded-full border border-line">
-            {report ? '—' : <Spinner className="text-accent" />}
+          <span className="flex size-14 items-center justify-center rounded-full bg-muted text-fg-subtle">
+            {report ? '—' : <Spinner />}
           </span>
         )}
         <div className="min-w-0">
@@ -507,7 +489,7 @@ export function ReportView({
       </div>
 
       {report && report.dimensions.length > 0 ? (
-        <div className="grid gap-x-6 gap-y-4 border-b border-line px-5 py-4 sm:grid-cols-2">
+        <div className="mx-5 mt-5 grid gap-x-6 gap-y-4 rounded-xl bg-subtle px-4 py-4 sm:grid-cols-2">
           {report.dimensions.map((dimension) => {
             const comment = cleanDimensionComment(dimension.comment)
             return (
@@ -546,7 +528,7 @@ export function ReportView({
       </div>
 
       {recommendations.length > 0 ? (
-        <div className="border-t border-line px-5 py-4">
+        <div className="px-5 pb-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-fg">推荐练习</h3>
             <Button variant="secondary" size="sm" onClick={onPractice}>
@@ -559,7 +541,7 @@ export function ReportView({
               <li key={question.id}>
                 <Link
                   to={`/questions/${question.id}`}
-                  className="group flex items-center gap-3 rounded-lg px-2 py-2 -mx-2 hover:bg-subtle"
+                  className="group -mx-2 flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted/60"
                 >
                   <span className="min-w-0 flex-1 truncate text-sm text-fg">
                     {question.question}
