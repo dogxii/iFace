@@ -18,6 +18,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
+  FluidHover,
   Kbd,
   Progress,
   Sheet,
@@ -39,17 +40,18 @@ function Brand() {
   )
 }
 
+/** Gray text links; the gliding highlight (desktop) or a gray fill (phone) marks the page. */
 const navLinkClass = (active: boolean) =>
   cn(
-    'flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
-    active ? 'bg-accent-subtle text-accent' : 'text-fg-muted hover:bg-muted hover:text-fg',
+    'relative z-10 flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-base whitespace-nowrap transition-colors duration-150',
+    active ? 'text-fg' : 'text-fg-muted hover:text-fg',
   )
 
 function ReviewCount() {
   const reviewCount = useStudyState((s) => s.statusCounts.review)
   if (reviewCount <= 0) return null
   return (
-    <span className="rounded-full bg-warning-subtle px-1.5 text-2xs leading-4 font-medium tabular-nums text-warning">
+    <span className="text-xs tabular-nums text-fg-subtle">
       <span className="sr-only">待复习 </span>
       {reviewCount}
     </span>
@@ -61,43 +63,54 @@ function DesktopNav() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const toolActive = TOOL_NAV.some((item) => isNavItemActive(item, pathname))
+  const activeValue = toolActive
+    ? 'tools'
+    : PRIMARY_NAV.find((item) => isNavItemActive(item, pathname))?.path
   return (
-    <nav aria-label="主导航" className="hidden min-w-0 flex-1 items-center gap-0.5 md:flex">
-      {PRIMARY_NAV.map((item) => {
-        const active = isNavItemActive(item, pathname)
-        return (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            aria-current={active ? 'page' : undefined}
-            className={navLinkClass(active)}
-            onPointerEnter={() => preloadPath(item.path)}
-            onFocus={() => preloadPath(item.path)}
-          >
-            {item.label}
-            {item.showReviewCount ? <ReviewCount /> : null}
-          </NavLink>
-        )
-      })}
-      <DropdownMenu>
-        <DropdownMenuTrigger className={cn(navLinkClass(toolActive), 'group')}>
-          工具
-          <ChevronDown className="size-3.5 opacity-60 transition-transform group-data-[state=open]:rotate-180" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="min-w-44">
-          {TOOL_NAV.map((item) => (
-            <DropdownMenuItem
+    <nav aria-label="主导航" className="hidden min-w-0 flex-1 md:flex">
+      <FluidHover orientation="horizontal" activeValue={activeValue} className="gap-0.5">
+        {PRIMARY_NAV.map((item) => {
+          const active = isNavItemActive(item, pathname)
+          return (
+            <NavLink
               key={item.path}
-              onSelect={() => navigate(item.path)}
+              to={item.path}
+              data-fluid-item=""
+              data-value={item.path}
+              aria-current={active ? 'page' : undefined}
+              className={navLinkClass(active)}
               onPointerEnter={() => preloadPath(item.path)}
-              className={cn(isNavItemActive(item, pathname) && 'text-accent [&_svg]:text-accent')}
+              onFocus={() => preloadPath(item.path)}
             >
-              <item.icon />
               {item.label}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+              {item.showReviewCount ? <ReviewCount /> : null}
+            </NavLink>
+          )
+        })}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            data-fluid-item=""
+            data-value="tools"
+            className={cn(navLinkClass(toolActive), 'group data-[state=open]:text-fg')}
+          >
+            工具
+            <ChevronDown className="size-3.5 opacity-60 transition-transform group-data-[state=open]:rotate-180" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="min-w-44">
+            {TOOL_NAV.map((item) => (
+              <DropdownMenuItem
+                key={item.path}
+                onSelect={() => navigate(item.path)}
+                onPointerEnter={() => preloadPath(item.path)}
+                className={cn(isNavItemActive(item, pathname) && 'bg-muted')}
+              >
+                <item.icon />
+                {item.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </FluidHover>
     </nav>
   )
 }
@@ -124,9 +137,13 @@ function MobileNav({ onNavigate }: { onNavigate: () => void }) {
                 to={item.path}
                 aria-current={active ? 'page' : undefined}
                 onClick={onNavigate}
-                className={cn(navLinkClass(active), 'h-10 [&_svg]:size-4')}
+                className={cn(
+                  navLinkClass(active),
+                  'h-11 active:bg-muted [&_svg]:size-[18px]',
+                  active && 'bg-muted',
+                )}
               >
-                <item.icon className={active ? '' : 'text-fg-subtle'} />
+                <item.icon className={active ? 'text-fg' : 'text-fg-subtle'} />
                 <span className="flex-1">{item.label}</span>
                 {item.showReviewCount ? <ReviewCount /> : null}
               </NavLink>
@@ -212,11 +229,11 @@ function SearchButton() {
       <button
         type="button"
         onClick={() => setPaletteOpen(true)}
-        className="mr-1 hidden h-8 w-44 items-center gap-2 rounded-lg border border-line bg-subtle px-2.5 text-sm text-fg-subtle transition-colors outline-none hover:border-line-strong hover:text-fg-muted focus-visible:ring-2 focus-visible:ring-ring lg:flex"
+        className="mr-1.5 hidden h-8 w-44 items-center gap-2 rounded-lg bg-muted px-2.5 text-sm text-fg-subtle transition-[background-color,scale] duration-150 hover:bg-muted-hover active:scale-[0.99] lg:flex"
       >
         <Search className="size-4" />
         搜索题目…
-        <Kbd className="ml-auto">{PALETTE_SHORTCUT}</Kbd>
+        <Kbd className="ml-auto bg-elevated">{PALETTE_SHORTCUT}</Kbd>
       </button>
       <Tooltip content="搜索" shortcut={PALETTE_SHORTCUT} side="bottom">
         <Button
@@ -240,10 +257,10 @@ function TopNav() {
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 h-13 border-b transition-[background-color,border-color] duration-200',
+        'sticky top-0 z-40 h-13 transition-[background-color,box-shadow] duration-200',
         scrolled
-          ? 'border-line bg-canvas/85 backdrop-blur-md backdrop-saturate-150'
-          : 'border-transparent bg-canvas',
+          ? 'bg-page/85 shadow-[0_0.5px_0_var(--ds-border)] backdrop-blur-md backdrop-saturate-150'
+          : 'bg-page',
       )}
     >
       <div className="mx-auto flex h-full max-w-[1160px] items-center gap-1 px-4 sm:px-8 lg:px-12">
