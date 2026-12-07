@@ -18,7 +18,7 @@ export function TabsList({
   ...props
 }: Tb.TabsListProps & { variant?: 'pill' | 'underline' }) {
   const ref = useRef<HTMLDivElement>(null)
-  const { box, ready } = useGlide(ref, '[role="tab"][data-state="active"]')
+  const { box, ready } = useGlide(ref, '[role="tab"][aria-selected="true"]')
   return (
     <Tb.List
       ref={ref}

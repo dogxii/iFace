@@ -1,44 +1,5 @@
-import {
-  type ComponentProps,
-  type ReactNode,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react'
-import { cn } from '@/ui'
-
-/** Measures the selected tab so one pill can glide to it (like `useGlide` in `src/ui`). */
-function usePillBox(ref: React.RefObject<HTMLElement | null>, selected: string) {
-  const [box, setBox] = useState<{ x: number; w: number } | null>(null)
-  const [ready, setReady] = useState(false)
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `selected` re-measures on change.
-  useLayoutEffect(() => {
-    const list = ref.current
-    if (!list) return
-    const measure = () => {
-      const el = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
-      setBox((prev) => {
-        if (!el) return null
-        const next = { x: el.offsetLeft, w: el.offsetWidth }
-        return prev && prev.x === next.x && prev.w === next.w ? prev : next
-      })
-    }
-    measure()
-    const resizes = new ResizeObserver(measure)
-    resizes.observe(list)
-    return () => resizes.disconnect()
-  }, [ref, selected])
-
-  // Appear in place on mount; glide only on later changes.
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setReady(true))
-    return () => cancelAnimationFrame(frame)
-  }, [])
-
-  return { box, ready }
-}
+import { type ComponentProps, type ReactNode, useRef } from 'react'
+import { cn, useGlide } from '@/ui'
 
 /**
  * A plain ARIA tablist drawn like PawKit's pill tabs: one pill glides to the selected tab. The
@@ -47,18 +8,15 @@ function usePillBox(ref: React.RefObject<HTMLElement | null>, selected: string) 
  */
 export function PillTabList({
   label,
-  selected,
   className,
   children,
 }: {
   label: string
-  /** The selected tab's value; the pill moves when it changes. */
-  selected: string
   className?: string
   children: ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
-  const { box, ready } = usePillBox(ref, selected)
+  const { box, ready } = useGlide(ref, '[role="tab"][aria-selected="true"]')
   return (
     <div
       ref={ref}

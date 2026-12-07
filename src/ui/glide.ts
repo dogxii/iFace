@@ -7,7 +7,8 @@ export interface GlideBox {
 
 /**
  * Tracks the selected item inside `ref` (matched by `selector`) so one indicator can glide to it,
- * PawKit-style. `ready` turns true a frame after the first measurement, so the indicator appears
+ * PawKit-style. Prefer ARIA state in the selector (`aria-selected`): a Tooltip wrapped around a
+ * trigger overwrites its `data-state`. `ready` turns true a frame after the first measurement, so the indicator appears
  * in place instead of sliding in from the left on mount.
  */
 export function useGlide(ref: RefObject<HTMLElement | null>, selector: string) {
@@ -27,7 +28,11 @@ export function useGlide(ref: RefObject<HTMLElement | null>, selector: string) {
     }
     measure()
     const mutations = new MutationObserver(measure)
-    mutations.observe(list, { attributes: true, subtree: true, attributeFilter: ['data-state'] })
+    mutations.observe(list, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ['data-state', 'aria-selected', 'aria-checked'],
+    })
     const resizes = new ResizeObserver(measure)
     resizes.observe(list)
     const frame = requestAnimationFrame(() => setReady(true))

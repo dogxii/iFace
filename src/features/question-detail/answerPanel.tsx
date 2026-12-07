@@ -114,7 +114,7 @@ export function AnswerPanelTabs({ activeView, answerLabel, onChange }: AnswerPan
   ]
 
   return (
-    <PillTabList label="答案学习视图" selected={activeView}>
+    <PillTabList label="答案学习视图">
       {items.map((item) => (
         <PillTab
           key={item.view}

@@ -58,7 +58,7 @@ const TABS: { value: SidePanelTab; label: string; icon: ReactNode; key: string }
 function PanelTabs({ tab }: { tab: SidePanelTab }) {
   const setSidePanel = useUIState((s) => s.setSidePanel)
   return (
-    <PillTabList label="侧栏内容" selected={tab}>
+    <PillTabList label="侧栏内容">
       {TABS.map((item) => (
         <Tooltip key={item.value} content={item.label} shortcut={item.key} side="bottom">
           <PillTab

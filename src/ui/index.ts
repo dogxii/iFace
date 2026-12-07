@@ -25,6 +25,7 @@ export {
 } from './Dialog'
 export { Callout, EmptyState, Skeleton } from './Feedback'
 export { FluidHover } from './FluidHover'
+export { type GlideBox, useGlide } from './glide'
 export { Composer, Field, fieldFocus, Input, Label, Textarea } from './Input'
 export { Kbd } from './Kbd'
 export { List, ListIcon, ListItem, type ListItemProps, ListSection } from './List'

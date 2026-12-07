@@ -148,9 +148,7 @@ export function StatCard({
         <div className="text-xs text-fg-subtle">{label}</div>
         <div className="truncate text-xl leading-7 font-semibold whitespace-nowrap tabular-nums text-fg">
           {value}
-          {unit ? (
-            <span className="ml-0.5 text-sm font-medium">{unit}</span>
-          ) : null}
+          {unit ? <span className="ml-0.5 text-sm font-medium">{unit}</span> : null}
         </div>
         {hint ? <div className="truncate text-2xs text-fg-subtle">{hint}</div> : null}
       </div>
