@@ -182,7 +182,14 @@ export interface StudyState extends Preferences {
   initialized: boolean
 }
 
+export interface Rating {
+  record: StudyRecord
+  /** Only valid until a newer mark, reset or sync replaces this result. */
+  undo: () => Promise<boolean>
+}
+
 export interface StudyActions {
+  rateQuestion: (questionId: string, status: StudyStatus) => Promise<Rating>
   setStatus: (questionId: string, status: StudyStatus) => Promise<void>
   clearRecord: (questionId: string) => Promise<void>
   /** Put records back exactly as given (e.g. to undo a status change). */
@@ -225,44 +232,73 @@ export const useStudyState = create<StudyState & StudyActions>()((set, get) => {
     }
   }
 
+  // Publish a rating only after the write succeeds. Failed writes leave both the
+  // session guard and the study counters untouched, so the same choice can be retried.
+  async function saveStatus(questionId: string, status: StudyStatus) {
+    const record = buildStatusRecord(
+      get().records[questionId],
+      questionId,
+      status,
+      sessionReviewed.has(questionId),
+      Date.now(),
+    )
+    await invalidateDailyCache()
+    await dataSource().records.put(record)
+    if (status === 'review') sessionReviewed.add(questionId)
+    set(withRecords({ ...get().records, [questionId]: record }))
+    post({ type: 'record', record })
+    return record
+  }
+
   return {
     ...loadPreferences(),
     ...withRecords({}),
     initialized: false,
 
     async setStatus(questionId, status) {
-      const record = buildStatusRecord(
-        get().records[questionId],
-        questionId,
-        status,
-        sessionReviewed.has(questionId),
-        Date.now(),
-      )
-      if (status === 'review') sessionReviewed.add(questionId)
-      set(withRecords({ ...get().records, [questionId]: record }))
-      post({ type: 'record', record })
-      await dataSource().records.put(record)
-      await invalidateDailyCache()
+      await saveStatus(questionId, status)
+    },
+
+    async rateQuestion(questionId, status) {
+      const previous = get().records[questionId]
+      const counted = sessionReviewed.has(questionId)
+      const record = await saveStatus(questionId, status)
+      const before = get().streak
+      get().incrementStreak()
+      const after = get().streak
+
+      return {
+        record,
+        async undo() {
+          if (get().records[questionId] !== record || get().streak !== after) return false
+          if (previous) await get().restoreRecords([previous])
+          else await get().clearRecord(questionId)
+          if (!counted) clearSessionReview(questionId)
+          if (get().streak === after) {
+            setPreferences({ streak: rollStreakToToday(before, toDateKey()) })
+          }
+          return true
+        },
+      }
     },
 
     async restoreRecords(restored) {
       if (restored.length === 0) return
+      await invalidateDailyCache()
+      for (const record of restored) await dataSource().records.put(record)
       const next = { ...get().records }
       for (const record of restored) next[record.questionId] = record
       set(withRecords(next))
-      for (const record of restored) {
-        post({ type: 'record', record })
-        await dataSource().records.put(record)
-      }
-      await invalidateDailyCache()
+      for (const record of restored) post({ type: 'record', record })
     },
 
     async clearRecord(questionId) {
+      await invalidateDailyCache()
+      await dataSource().records.remove(questionId)
       const next = { ...get().records }
       delete next[questionId]
       set(withRecords(next))
       post({ type: 'delete-record', questionId })
-      await dataSource().records.remove(questionId)
     },
 
     async resetAll() {

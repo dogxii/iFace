@@ -1,11 +1,12 @@
 import { Analytics } from '@vercel/analytics/react'
-import { lazy, Suspense, useEffect } from 'react'
-import { BrowserRouter, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useMemo } from 'react'
+import { BrowserRouter, Route, Routes, useLocation, useMatch } from 'react-router-dom'
 import { AppErrorBoundary } from '@/app/AppErrorBoundary'
 import { AppShell } from '@/app/AppShell'
 import { PWAUpdatePrompt } from '@/app/PWAUpdatePrompt'
 import { ScrollManager } from '@/app/ScrollManager'
 import { OnboardingDialog } from '@/features/onboarding/OnboardingDialog'
+import { type PracticeRoute, practiceRoute } from '@/features/question-detail/sessionNav'
 import { useDelayedFlag } from '@/hooks/useDelayedFlag'
 import { installAppRecoveryHandlers } from '@/lib/appRecovery'
 import { routeLoaders } from '@/lib/routePreload'
@@ -64,12 +65,7 @@ function AppRecoveryHandlers() {
   return null
 }
 
-function QuestionDetailRoute() {
-  const { id } = useParams()
-  return <QuestionDetail key={id ?? 'question'} />
-}
-
-function AppRoutes() {
+function AppRoutes({ session }: { session: PracticeRoute | null }) {
   const location = useLocation()
   const resetKey = `${location.pathname}${location.search}`
 
@@ -82,7 +78,10 @@ function AppRoutes() {
           <Route path="/api/auth" element={<ApiAuthFallback />} />
           <Route path="/" element={<Dashboard />} />
           <Route path="/questions" element={<QuestionList />} />
-          <Route path="/questions/:id" element={<QuestionDetailRoute />} />
+          <Route
+            path="/questions/:id"
+            element={<QuestionDetail key={session?.identity} session={session} />}
+          />
           <Route path="/practice" element={<Practice />} />
           <Route path="/mock-interview" element={<MockInterview />} />
           <Route path="/weak" element={<WeakPoints />} />
@@ -98,12 +97,16 @@ function AppRoutes() {
 }
 
 function AppLayout() {
+  const id = useMatch('/questions/:id')?.params.id
+  const { search } = useLocation()
+  const session = useMemo(() => practiceRoute(id, new URLSearchParams(search)), [id, search])
+
   return (
-    <AppShell>
+    <AppShell focused={Boolean(session)}>
       <AppRecoveryHandlers />
       <ScrollManager />
       <main>
-        <AppRoutes />
+        <AppRoutes session={session} />
       </main>
       <OnboardingDialog />
       <PWAUpdatePrompt />

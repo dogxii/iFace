@@ -47,6 +47,44 @@ describe('study store', () => {
     expect(map.get('b')?.status).toBe('review')
   })
 
+  it('undo restores the original record, the review guard and the daily counters', async () => {
+    const state = useStudyState.getState()
+    const original = map.get('a')
+    const first = await state.rateQuestion('a', 'review')
+    expect(map.get('a')?.reviewCount).toBe(1)
+    expect(useStudyState.getState().streak.todayCount).toBe(state.streak.todayCount + 1)
+    expect(await first.undo()).toBe(true)
+    expect(map.get('a')).toEqual(original)
+    expect(useStudyState.getState().streak).toEqual(state.streak)
+    expect(await first.undo()).toBe(false)
+    const second = await state.rateQuestion('a', 'review')
+    expect(map.get('a')?.reviewCount).toBe(1)
+    expect(await second.undo()).toBe(true)
+  })
+
+  it('undo of a first answer removes the record without clobbering a newer mark', async () => {
+    const { rateQuestion, setStatus } = useStudyState.getState()
+    const first = await rateQuestion('b', 'mastered')
+    expect(await first.undo()).toBe(true)
+    expect(map.has('b')).toBe(false)
+    const second = await rateQuestion('b', 'mastered')
+    await setStatus('b', 'review')
+    expect(await second.undo()).toBe(false)
+    expect(map.get('b')?.status).toBe('review')
+  })
+
+  it('a rejected storage write leaves the current question and counters untouched', async () => {
+    const state = useStudyState.getState()
+    const { records } = memoryRecords()
+    records.put = async () => {
+      throw new Error('quota')
+    }
+    setDataSource({ ...localDataSource, records })
+    await expect(state.rateQuestion('b', 'review')).rejects.toThrow('quota')
+    expect(useStudyState.getState().records).toEqual(state.records)
+    expect(useStudyState.getState().streak).toEqual(state.streak)
+  })
+
   it('clears a single record and resets everything', async () => {
     await useStudyState.getState().clearRecord('a')
     expect(useStudyState.getState().getStatus('a')).toBe('unlearned')

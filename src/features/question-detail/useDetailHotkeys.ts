@@ -10,6 +10,9 @@ interface Options {
   answerVisible: boolean
   /** In the learning-check tab only the arrow keys navigate. */
   checkView: boolean
+  toggleStar: () => void
+  showShortcuts?: () => void
+  returnToDraft?: () => void
   toggleNote: () => void
   toggleAI: () => void
   toggleModule: () => void
@@ -31,20 +34,44 @@ export function useDetailHotkeys(options: Options) {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       const o = latest.current
-      if (e.repeat || isEditableTarget(e.target) || o.overlayOpen) return
+      if (
+        e.repeat ||
+        e.isComposing ||
+        e.defaultPrevented ||
+        !plain(e) ||
+        isEditableTarget(e.target) ||
+        o.overlayOpen
+      )
+        return
+      if (
+        document.querySelector(
+          '[role="dialog"][data-state="open"], [role="menu"][data-state="open"], [role="listbox"]',
+        )
+      )
+        return
 
       const key = e.key.toLowerCase()
-      if (plain(e) && key === 'n') {
+      if (key === '?' && o.showShortcuts) {
+        e.preventDefault()
+        o.showShortcuts()
+        return
+      }
+      if (key === 's') {
+        e.preventDefault()
+        o.toggleStar()
+        return
+      }
+      if (key === 'n') {
         e.preventDefault()
         o.toggleNote()
         return
       }
-      if (plain(e) && key === 'a') {
+      if (key === 'a') {
         e.preventDefault()
         o.toggleAI()
         return
       }
-      if (plain(e) && key === 'l') {
+      if (key === 'l') {
         e.preventDefault()
         o.toggleModule()
         return
@@ -58,12 +85,20 @@ export function useDetailHotkeys(options: Options) {
         else o.goPrev()
         return
       }
-      if (o.checkView) return
-
       if (e.key === ' ') {
+        if (
+          e.target instanceof Element &&
+          e.target.closest('button, a, [role="button"], [role="tab"]')
+        )
+          return
+        if (o.answerVisible && !o.returnToDraft) return
         e.preventDefault()
-        if (!o.answerVisible) o.revealAnswer()
-      } else if (o.answerVisible && (e.key === '1' || e.key === '2')) {
+        if (o.answerVisible) o.returnToDraft?.()
+        else o.revealAnswer()
+        return
+      }
+      if (o.checkView) return
+      if (o.answerVisible && (e.key === '1' || e.key === '2')) {
         o.setStatus('review', e.key)
       } else if (o.answerVisible && e.key === '3') {
         o.setStatus('mastered', '3')

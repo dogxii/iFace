@@ -1,3 +1,4 @@
+import { encodePracticeIds, readPracticeSession } from '@/lib/practiceSession'
 import type { StudyRecord } from '@/types'
 
 /** Where the detail page is navigating within: a practice session or the question's module. */
@@ -20,16 +21,38 @@ export function sessionIdsOf(source: SessionSource): string[] {
 
 /** Query string that keeps the current session when moving to another question. */
 export function sessionSearchOf(source: SessionSource): string {
-  if (source.sessionKey) return `?session=${source.sessionKey}`
-  const ids = sessionIdsOf(source)
-  return ids.length > 0 ? `?ids=${ids.join(',')}` : ''
+  if (source.sessionKey) return `?session=${encodeURIComponent(source.sessionKey)}`
+  return encodePracticeIds(sessionIdsOf(source))
 }
 
 /** Changes whenever a different session starts, even on the same question id. */
 export function sessionIdentityOf(source: SessionSource): string {
   if (source.sessionKey) return `session:${source.sessionKey}`
-  if (source.inlineIds.length > 0) return `ids:${source.inlineIds.join(',')}`
+  if (source.inlineIds.length > 0)
+    return `ids:${source.inlineIds.map(encodeURIComponent).join(',')}`
   return 'browse'
+}
+
+export interface PracticeRoute {
+  ids: string[]
+  identity: string
+  search: string
+}
+
+/** A stale session link still opens its question in the regular browser. */
+export function practiceRoute(
+  id: string | undefined,
+  params: URLSearchParams,
+): PracticeRoute | null {
+  if (!id) return null
+  const inlineIds = params.has('ids')
+    ? parseInlineSessionIds(params.get('ids'))
+    : params.getAll('questionId').filter(Boolean)
+  const sessionKey = inlineIds.length ? null : params.get('session')
+  const source = { inlineIds, sessionKey, storedIds: readPracticeSession(sessionKey) }
+  const ids = [...new Set(sessionIdsOf(source))]
+  if (!ids.includes(id)) return null
+  return { ids, identity: sessionIdentityOf(source), search: sessionSearchOf(source) }
 }
 
 export interface AdjacentIds {
