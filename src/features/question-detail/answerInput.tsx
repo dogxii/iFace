@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   Check,
   CircleAlert,
   NotebookPen,
@@ -20,7 +21,7 @@ import {
   buildAnswerFeedbackSystemSuffix,
   useAIStore,
 } from '@/store/useAIStore'
-import { Button, Callout, Composer, cn } from '@/ui'
+import { Button, Callout, Composer, cn, Label, Textarea } from '@/ui'
 
 // ─── My Answer Input ("我的作答") ─────────────────────────────────────────────
 // Design principle: 先作答，再看答案 — shown ABOVE the answer card.
@@ -46,8 +47,8 @@ export function loadMyAnswerDraft(questionId: string): string {
   }
 }
 
-export function saveMyAnswerDraft(questionId: string, text: string): void {
-  if (!questionId) return
+export function saveMyAnswerDraft(questionId: string, text: string): boolean {
+  if (!questionId) return false
 
   try {
     const key = getMyAnswerDraftKey(questionId)
@@ -56,8 +57,9 @@ export function saveMyAnswerDraft(questionId: string, text: string): void {
     } else {
       localStorage.removeItem(key)
     }
+    return true
   } catch {
-    // ignore storage failures
+    return false
   }
 }
 
@@ -185,6 +187,8 @@ export interface MyAnswerInputProps {
   onNoteSaved?: () => void
   /** When true the component is in "compact / inside answer card" mode */
   compact?: boolean
+  /** A practice card keeps its draft and AI feedback mounted when the answer opens. */
+  practice?: { reading: boolean; reveal: () => void; edit: () => void }
   /** Collapse to one line when this turns true and nothing was written (answer revealed). */
   collapseWhenEmpty?: boolean
 }
@@ -198,12 +202,14 @@ export function MyAnswerInput({
   isAiEnabled,
   onNoteSaved,
   compact = false,
+  practice,
   collapseWhenEmpty = false,
 }: MyAnswerInputProps) {
   const { sendMessage, streaming, streamingQuestionId } = useAIStore()
 
   const [collapsed, setCollapsed] = useState(false)
   const [text, setText] = useState(() => loadMyAnswerDraft(questionId))
+  const [saved, setSaved] = useState(true)
   const textRef = useRef(text)
   textRef.current = text
   const [feedback, setFeedback] = useState<string | null>(null)
@@ -245,7 +251,7 @@ export function MyAnswerInput({
 
   useEffect(() => {
     if (feedback || streamingFeedback) return
-    saveMyAnswerDraft(questionId, text)
+    setSaved(saveMyAnswerDraft(questionId, text))
   }, [feedback, questionId, streamingFeedback, text])
 
   const handleSubmit = useCallback(async () => {
@@ -282,15 +288,21 @@ export function MyAnswerInput({
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if (e.nativeEvent.isComposing) return
       if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault()
-        handleSubmit()
+        if (practice) {
+          speech.stop()
+          practice.reveal()
+        } else {
+          handleSubmit()
+        }
       } else if (e.key === 'Escape') {
         // Leave the box so Space / 1 / 2 / 3 / arrows work again.
         e.currentTarget.blur()
       }
     },
-    [handleSubmit],
+    [handleSubmit, practice, speech.stop],
   )
 
   const handleCollapse = useCallback(() => {
@@ -338,9 +350,18 @@ export function MyAnswerInput({
   const feedbackContent = parsedFeedback?.content || displayFeedback
   const feedbackScore = parsedFeedback?.score ?? null
 
-  const wrapperClass = compact
-    ? 'mt-1 border-t border-line pt-3.5'
-    : 'overflow-hidden rounded-2xl border border-line bg-canvas'
+  const reading = practice?.reading
+  useEffect(() => {
+    if (reading) speech.stop()
+  }, [reading, speech.stop])
+
+  const wrapperClass = practice
+    ? reading
+      ? 'mb-6'
+      : 'practice-writing'
+    : compact
+      ? 'mt-1 border-t border-line pt-3.5'
+      : 'overflow-hidden rounded-2xl border border-line bg-canvas'
 
   if (collapsed) {
     return (
@@ -362,26 +383,94 @@ export function MyAnswerInput({
 
   return (
     <div className={wrapperClass}>
-      <div
-        className={cn(
-          'flex items-center justify-between',
-          compact ? 'pb-2.5' : 'border-b border-line px-4 py-2.5',
-        )}
-      >
-        <span className="flex items-center gap-2 text-sm font-semibold text-fg">
-          <PenLine className="size-3.5 text-accent" />
-          我的作答
-          <span className="text-xs font-normal text-fg-subtle max-sm:hidden">
-            先写再看，记得更牢
+      {practice ? (
+        reading ? (
+          text && !displayFeedback ? (
+            <div className="rounded-[14px] bg-muted px-4 py-3">
+              <div className="flex items-center justify-between text-sm text-fg-muted">
+                我的作答
+                <Button variant="ghost" size="sm" onClick={practice.edit}>
+                  <PenLine />
+                  修改
+                </Button>
+              </div>
+              <p className="mt-1.5 max-h-40 overflow-y-auto text-md whitespace-pre-wrap wrap-anywhere">
+                {text}
+              </p>
+            </div>
+          ) : (
+            <Button variant="ghost" className="-ml-3" onClick={practice.edit}>
+              <ArrowLeft />
+              返回作答
+            </Button>
+          )
+        ) : !displayFeedback && !isStreaming ? (
+          <>
+            <div className="mb-1 flex min-w-0 items-center gap-1 text-fg-muted sm:mb-2">
+              <Label
+                htmlFor="practice-draft"
+                className="flex shrink-0 items-center gap-2 text-base font-semibold text-fg-muted"
+              >
+                <PenLine className="size-4" />
+                我的作答
+              </Label>
+              {speech.supported && (
+                <SpeechInputButton
+                  supported
+                  listening={speech.listening}
+                  onToggle={speech.toggle}
+                />
+              )}
+              <span className={cn('ml-auto truncate text-xs', !saved && 'text-danger')}>
+                {speech.interimTranscript ||
+                  (text.trim() ? (saved ? '已存至本机' : '未能保存') : '')}
+              </span>
+              {isAiEnabled && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="px-1.5"
+                  onClick={handleSubmit}
+                  disabled={!text.trim()}
+                >
+                  <Sparkles />
+                  AI 点评
+                </Button>
+              )}
+            </div>
+            <Textarea
+              id="practice-draft"
+              ref={textareaRef}
+              value={text}
+              spellCheck={false}
+              placeholder="写下你的思路，或先在心里作答…"
+              className="practice-draft block resize-none rounded-none border-none p-0 text-[16px] placeholder:text-fg-muted focus-visible:ring-0"
+              onChange={(event) => setText(event.target.value)}
+              onKeyDown={handleKeyDown}
+            />
+          </>
+        ) : null
+      ) : (
+        <div
+          className={cn(
+            'flex items-center justify-between',
+            compact ? 'pb-2.5' : 'border-b border-line px-4 py-2.5',
+          )}
+        >
+          <span className="flex items-center gap-2 text-sm font-semibold text-fg">
+            <PenLine className="size-3.5 text-accent" />
+            我的作答
+            <span className="text-xs font-normal text-fg-subtle max-sm:hidden">
+              先写再看，记得更牢
+            </span>
           </span>
-        </span>
-        <Button variant="ghost" size="sm" className="h-7 text-fg-subtle" onClick={handleCollapse}>
-          收起
-        </Button>
-      </div>
-
-      <div className={cn('flex flex-col gap-2.5', compact ? 'pt-2.5' : 'p-3')}>
-        {!displayFeedback ? (
+          <Button variant="ghost" size="sm" className="h-7 text-fg-subtle" onClick={handleCollapse}>
+            收起
+          </Button>
+        </div>
+      )}
+      <div className={cn('flex flex-col gap-2.5', !practice && (compact ? 'pt-2.5' : 'p-3'))}>
+        {!practice && !displayFeedback ? (
           <Composer
             ref={textareaRef}
             value={text}

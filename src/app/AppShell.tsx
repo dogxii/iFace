@@ -8,16 +8,11 @@ import { useGistAutoSync } from '@/features/settings/useGistSync'
 import { isEditableTarget } from '@/lib/dom'
 import { preloadPath } from '@/lib/routePreload'
 import { useAuthState } from '@/store/useAuthStore'
-import { type ThemePreference, useStudyState } from '@/store/useStudyStore'
+import { useStudyState } from '@/store/useStudyStore'
 import { useUIState } from '@/store/useUIStore'
 import {
   Button,
   cn,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
   Kbd,
   Progress,
   ProgressRing,
@@ -31,7 +26,7 @@ import {
 } from '@/ui'
 import { resolveSidebarDrag, SIDEBAR } from './layout'
 import { isNavItemActive, type NavItem, PRIMARY_NAV, TOOL_NAV } from './navigation'
-import { THEME_OPTIONS } from './themeOptions'
+import { ThemeButton } from './themeOptions'
 
 function Brand({ collapsed = false }: { collapsed?: boolean }) {
   return (
@@ -115,36 +110,6 @@ function TodayGoal({ collapsed = false }: { collapsed?: boolean }) {
         label="今日目标进度"
       />
     </div>
-  )
-}
-
-function ThemeButton({ side = 'top' }: { side?: 'top' | 'right' | 'bottom' }) {
-  const theme = useStudyState((s) => s.theme)
-  const setTheme = useStudyState((s) => s.setTheme)
-  const current = THEME_OPTIONS.find((option) => option.value === theme) ?? THEME_OPTIONS[2]
-  return (
-    <DropdownMenu>
-      <Tooltip content={`主题：${current.label}`} side={side}>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label={`主题：${current.label}`}>
-            <current.icon />
-          </Button>
-        </DropdownMenuTrigger>
-      </Tooltip>
-      <DropdownMenuContent side={side} align="end" className="min-w-36">
-        <DropdownMenuRadioGroup
-          value={theme}
-          onValueChange={(value) => setTheme(value as ThemePreference)}
-        >
-          {THEME_OPTIONS.map((option) => (
-            <DropdownMenuRadioItem key={option.value} value={option.value}>
-              <option.icon />
-              {option.label}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
   )
 }
 
@@ -361,8 +326,9 @@ function usePaletteHotkey() {
 }
 
 /** `[` toggles the desktop sidebar, like Linear. Ignored while typing. */
-function useSidebarHotkey() {
+function useSidebarHotkey(enabled: boolean) {
   useEffect(() => {
+    if (!enabled) return
     const handler = (event: KeyboardEvent) => {
       if (event.key !== '[' || event.metaKey || event.ctrlKey || event.altKey) return
       if (event.repeat || isEditableTarget(event.target)) return
@@ -371,7 +337,7 @@ function useSidebarHotkey() {
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [])
+  }, [enabled])
 }
 
 const loadSettingsDialog = () => import('@/features/settings/SettingsDialog')
@@ -401,31 +367,35 @@ function LazySettingsDialog() {
  * Pages render inside `children`. Below `lg` only the top bar sticks; page headers scroll
  * away with the content so reading keeps most of a phone screen.
  */
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, focused }: { children: ReactNode; focused: boolean }) {
   useGistAutoSync()
   usePaletteHotkey()
-  useSidebarHotkey()
+  useSidebarHotkey(!focused)
   const mobileNavOpen = useUIState((s) => s.mobileNavOpen)
   const setMobileNavOpen = useUIState((s) => s.setMobileNavOpen)
   const sidebarWidth = useUIState((s) => s.sidebarWidth)
   const sidebarCollapsed = useUIState((s) => s.sidebarCollapsed)
-  const shownSidebarWidth = sidebarCollapsed ? SIDEBAR.rail : sidebarWidth
+  const shownSidebarWidth = focused ? 0 : sidebarCollapsed ? SIDEBAR.rail : sidebarWidth
 
   return (
     <div
       style={{ '--sidebar-w': `${shownSidebarWidth}px` } as React.CSSProperties}
       className="min-h-dvh bg-canvas text-fg"
     >
-      <DesktopSidebar width={shownSidebarWidth} collapsed={sidebarCollapsed} />
+      {!focused && (
+        <>
+          <DesktopSidebar width={shownSidebarWidth} collapsed={sidebarCollapsed} />
 
-      <MobileTopBar />
-      <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-        <SheetContent title="iFace" width={280} className={cn('lg:hidden')}>
-          <div className="flex h-full flex-col gap-px p-2.5">
-            <SidebarContent onNavigate={() => setMobileNavOpen(false)} />
-          </div>
-        </SheetContent>
-      </Sheet>
+          <MobileTopBar />
+          <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+            <SheetContent title="iFace" width={280} className={cn('lg:hidden')}>
+              <div className="flex h-full flex-col gap-px p-2.5">
+                <SidebarContent onNavigate={() => setMobileNavOpen(false)} />
+              </div>
+            </SheetContent>
+          </Sheet>
+        </>
+      )}
 
       <div className="resize-animated min-w-0 transition-[padding] duration-150 ease-out lg:pl-[var(--sidebar-w)]">
         {children}

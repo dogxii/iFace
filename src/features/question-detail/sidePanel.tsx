@@ -16,7 +16,7 @@ const DESKTOP_QUERY = '(min-width: 1024px)'
  * module question list on the left. On desktop both dock beside the page (the page reserves their
  * width, so nothing is covered); on small screens they become sheets.
  */
-export function useDetailLayout() {
+export function useDetailLayout(focused = false) {
   const tab = useUIState((s) => s.sidePanel)
   const storedWidth = useUIState((s) => s.sidePanelWidth)
   const sidebarCollapsed = useUIState((s) => s.sidebarCollapsed)
@@ -25,11 +25,11 @@ export function useDetailLayout() {
   const storedModuleWidth = useUIState((s) => s.modulePanelWidth)
   const viewportWidth = useViewportWidth()
   const desktop = useMediaQuery(DESKTOP_QUERY)
-  const shownSidebar = sidebarCollapsed ? SIDEBAR.rail : sidebarWidth
+  const shownSidebar = focused ? 0 : sidebarCollapsed ? SIDEBAR.rail : sidebarWidth
   const panels = resolveDetailPanels({
     viewportWidth,
     sidebarWidth: shownSidebar,
-    modulePinned,
+    modulePinned: !focused && modulePinned,
     moduleWidth: storedModuleWidth,
     sidePanelOpen: tab !== null,
     sidePanelWidth: storedWidth,
@@ -45,7 +45,7 @@ export function useDetailLayout() {
     leftWidth: shownSidebar + (moduleDocked ? panels.moduleWidth : 0),
     moduleDocked,
     /** Whether pinning the module list would dock it right now. */
-    moduleCanDock: desktop && panels.moduleFits,
+    moduleCanDock: !focused && desktop && panels.moduleFits,
     moduleWidth: panels.moduleWidth,
     moduleMaxWidth: panels.moduleMaxWidth,
   }

@@ -18,6 +18,7 @@ import { useQuestions } from '@/hooks/useQuestions'
 import { type CategoryMap, DEFAULT_CATEGORY_MAP, getCategoryMap } from '@/lib/db'
 import { createPracticeSessionPath } from '@/lib/practiceSession'
 import { filterVisibleQuestions, getHiddenModules } from '@/lib/questionVisibility'
+import { nextReviewAt } from '@/store/studyLogic'
 import { useStudyState } from '@/store/useStudyStore'
 import {
   DIFFICULTY_LABELS,
@@ -245,6 +246,7 @@ function QuestionRow({
   question,
   status,
   lastUpdated,
+  due,
   noteHit,
   hasNote,
   starred,
@@ -255,6 +257,7 @@ function QuestionRow({
   question: Question
   status: StudyStatus
   lastUpdated?: number
+  due?: number | null
   noteHit?: string
   hasNote: boolean
   starred: boolean
@@ -272,6 +275,14 @@ function QuestionRow({
         >
           <Highlight text={question.question} keyword={keyword} />
         </Link>
+        {due && (
+          <p className="mt-1 text-xs text-fg-muted">
+            {STATUS_LABEL[status]} ·{' '}
+            {due <= now
+              ? '已到期'
+              : `${new Date(due).toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' })}复习`}
+          </p>
+        )}
         {noteHit ? (
           <p className="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-md bg-accent-subtle px-2 py-0.5 text-xs text-fg-muted">
             <FileText className="size-3 shrink-0 text-accent" />
@@ -376,6 +387,11 @@ export default function QuestionListPage() {
   const { notes, starred, toggleStar } = useQuestionMeta()
   const [categoryMap, setCategoryMap] = useState<CategoryMap>({ ...DEFAULT_CATEGORY_MAP })
   const location = useLocation()
+  const fromPractice = location.state?.returnTo
+  const canResume = typeof fromPractice === 'string' && fromPractice.startsWith('/questions/')
+  const practiced = query.statuses.length === 2 && !query.statuses.includes('unlearned')
+  const history = practiced && query.sort === 'recent'
+
   // Remember how many rows were loaded on this history entry, so back from a question restores
   // the same list (and ScrollManager can put you back where you were).
   const [page, setPage] = useState(() => loadedPages.get(location.key) ?? 1)
@@ -393,9 +409,12 @@ export default function QuestionListPage() {
   const update = useCallback(
     (patch: Partial<ListQuery>) => {
       setPage(1)
-      setParams(buildListParams({ ...parseListQuery(params), ...patch }), { replace: true })
+      setParams(buildListParams({ ...parseListQuery(params), ...patch }), {
+        replace: true,
+        state: location.state,
+      })
     },
-    [params, setParams],
+    [params, setParams, location.state],
   )
 
   // Debounce typing into the URL; keep the box in sync when the URL changes elsewhere.
@@ -465,21 +484,28 @@ export default function QuestionListPage() {
   const shown = result.questions.slice(0, page * PAGE_SIZE)
 
   const scope = useMemo(() => {
-    const inScope = visibleQuestions.filter(
-      (q) => query.modules.length === 0 || query.modules.includes(q.module),
-    )
     let mastered = 0
     let review = 0
-    for (const q of inScope) {
+    for (const q of result.questions) {
       const s = records[q.id]?.status
       if (s === 'mastered') mastered++
       else if (s === 'review') review++
     }
-    return { total: inScope.length, mastered, review }
-  }, [visibleQuestions, query.modules, records])
+    return { total: result.questions.length, mastered, review }
+  }, [result.questions, records])
 
-  const title =
-    query.modules.length === 1
+  const noHistory =
+    history &&
+    !visibleQuestions.some((q) => {
+      const status = records[q.id]?.status
+      return status === 'review' || status === 'mastered'
+    })
+  const noStars = query.starredOnly && starred.size === 0
+  const noNotes = query.notesOnly && notes.size === 0
+
+  const title = history
+    ? '练习记录'
+    : query.modules.length === 1
       ? query.modules[0]
       : query.modules.length > 1
         ? `${query.modules.length} 个模块`
@@ -521,8 +547,9 @@ export default function QuestionListPage() {
       : []),
   ]
 
-  const statusValue =
-    query.statuses.length === 1
+  const statusValue = practiced
+    ? 'practiced'
+    : query.statuses.length === 1
       ? query.statuses[0]
       : query.statuses.length === 2 && !query.statuses.includes('mastered')
         ? 'unmastered'
@@ -544,12 +571,19 @@ export default function QuestionListPage() {
           />
         }
         actions={
-          <Button variant="ghost" asChild>
-            <Link to="/import">
-              <Download />
-              导入
-            </Link>
-          </Button>
+          <>
+            {canResume && (
+              <Button variant="ghost" asChild>
+                <Link to={fromPractice}>继续本组练习</Link>
+              </Button>
+            )}
+            <Button variant="ghost" asChild>
+              <Link to="/import">
+                <Download />
+                导入
+              </Link>
+            </Button>
+          </>
         }
       />
       <div className="grid lg:grid-cols-[228px_1fr]">
@@ -583,23 +617,22 @@ export default function QuestionListPage() {
                 <span>{scope.total} 道题</span>
                 <ScopeStat tone="success" label="已掌握" value={scope.mastered} />
                 <ScopeStat tone="warning" label="待复习" value={scope.review} />
-                <ScopeStat
-                  tone="neutral"
-                  label="未学"
-                  value={scope.total - scope.mastered - scope.review}
-                />
+                {!history && (
+                  <ScopeStat
+                    tone="neutral"
+                    label="未学"
+                    value={scope.total - scope.mastered - scope.review}
+                  />
+                )}
               </span>
             }
             actions={
-              <Button
-                variant="primary"
-                size="lg"
-                onClick={practice}
-                disabled={result.questions.length === 0}
-              >
-                <Play />
-                练习这 {result.questions.length} 道
-              </Button>
+              scope.total > 0 && (
+                <Button variant="primary" size="lg" onClick={practice}>
+                  <Play />
+                  练习这 {scope.total} 道
+                </Button>
+              )
             }
           />
 
@@ -638,13 +671,16 @@ export default function QuestionListPage() {
                   statuses:
                     v === 'all'
                       ? []
-                      : v === 'unmastered'
-                        ? ['unlearned', 'review']
-                        : [v as StudyStatus],
+                      : v === 'practiced'
+                        ? ['review', 'mastered']
+                        : v === 'unmastered'
+                          ? ['unlearned', 'review']
+                          : [v as StudyStatus],
                 })
               }
               options={[
                 { value: 'all', label: '全部' },
+                { value: 'practiced', label: '已练习' },
                 { value: 'unmastered', label: '未掌握' },
                 { value: 'unlearned', label: '未学习' },
                 { value: 'review', label: '待复习' },
@@ -665,6 +701,26 @@ export default function QuestionListPage() {
                 { value: '3', label: '高级' },
               ]}
             />
+            <div className="flex gap-2 lg:hidden">
+              <Button
+                size="icon"
+                aria-label="重点题"
+                aria-pressed={query.starredOnly}
+                onClick={() => update({ starredOnly: !query.starredOnly })}
+                className="aria-pressed:border-accent aria-pressed:text-accent"
+              >
+                <Star />
+              </Button>
+              <Button
+                size="icon"
+                aria-label="有笔记的题"
+                aria-pressed={query.notesOnly}
+                onClick={() => update({ notesOnly: !query.notesOnly })}
+                className="aria-pressed:border-accent aria-pressed:text-accent"
+              >
+                <FileText />
+              </Button>
+            </div>
             <div className="sm:ml-auto">
               <Select
                 label="排序"
@@ -716,20 +772,27 @@ export default function QuestionListPage() {
           <div className="mt-4">
             {initializing ? (
               <ListSkeleton />
+            ) : noHistory ? (
+              <EmptyState
+                icon={<FileText />}
+                title="还没有练习记录"
+                description="完成一次自评后，就能在这里查看复习时间。"
+                action={
+                  <Button asChild>
+                    <Link to={canResume ? fromPractice : '/practice'}>
+                      {canResume ? '返回练习' : '开始练习'}
+                    </Link>
+                  </Button>
+                }
+              />
             ) : result.questions.length === 0 ? (
               <EmptyState
                 icon={<SearchX />}
-                title={
-                  query.starredOnly
-                    ? '还没有重点题'
-                    : query.notesOnly
-                      ? '还没有题目笔记'
-                      : '没有匹配的题目'
-                }
+                title={noStars ? '还没有重点题' : noNotes ? '还没有题目笔记' : '没有匹配的题目'}
                 description={
-                  query.starredOnly
+                  noStars
                     ? '在题目页点星标，就能在这里集中复习。'
-                    : query.notesOnly
+                    : noNotes
                       ? '在题目页按 N 打开笔记，记录理解或保存 AI 复盘。'
                       : '换个关键词，或清除部分筛选条件。'
                 }
@@ -770,6 +833,9 @@ export default function QuestionListPage() {
                       question={question}
                       status={records[question.id]?.status ?? 'unlearned'}
                       lastUpdated={records[question.id]?.lastUpdated}
+                      due={
+                        history && records[question.id] ? nextReviewAt(records[question.id]) : null
+                      }
                       noteHit={result.noteHits.get(question.id)}
                       hasNote={notes.has(question.id)}
                       starred={starred.has(question.id)}

@@ -1,0 +1,652 @@
+/* The paper palette is local to a practice round. Keep the app's accent, focus ring and UI kit. */
+.practice-focus,
+.practice-dialog {
+  --practice-gold: #ffc933;
+  --practice-surface: #f7f7f4;
+  --ds-fg: #1d1d20;
+  --ds-fg-muted: #686971;
+  --ds-fg-subtle: #72737b;
+  --ds-muted: #f3f3ef;
+  --ds-subtle: var(--ds-muted);
+  --ds-border: #ececea;
+  --ds-border-strong: #e0dfda;
+  --ds-highlight: #fff1bd;
+  --ds-success: #1f7a59;
+  --ds-warning: #965e0d;
+  --ds-danger: #b34832;
+  color: var(--ds-fg);
+}
+
+.dark :is(.practice-focus, .practice-dialog) {
+  --practice-surface: #19191c;
+  --ds-canvas: #272729;
+  --ds-elevated: var(--ds-canvas);
+  --ds-fg: #f5f5f1;
+  --ds-fg-muted: #bababa;
+  --ds-fg-subtle: #a9a9ae;
+  --ds-muted: #343437;
+  --ds-border: #39393b;
+  --ds-border-strong: #464646;
+  --ds-highlight: #4a401e;
+  --ds-success: #7ad7ab;
+  --ds-warning: #ffcc83;
+  --ds-danger: #ff967d;
+}
+
+.practice-focus {
+  container: practice / inline-size;
+  min-height: 100dvh;
+  background: var(--practice-surface);
+  padding-bottom: 64px;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  line-height: 1.55;
+}
+
+.practice-focus kbd,
+.practice-dialog kbd {
+  font: 500 12px / 1 var(--font-mono);
+  height: 22px;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: 5px;
+  padding-inline: 5px;
+  color: var(--ds-fg-muted);
+}
+
+.practice-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 90px;
+  width: min(1224px, 90%);
+  margin: auto;
+}
+
+.practice-header nav {
+  display: flex;
+  gap: 37px;
+  font-size: 15px;
+  font-weight: 560;
+  color: var(--ds-fg-muted);
+}
+
+.practice-header nav a {
+  padding: 10px 3px;
+  position: relative;
+}
+
+.practice-header nav a:hover,
+.practice-header nav [aria-current] {
+  color: var(--ds-fg);
+}
+
+.practice-header nav [aria-current] {
+  font-weight: 700;
+}
+
+.practice-header nav [aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--practice-gold);
+}
+
+.practice-header button {
+  min-height: 37px;
+  min-width: 37px;
+  color: var(--ds-fg);
+}
+
+.practice-header button svg,
+.practice-meta > div button svg,
+.practice-actions button svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.8;
+}
+
+.practice-desk {
+  --paper-radius: 23px;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(235px, 26%);
+  gap: 6%;
+  align-items: start;
+  width: min(1100px, 90%);
+  margin: clamp(60px, 10.5vh, 129px) auto 0;
+}
+
+.practice-desk[data-reading="true"] {
+  margin-top: clamp(22px, 4vh, 68px);
+}
+
+.practice-paper {
+  position: relative;
+  grid-row: 1;
+  grid-column: 1;
+  min-width: 0;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--paper-radius);
+  padding: 36px 46px 30px;
+  background: var(--ds-canvas);
+  box-shadow:
+    0 2px 3px #2d240f05,
+    0 5px 14px #2d240f04;
+}
+
+.practice-paper::before,
+.practice-paper::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 40px 9px -8px;
+  border-radius: var(--paper-radius);
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-canvas);
+  box-shadow:
+    0 10px 24px #2b220b08,
+    0 1px 4px #2b220b06;
+}
+
+.practice-paper::after {
+  inset: 40px 19px -15px;
+  z-index: -2;
+  background: var(--practice-gold);
+  border-color: #23190021;
+  box-shadow: 0 20px 44px -10px #46351017;
+}
+
+.practice-mascot {
+  position: absolute;
+  right: 55px;
+  top: -73px;
+  width: 130px;
+  height: 90px;
+  pointer-events: none;
+}
+
+.practice-meta,
+.practice-actions,
+.practice-pager,
+.practice-rating {
+  display: flex;
+  align-items: center;
+}
+
+.practice-meta {
+  gap: 20px;
+}
+
+.practice-meta > div {
+  margin: 0 -8px 0 auto;
+  gap: 4px;
+}
+
+.practice-meta > div button {
+  width: 37px;
+  height: 37px;
+}
+
+.practice-js {
+  background: #ffe453;
+  color: #22211c;
+}
+
+#practice-title {
+  font-size: clamp(27px, 2.24cqw, 35px);
+  font-weight: 720;
+  line-height: 1.43;
+  text-wrap: balance;
+  letter-spacing: -0.8px;
+  margin: 29px 0 32px;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+
+.practice-writing {
+  margin-top: 41px;
+}
+
+.practice-writing .practice-draft {
+  height: 180px;
+  line-height: 36px;
+  background: repeating-linear-gradient(to bottom, transparent 0 35px, var(--ds-border) 35px 36px)
+    local;
+}
+
+.practice-writing .practice-draft:focus {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 35px,
+    var(--ds-ring) 35px 36px
+  );
+}
+
+.practice-actions {
+  margin-top: 37px;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.practice-pager {
+  gap: 8px;
+  margin-right: auto;
+  font: 500 13px / 1 var(--font-mono);
+  color: var(--ds-fg-muted);
+}
+
+.practice-pager button {
+  border-radius: 50%;
+  width: 41px;
+  height: 41px;
+}
+
+.practice-pager span {
+  min-width: 66px;
+  text-align: center;
+}
+
+.practice-check {
+  gap: 10px;
+  padding-inline: 18px;
+  height: 45px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.practice-reveal {
+  background: var(--ds-fg);
+  color: var(--ds-canvas);
+  border-radius: 13px;
+  height: 49px;
+  padding-inline: 21px;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  box-shadow: var(--ds-shadow-raised);
+}
+
+.practice-reveal:hover {
+  background: color-mix(in srgb, var(--ds-fg) 92%, var(--ds-canvas));
+}
+
+.practice-reveal kbd {
+  background: #80808035;
+  color: inherit;
+  border-color: #8885;
+  height: 24px;
+  padding-inline: 7px;
+}
+
+.practice-sidebar {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 28px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: calc(100dvh - 56px);
+  padding-top: 12px;
+}
+
+.practice-steps {
+  margin: 15px 0 20px;
+}
+
+.practice-steps span {
+  height: 5px;
+}
+
+.practice-steps .bg-fg {
+  background: var(--practice-gold);
+}
+
+.practice-steps .bg-line {
+  background: var(--ds-border-strong);
+}
+
+.practice-sidebar .practice-list {
+  margin: -4px -16px;
+}
+
+.practice-list button[aria-current],
+.practice-dialog button[aria-current] {
+  background: var(--ds-highlight);
+  color: var(--ds-fg);
+  font-weight: 600;
+}
+
+.practice-mobile-list {
+  display: none;
+}
+
+.practice-dialog .practice-list {
+  max-height: 59dvh;
+}
+
+.practice-dialog .practice-list button {
+  min-height: 42px;
+  height: auto;
+  padding-block: 9px;
+}
+
+.practice-dialog .practice-list button span:last-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.practice-reader {
+  overflow-wrap: anywhere;
+}
+
+.practice-reader .answer-annotation-content {
+  --md-text: 15px;
+}
+
+.practice-reader .answer-annotation-content :is(.code-block-wrap, .markdown-table) {
+  margin-inline: 0;
+}
+
+.practice-reader .markdown pre {
+  border: none;
+  border-radius: 11px;
+}
+
+.practice-rating {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  gap: 10px;
+  background: var(--ds-canvas);
+  box-shadow: 0 -10px 12px -8px var(--ds-canvas);
+  margin-bottom: -12px;
+  padding-block: 18px max(16px, env(safe-area-inset-bottom));
+}
+
+.practice-rating button {
+  flex: 1;
+  border-radius: 12px;
+  padding: 11px 2px;
+  background: var(--ds-muted);
+  font-weight: 650;
+  font-size: 14px;
+  gap: 12px;
+  height: auto;
+}
+
+.practice-rating button:hover,
+.practice-rating button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.practice-rating button:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+.practice-focus [data-grade="1"],
+.practice-dialog [data-grade="1"] {
+  color: var(--ds-danger);
+}
+
+.practice-focus [data-grade="2"],
+.practice-dialog [data-grade="2"] {
+  color: var(--ds-warning);
+}
+
+.practice-focus [data-grade="3"],
+.practice-dialog [data-grade="3"] {
+  color: var(--ds-success);
+}
+
+@container practice (width <= 1090px) {
+  .practice-desk {
+    gap: 4.5%;
+    grid-template-columns: minmax(0, 1fr) minmax(226px, 27%);
+  }
+  .practice-paper {
+    padding: 28px 30px;
+  }
+  .practice-check {
+    padding-inline: 6px;
+  }
+  .practice-reveal {
+    height: 46px;
+    padding-inline: 15px;
+  }
+  .practice-pager span {
+    min-width: 54px;
+  }
+  .practice-sidebar .practice-list button {
+    height: 40px;
+    font-size: 13px;
+  }
+}
+
+@media (max-height: 780px) {
+  @container practice (width > 860px) {
+    .practice-header {
+      height: 74px;
+    }
+    .practice-desk {
+      margin-top: 65px;
+    }
+    .practice-paper {
+      padding-block: 25px 24px;
+    }
+    #practice-title {
+      margin-block: 23px;
+    }
+    .practice-writing {
+      margin-top: 24px;
+    }
+    .practice-writing .practice-draft {
+      height: 144px;
+    }
+    .practice-sidebar {
+      padding-top: 3px;
+    }
+    .practice-sidebar .practice-list button {
+      height: 36px;
+    }
+    .practice-actions {
+      margin-top: 25px;
+    }
+  }
+}
+
+@container practice (width <= 860px) {
+  .practice-header {
+    height: 76px;
+  }
+  .practice-header kbd,
+  .practice-sidebar {
+    display: none;
+  }
+  .practice-desk,
+  .practice-desk[data-reading="true"] {
+    width: min(91%, 680px);
+    margin-top: 30px;
+    display: block;
+  }
+  .practice-mobile-list {
+    display: flex;
+    margin: 0 0 17px 3px;
+    min-height: 42px;
+  }
+  .practice-mascot {
+    right: 14px;
+    width: 104px;
+    top: -67px;
+  }
+  .practice-actions {
+    margin-top: 26px;
+  }
+}
+
+@container practice (width <= 600px) {
+  .practice-header {
+    display: flex;
+    justify-content: space-between;
+    height: 67px;
+    width: 92%;
+  }
+  .practice-header > a {
+    gap: 6px;
+    font-size: 21px;
+  }
+  .practice-header > a svg {
+    width: 28px;
+    height: 28px;
+  }
+  .practice-header nav {
+    gap: 13px;
+    font-size: 14px;
+  }
+  .practice-header > div,
+  .practice-meta > div {
+    gap: 0;
+  }
+  .practice-header button {
+    width: 32px;
+    min-width: 32px;
+  }
+  .practice-keys,
+  .practice-paper kbd {
+    display: none;
+  }
+  .practice-desk,
+  .practice-desk[data-reading="true"] {
+    --paper-radius: 18px;
+    margin-top: 34px;
+    width: 92%;
+  }
+  .practice-paper {
+    padding: 21px 21px 20px;
+  }
+  #practice-title {
+    font-size: 25px;
+    line-height: 1.53;
+    letter-spacing: -0.55px;
+    margin-block: 21px;
+  }
+  .practice-meta {
+    gap: 12px;
+  }
+  .practice-meta > button {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .practice-meta > button span:first-child {
+    height: 27px;
+    width: 27px;
+    font-size: 15px;
+    padding: 3px;
+  }
+  .practice-writing {
+    margin-top: 32px;
+  }
+  .practice-writing .practice-draft {
+    height: clamp(144px, 26svh, 216px);
+  }
+  .practice-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px 4px;
+  }
+  .practice-reveal {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .practice-check {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  .practice-pager button {
+    width: 39px;
+    height: 39px;
+  }
+  .practice-rating {
+    gap: 7px;
+    padding-block: 11px max(12px, env(safe-area-inset-bottom));
+  }
+  .practice-rating button {
+    font-size: 13px;
+  }
+}
+
+@container practice (width <= 365px) {
+  .practice-header > a span {
+    display: none;
+  }
+  .practice-paper {
+    padding: 15px;
+  }
+  .practice-meta {
+    gap: 6px;
+  }
+  #practice-title {
+    font-size: 22px;
+  }
+  .practice-pager span {
+    min-width: 46px;
+  }
+  .practice-header nav {
+    gap: 9px;
+  }
+  .practice-mobile-list button {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .practice-mascot {
+    width: 88px;
+    top: -63px;
+    right: 6px;
+  }
+}
+
+@media (max-height: 700px) {
+  @container practice (width <= 860px) {
+    .practice-desk,
+    .practice-desk[data-reading="true"] {
+      margin-top: 18px;
+    }
+    .practice-writing .practice-draft {
+      height: 108px;
+    }
+    #practice-title {
+      margin-block: 15px;
+    }
+    .practice-writing {
+      margin-top: 15px;
+    }
+    .practice-actions {
+      margin-top: 17px;
+      row-gap: 10px;
+    }
+    .practice-mobile-list {
+      margin-bottom: 10px;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .practice-rating[data-sticky="false"] {
+    position: static;
+  }
+  .practice-dialog {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 21px 21px 0 0;
+    top: auto;
+    bottom: 0;
+    translate: -50% 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

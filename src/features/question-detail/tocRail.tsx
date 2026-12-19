@@ -11,7 +11,13 @@ const HEADING_SELECTOR = 'h1, h2, h3, h4'
  * screens wide enough to hold it; hidden otherwise or when the answer has fewer than two
  * headings.
  */
-export function AnswerTocRail({ rootRef }: { rootRef: RefObject<HTMLElement | null> }) {
+export function AnswerTocRail({
+  rootRef,
+  compact = false,
+}: {
+  rootRef: RefObject<HTMLElement | null>
+  compact?: boolean
+}) {
   const [entries, setEntries] = useState<TocEntry[]>([])
   const [active, setActive] = useState(0)
   const headingsRef = useRef<HTMLElement[]>([])
@@ -85,6 +91,26 @@ export function AnswerTocRail({ rootRef }: { rootRef: RefObject<HTMLElement | nu
     const top = el.getBoundingClientRect().top + window.scrollY - READ_OFFSET + 8
     window.scrollTo({ top, behavior: 'smooth' })
     setActive(index)
+  }
+
+  if (compact) {
+    return (
+      <details className="order-first text-sm text-fg-muted">
+        <summary className="cursor-pointer">答案目录</summary>
+        <nav aria-label="答案目录" className="mt-2 flex max-h-52 flex-col overflow-y-auto">
+          {entries.map((entry, index) => (
+            <button
+              type="button"
+              className="py-1.5 text-left hover:text-fg"
+              key={entry.id}
+              onClick={() => jumpTo(index)}
+            >
+              {entry.text}
+            </button>
+          ))}
+        </nav>
+      </details>
+    )
   }
 
   return (

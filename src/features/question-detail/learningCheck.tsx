@@ -1,5 +1,5 @@
 import { Check, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { MarkdownRenderer } from '@/components/ui/LazyMarkdownRenderer'
 import { isLearningCheckAnswerCorrect, type LearningCheckQuestion } from '@/lib/learningCheck'
 import { Button, cn } from '@/ui'
@@ -114,7 +114,15 @@ function Summary({
 }
 
 /** Short multiple-choice quiz shown in the answer card's "测试一下" tab. */
-export function LearningCheckPanel({ checks }: { checks: LearningCheckQuestion[] }) {
+export function LearningCheckPanel({
+  checks,
+  onChecked,
+}: {
+  checks: LearningCheckQuestion[]
+  onChecked?: (submitted: boolean) => void
+}) {
+  const explanation = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [draftSelection, setDraftSelection] = useState<string[]>([])
   const [responses, setResponses] = useState<Responses>({})
@@ -137,6 +145,18 @@ export function LearningCheckPanel({ checks }: { checks: LearningCheckQuestion[]
     if (current) setDraftSelection(responses[current.id] ?? [])
   }, [current, responses])
 
+  // Mount the rating bar before positioning the explanation above it.
+  useLayoutEffect(() => {
+    if (!onChecked) return
+    onChecked(submitted)
+    if (!submitted) return
+    const frame = requestAnimationFrame(() => {
+      explanation.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+      explanation.current?.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [onChecked, submitted])
+
   const submit = (selection: string[]) => {
     if (!current || selection.length === 0 || submitted) return
     setResponses((prev) => ({ ...prev, [current.id]: selection }))
@@ -154,6 +174,7 @@ export function LearningCheckPanel({ checks }: { checks: LearningCheckQuestion[]
   }
 
   const handleNext = () => {
+    if (onChecked) panel.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
     if (currentIndex < checks.length - 1) setCurrentIndex((index) => index + 1)
     else if (allAnswered) setSummaryVisible(true)
   }
@@ -180,7 +201,7 @@ export function LearningCheckPanel({ checks }: { checks: LearningCheckQuestion[]
   const multiple = current.kind === 'multiple'
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={panel} className="flex scroll-mt-6 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-base font-semibold text-fg">
           第 {currentIndex + 1} 题 / 共 {checks.length} 题
@@ -278,8 +299,11 @@ export function LearningCheckPanel({ checks }: { checks: LearningCheckQuestion[]
 
       {submitted && (
         <div
+          ref={explanation}
+          tabIndex={-1}
+          aria-live="polite"
           className={cn(
-            'rounded-xl border p-3.5',
+            'scroll-mb-[calc(210px+env(safe-area-inset-bottom))] rounded-xl border p-3.5 outline-none',
             currentCorrect
               ? 'border-success/30 bg-success-subtle'
               : 'border-danger/30 bg-danger-subtle',
@@ -294,9 +318,11 @@ export function LearningCheckPanel({ checks }: { checks: LearningCheckQuestion[]
             {currentCorrect ? '答对了' : '答案解析'}
           </p>
           {!currentCorrect && (
-            <p className="mb-1.5 text-xs text-fg-muted">正确答案：{answerText(current)}</p>
+            <p className="mb-1.5 text-sm text-fg-muted">
+              正确答案是 {current.answerIds.map((key) => key.toUpperCase()).join('、')}
+            </p>
           )}
-          <div className="text-xs leading-relaxed text-fg-muted">
+          <div className="text-base leading-relaxed text-fg-muted">
             <CheckMarkdown content={current.explanation} />
           </div>
         </div>
@@ -309,7 +335,7 @@ export function LearningCheckPanel({ checks }: { checks: LearningCheckQuestion[]
             onClick={handleNext}
             disabled={currentIndex === checks.length - 1 && !allAnswered}
           >
-            {currentIndex < checks.length - 1 ? '下一题' : '查看结果'}
+            {currentIndex < checks.length - 1 ? (onChecked ? '下一道小测' : '下一题') : '查看结果'}
           </Button>
         </div>
       )}
